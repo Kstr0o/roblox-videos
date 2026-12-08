@@ -1,0 +1,119 @@
+# Prueba de render en Actions: monta un proyecto, lo pinta en trozos a la vez y junta el MP4.
+# No sube nada a YouTube: el vídeo queda como artefacto privado del repo (se borra a los 3 días).
+name: Prueba de render
+
+on:
+  workflow_dispatch:
+    inputs:
+      proyecto:
+        description: Carpeta dentro de projects/
+        default: example
+      trozos:
+        description: Trozos que se pintan a la vez
+        default: "4"
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      frames: ${{ steps.frames.outputs.frames }}
+      matriz: ${{ steps.frames.outputs.matriz }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Dependencias
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+          npm install --no-audit --no-fund
+          npm rebuild esbuild
+          python -m venv .venv && .venv/bin/pip install -q -r requirements.txt
+      - name: Voz de prueba (robótica, solo para medir)
+        env: { P: "projects/${{ inputs.proyecto }}" }
+        run: |
+          mkdir -p $P/audio
+          if [ ! -f $P/audio/narration.wav ]; then espeak-ng -v en-us -s 175 -f $P/script.txt -w $P/audio/narration.wav; fi
+          .venv/bin/python scripts/align.py $P/audio/narration.wav $P/script.txt $P/words.json
+          .venv/bin/python scripts/voice_check.py $P/audio/narration.wav $P/words.json || true
+      - name: Montaje y sonido
+        env: { P: "projects/${{ inputs.proyecto }}", N: "${{ inputs.proyecto }}" }
+        run: |
+          npx tsx scripts/build-video.ts $P
+          mkdir -p public/audio
+          .venv/bin/python scripts/mix_audio.py $P/audio/narration.wav $P/words.json public/audio/$N.wav --sounds $P/sounds.json --sfx-dir sfx
+      - name: Fotogramas y trozos
+        id: frames
+        env: { P: "projects/${{ inputs.proyecto }}", T: "${{ inputs.trozos }}" }
+        run: |
+          npx remotion compositions src/index.ts --props=$P/final.json --gl=swangle | tee comps.txt
+          F=$(grep -E '^\s*Final\s' comps.txt | grep -oE '[0-9]+x[0-9]+\s+[0-9]+' | awk '{print $2}' | head -1)
+          if [ -z "$F" ]; then F=$(grep -E 'Final' comps.txt | grep -oE '[0-9]+ \(' | grep -oE '[0-9]+' | head -1); fi
+          echo "frames=$F" >> $GITHUB_OUTPUT
+          python3 -c "import json,sys;F=int(sys.argv[1]);T=int(sys.argv[2]);s=-(-F//T);print('matriz='+json.dumps([{'i':i,'a':i*s,'b':min(F,(i+1)*s)-1} for i in range(T) if i*s<F]))" "$F" "$T" >> $GITHUB_OUTPUT
+          echo "Fotogramas: $F" >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preparado
+          retention-days: 3
+          path: |
+            projects/${{ inputs.proyecto }}
+            public/audio
+
+  pintar:
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        trozo: ${{ fromJson(needs.preparar.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/download-artifact@v4
+        with: { name: preparado }
+      - name: Dependencias
+        run: npm install --no-audit --no-fund && npm rebuild esbuild
+      - name: Pintar fotogramas ${{ matrix.trozo.a }}-${{ matrix.trozo.b }}
+        env: { P: "projects/${{ inputs.proyecto }}" }
+        run: |
+          mkdir -p out
+          T0=$(date +%s)
+          npx remotion render src/index.ts Final out/trozo_${{ matrix.trozo.i }}.mp4 --props=$P/final.json \
+            --frames=${{ matrix.trozo.a }}-${{ matrix.trozo.b }} --muted --gl=swangle --crf=16 --concurrency=2 --timeout=300000
+          T1=$(date +%s); N=$(( ${{ matrix.trozo.b }} - ${{ matrix.trozo.a }} + 1 ))
+          echo "Trozo ${{ matrix.trozo.i }}: $N fotogramas en $((T1-T0)) s ($(python3 -c "print(round(($T1-$T0)/$N,2))") s por fotograma)" | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trozo_${{ matrix.trozo.i }}
+          retention-days: 3
+          path: out/trozo_${{ matrix.trozo.i }}.mp4
+
+  juntar:
+    needs: [preparar, pintar]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/download-artifact@v4
+        with: { name: preparado }
+      - uses: actions/download-artifact@v4
+        with: { pattern: trozo_*, path: out, merge-multiple: true }
+      - name: Juntar y poner el sonido
+        env: { P: "projects/${{ inputs.proyecto }}", N: "${{ inputs.proyecto }}" }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          ls out/trozo_*.mp4 | sort -t_ -k2 -n | sed "s#^#file '$PWD/#; s#\$#'#" > lista.txt
+          ffmpeg -v error -f concat -safe 0 -i lista.txt -i public/audio/$N.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest out/$N.mp4
+          python -m venv .venv && .venv/bin/pip install -q numpy opencv-python-headless imageio-ffmpeg
+          .venv/bin/python scripts/verify_final.py out/$N.mp4 $P out/${N}_check.jpg | tee -a $GITHUB_STEP_SUMMARY || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          retention-days: 3
+          path: out/${{ inputs.proyecto }}*
