@@ -3,7 +3,7 @@
 // palette. The street runs along -Z; x < 0 is the left side. Units are studs; ground is y = 0.
 import * as THREE from "three";
 import { rng } from "../core/rng";
-import { makeCanvas, noiseCanvas, toTexture } from "../tex/textures";
+import { makeCanvas, toTexture } from "../tex/textures";
 import { coursedStones, fieldFromCanvas, reliefMaterial, rubbleMaterial, noiseField, type Courses, type Field } from "../tex/relief";
 
 /** house walls: rubble in courses about 0.6 studs tall, stones 1 to 3 times as long as they are tall */
@@ -63,20 +63,55 @@ const cobbleCanvas = (g: TownStreetParams["ground"], seed: number) => {
   return canvas;
 };
 
-/** Gable-roof prism with unit footprint and unit height, ridge along Z */
-const gable = (() => {
-  let g: THREE.BufferGeometry | null = null;
-  return () => {
-    if (g) return g;
-    const v = [-0.5, 0, 0.5, 0.5, 0, 0.5, 0, 1, 0.5, -0.5, 0, -0.5, 0.5, 0, -0.5, 0, 1, -0.5];
-    g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
-    g.setIndex([0, 1, 2, 4, 3, 5, 0, 2, 5, 0, 5, 3, 1, 4, 5, 1, 5, 2]);
-    g = g.toNonIndexed();
-    g.computeVertexNormals();
-    return g;
+/** Clay roof tiles in overlapping rows: each tile darker toward its lower edge, dark joints, half-tile offset per row.
+ *  One canvas tile = TILE_U x TILE_V studs of roof. */
+const TILE_U = 4, TILE_V = 3;
+const roofTiles = (h: TownStreetParams["houses"], seed: number) => {
+  const S = 256, { canvas, ctx } = makeCanvas(S), r = rng(seed), rows = 6, cols = 8, th = S / rows, tw = S / cols;
+  const dark = new THREE.Color(h.roofDark), light = new THREE.Color(h.roofColor), joint = dark.clone().multiplyScalar(0.45);
+  ctx.fillStyle = "#" + joint.getHexString(); ctx.fillRect(0, 0, S, S);
+  for (let row = 0; row < rows; row++)
+    for (let c = -1; c <= cols; c++) {
+      const x = c * tw + (row % 2 ? tw / 2 : 0), y = row * th, t = 0.35 + r() * 0.65, col = dark.clone().lerp(light, t);
+      const g = ctx.createLinearGradient(0, y, 0, y + th);
+      g.addColorStop(0, "#" + col.clone().multiplyScalar(1.12).getHexString());
+      g.addColorStop(0.75, "#" + col.getHexString());
+      g.addColorStop(1, "#" + col.clone().multiplyScalar(0.55).getHexString()); // shadow under the next row
+      ctx.fillStyle = g; ctx.fillRect(x + 1.5, y, tw - 3, th - 2);
+    }
+  const t = toTexture(canvas); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+};
+
+/** A gable roof in world units: eaves overhang the walls, tiled slopes with UVs in studs, gable ends in the wall
+ *  material, a dark fascia board along the eaves and a ridge cap. Ridge along Z. D = house depth (X), W = width (Z). */
+const gableRoof = (D: number, W: number, rise: number, tiles: THREE.Material, gableMat: THREE.Material, trim: THREE.Material) => {
+  const g = new THREE.Group(), o = 1.1, hx = D / 2 + o, hz = W / 2 + o * 0.7, drop = o * rise / (D / 2); // eaves keep the pitch
+  const slope = Math.hypot(hx, rise + drop);
+  const pos: number[] = [], uv: number[] = [];
+  const quad = (a: number[], b: number[], c: number[], d: number[], ua: number[], ub: number[], uc: number[], ud: number[]) => {
+    pos.push(...a, ...b, ...c, ...a, ...c, ...d); uv.push(...ua, ...ub, ...uc, ...ua, ...uc, ...ud);
   };
-})();
+  const y0 = -drop, u = (z: number) => (z + hz) / TILE_U, v = slope / TILE_V;
+  // left slope (x < 0) and right slope, wound so normals face out and up
+  quad([-hx, y0, hz], [0, rise, hz], [0, rise, -hz], [-hx, y0, -hz], [u(hz), 0], [u(hz), v], [u(-hz), v], [u(-hz), 0]);
+  quad([hx, y0, -hz], [0, rise, -hz], [0, rise, hz], [hx, y0, hz], [u(-hz), 0], [u(-hz), v], [u(hz), v], [u(hz), 0]);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.computeVertexNormals();
+  const slopes = new THREE.Mesh(geo, tiles);
+  // gable ends: triangles flush with the walls, in wall stone (front +Z and back -Z)
+  const tri = new THREE.BufferGeometry(), e = W / 2;
+  tri.setAttribute("position", new THREE.Float32BufferAttribute([-D / 2, 0, e, D / 2, 0, e, 0, rise, e, D / 2, 0, -e, -D / 2, 0, -e, 0, rise, -e], 3));
+  tri.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 0.5, rise / D, 0, 0, 1, 0, 0.5, rise / D], 2));
+  tri.computeVertexNormals();
+  const ends = new THREE.Mesh(tri, gableMat);
+  // fascia boards under the eaves and a ridge cap
+  const fascia = (sx: number) => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.55, hz * 2 + 0.1), trim); b.position.set(sx * (hx - 0.1), y0 - 0.15, 0); b.rotation.z = -sx * Math.atan2(rise + drop, hx); return b; };
+  const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, hz * 2 + 0.2), trim); ridge.position.y = rise + 0.1;
+  g.add(slopes, ends, fascia(-1), fascia(1), ridge);
+  return g;
+};
 
 /** shared rubble pattern for all facades of one street (computed once), then windows are cut into a copy per house */
 const wallStone = (h: TownStreetParams["houses"], seed: number) => {
@@ -119,7 +154,8 @@ export const buildTownStreet = (scene: THREE.Scene, p: TownStreetParams) => {
   scene.add(ground);
 
   const h = p.houses;
-  const roofMat = new THREE.MeshStandardMaterial({ map: toTexture(noiseCanvas({ size: 256, seed: 5, dark: h.roofDark, light: h.roofColor, baseCells: 24, octaves: 3, contrast: 1.4, grain: 0.3 }), [3, 2]), roughness: 0.85 });
+  const roofMat = new THREE.MeshStandardMaterial({ map: roofTiles(h, p.seed + 7), roughness: 0.8, side: THREE.DoubleSide });
+  const roofTrim = new THREE.MeshStandardMaterial({ color: new THREE.Color(h.roofDark).multiplyScalar(0.6), roughness: 0.9 });
   const stone = wallStone(h, p.seed + 40);
   const side = rubbleMaterial({ seed: p.seed + 41, size: 512, courses: HOUSE_COURSES, light: h.wall, dark: h.wallDark, mortar: "#" + new THREE.Color(h.wallDark).multiplyScalar(0.45).getHexString(), repeat: [2, 2], strength: 3, variation: 1.3 }).material;
   const chimney = new THREE.MeshStandardMaterial({ color: h.wallDark, roughness: 0.95 });
@@ -134,8 +170,7 @@ export const buildTownStreet = (scene: THREE.Scene, p: TownStreetParams) => {
       // the facade faces the street: +x for the left row, -x for the right row
       const body = new THREE.Mesh(new THREE.BoxGeometry(h.depth, hh, w), sx < 0 ? [front, side, side, side, side, side] : [side, front, side, side, side, side]);
       body.position.y = hh / 2;
-      const roof = new THREE.Mesh(gable(), roofMat);
-      roof.scale.set(h.depth * 1.08, rf, w * 1.04);
+      const roof = gableRoof(h.depth, w, rf, roofMat, side, roofTrim);
       roof.position.y = hh;
       const ch = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3.2, 1.6), chimney);
       ch.position.set((r() - 0.5) * h.depth * 0.4, hh + rf * 0.75, (r() - 0.5) * w * 0.5);

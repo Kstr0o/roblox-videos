@@ -8,9 +8,15 @@ on:
       proyecto:
         description: Carpeta dentro de projects/
         default: example
+      tono:
+        description: Tono de la voz Qwen (energia, misterio, humor, drama)
+        default: energia
       trozos:
         description: Trozos que se pintan a la vez
         default: "4"
+      fotos:
+        description: "Solo fotogramas sueltos para revisar (p. ej. 10,70,230); vacío = vídeo entero"
+        default: ""
 
 jobs:
   preparar:
@@ -25,17 +31,26 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
+      - name: Voces del canal (shorts-auto, público)
+        uses: actions/checkout@v4
+        with:
+          repository: Kstr0o/shorts-auto
+          path: sa
+          sparse-checkout: |
+            motor
+            voz
+            assets/voz
       - name: Dependencias
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           npm install --no-audit --no-fund
           npm rebuild esbuild
-          python -m venv .venv && .venv/bin/pip install -q -r requirements.txt
-      - name: Voz de prueba (robótica, solo para medir)
+          python -m venv .venv && .venv/bin/pip install -q -r requirements.txt supertonic==1.3.1 soundfile
+          .venv/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu qwen-tts || echo "qwen no disponible: voz de reserva"
+      - name: Voz (Qwen3-TTS con nuestra referencia; reserva Supertonic M5)
         env: { P: "projects/${{ inputs.proyecto }}" }
         run: |
-          mkdir -p $P/audio
-          if [ ! -f $P/audio/narration.wav ]; then espeak-ng -v en-us -s 175 -f $P/script.txt -w $P/audio/narration.wav; fi
+          if [ ! -f $P/audio/narration.wav ]; then .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav ${{ inputs.tono }}; fi
           .venv/bin/python scripts/align.py $P/audio/narration.wav $P/script.txt $P/words.json
           .venv/bin/python scripts/voice_check.py $P/audio/narration.wav $P/words.json || true
       - name: Montaje y sonido
@@ -62,8 +77,36 @@ jobs:
             projects/${{ inputs.proyecto }}
             public/audio
 
+  fotos:
+    needs: preparar
+    if: inputs.fotos != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/download-artifact@v4
+        with: { name: preparado }
+      - name: Fotogramas ${{ inputs.fotos }}
+        env: { P: "projects/${{ inputs.proyecto }}" }
+        run: |
+          npm install --no-audit --no-fund && npm rebuild esbuild
+          mkdir -p out
+          for f in $(echo "${{ inputs.fotos }}" | tr ',' ' '); do
+            npx remotion still src/index.ts Final out/foto_$f.png --props=$P/final.json --frame=$f --gl=swangle --timeout=300000
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fotos
+          retention-days: 3
+          path: |
+            out/foto_*.png
+            projects/${{ inputs.proyecto }}/audio/narration.wav
+
   pintar:
     needs: preparar
+    if: inputs.fotos == ''
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -94,6 +137,7 @@ jobs:
 
   juntar:
     needs: [preparar, pintar]
+    if: inputs.fotos == ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

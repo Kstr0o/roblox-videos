@@ -1,0 +1,33 @@
+"""Narración con las voces del canal (las de shorts-auto): Qwen3-TTS clonando la referencia del tono y, si falla,
+Supertonic M5. Nunca la voz de prueba de la skill.
+uso: python voz_propia.py <carpeta de shorts-auto> <script.txt> <narration.wav> [tono]
+tono: energia (por defecto), misterio, humor, drama. Las referencias están en shorts-auto/voz/qwen/."""
+import os
+import re
+import sys
+
+sa, guion, salida = sys.argv[1:4]
+tono = sys.argv[4] if len(sys.argv) > 4 else os.environ.get('VOZ_TONO', 'energia')
+sys.path.insert(0, os.path.join(sa, 'motor'))
+import voz  # noqa: E402  (motor/voz.py de shorts-auto)
+
+texto = open(guion, encoding='utf-8').read().strip()
+# una frase por tramo, como en los canales: el ritmo de la skill es un plano por frase
+frases = [f.strip() for f in re.split(r'(?<=[.!?…])\s+', texto) if f.strip()]
+os.makedirs(os.path.dirname(os.path.abspath(salida)), exist_ok=True)
+for motor in ('qwen', 'supertonic'):
+    try:
+        if motor == 'qwen':
+            dur, _ = voz.sintetizar_qwen(frases, 'en', salida, tono=tono)
+        else:
+            dur, _ = voz.sintetizar_supertonic(frases, 'en', salida)
+        print(f'voz: {motor} ({tono if motor == "qwen" else "M5"}), {dur:.1f} s, {len(frases)} frases')
+        break
+    except voz.VozFallo as e:
+        print(f'voz: {motor} falló: {e}')
+else:
+    sys.exit('voz: ningún motor funcionó')
+for extra in ('_q.wav', '_s.wav'):
+    p = salida.replace('.wav', extra)
+    if os.path.exists(p):
+        os.remove(p)

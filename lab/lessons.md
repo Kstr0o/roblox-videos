@@ -7,6 +7,13 @@ Remove a lesson that turned out to be wrong, and say so in the report.
 
 ## Open
 
+From Mj, owner of the channel 4NQ1n Games (2026-12-08):
+- **Voice: always the channel's own voices, never the skill's test voice or a recorded one.** Stage 3 runs
+  `scripts/voz_propia.py <shorts-auto> script.txt audio/narration.wav <tono>` (Qwen3-TTS cloning `voz/qwen/<tono>.wav`
+  from shorts-auto, Supertonic M5 as fallback), then `align.py` and `voice_check.py` as usual. Default tone `energia`.
+- **Roofs on `fireStreet` / `waterStreet` were flat single-colour wedges** (no UVs). Rebuilt in `townStreet.ts` (`gableRoof`):
+  tiled clay rows, eaves overhang, fascia, ridge cap and stone gable ends. Check them in the first street shot of every video.
+
 From the user's sound pack (2026-11-21):
 - **Use the user's 18 labelled sounds in every video**, as `sfx/usage.md` says: pops and clicks on appearances and changes,
   whooshes on whips, risers ending on reveals (`lead` = the riser's length), `transition` on changes of place or time,
