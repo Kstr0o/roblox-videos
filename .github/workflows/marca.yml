@@ -1,0 +1,38 @@
+# Imagen del canal: banner (2560x1440) y foto de perfil (800x800) pintados con el motor. No sube nada a YouTube.
+name: Imagen del canal
+
+on:
+  workflow_dispatch:
+    inputs:
+      nombre:
+        description: Nombre que va en el banner
+        default: "4NQ1n"
+      frase:
+        description: Frase bajo el nombre
+        default: "Short animated stories, a new one every day"
+
+jobs:
+  marca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Dependencias
+        run: npm install --no-audit --no-fund && npm rebuild esbuild && pip install -q pillow
+      - name: Pintar
+        run: |
+          mkdir -p out
+          for p in marca-banner:1.5 marca-perfil:2; do
+            N=${p%%:*}; S=${p##*:}; P=projects/$N
+            npx tsx scripts/build-video.ts $P
+            python3 -c "import json,sys;p=sys.argv[1];d=json.load(open(p));d['scale']=float(sys.argv[2]);d['captions']=[];d.pop('audio',None);json.dump(d,open(p,'w'))" $P/final.json $S
+            npx remotion still src/index.ts Final out/$N.png --props=$P/final.json --frame=20 --gl=swangle --timeout=600000
+          done
+          python3 scripts/marca.py out/marca-banner.png out/marca-perfil.png out "${{ inputs.nombre }}" "${{ inputs.frase }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marca
+          retention-days: 7
+          path: out/*
