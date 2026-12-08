@@ -62,7 +62,7 @@ jobs:
           .venv/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu qwen-tts || echo "qwen no disponible: voz de reserva"
       - name: Voz del canal
         run: |
-          .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav "$(python3 -c "import json;print(json.load(open('$P/meta.json')).get('tono','energia'))")"
+          M=$P/meta.json; .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav "$(python3 -c "import json;print(json.load(open('$M')).get('tono','energia'))")" "$(python3 -c "import json;m=json.load(open('$M'));print(m.get('velocidad', 1.35 if m.get('formato')=='corto' else 1))")"
           .venv/bin/python scripts/align.py $P/audio/narration.wav $P/script.txt $P/words.json
           .venv/bin/python scripts/voice_check.py $P/audio/narration.wav $P/words.json || true
       - name: Montaje y sonido

@@ -1,7 +1,8 @@
 """Narración con las voces del canal (las de shorts-auto): Qwen3-TTS clonando la referencia del tono y, si falla,
 Supertonic M5. Nunca la voz de prueba de la skill.
-uso: python voz_propia.py <carpeta de shorts-auto> <script.txt> <narration.wav> [tono]
-tono: energia (por defecto), misterio, humor, drama. Las referencias están en shorts-auto/voz/qwen/."""
+uso: python voz_propia.py <carpeta de shorts-auto> <script.txt> <narration.wav> [tono] [velocidad]
+tono: energia (por defecto), misterio, humor, drama. Las referencias están en shorts-auto/voz/qwen/.
+velocidad: 1 (historias de 2 min); 1.35 para la plantilla corta "My sister can..." (más rápida y un poco más aguda)."""
 import os
 import re
 import sys
@@ -27,6 +28,14 @@ for motor in ('qwen', 'supertonic'):
         print(f'voz: {motor} falló: {e}')
 else:
     sys.exit('voz: ningún motor funcionó')
+vel = float(sys.argv[5]) if len(sys.argv) > 5 else 1.0
+if abs(vel - 1) > 0.01:
+    # más rápida sin cambiar el tono (atempo) y luego un 4 % más aguda (asetrate), como en los Shorts cortos de referencia
+    import subprocess
+    tmp = salida.replace('.wav', '_v.wav')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', salida, '-af', f'asetrate=44100*1.04,aresample=44100,atempo={vel / 1.04:.4f}', '-ac', '1', '-ar', '44100', tmp], check=True)
+    os.replace(tmp, salida)
+    print(f'voz: acelerada x{vel}')
 for extra in ('_q.wav', '_s.wav'):
     p = salida.replace('.wav', extra)
     if os.path.exists(p):
