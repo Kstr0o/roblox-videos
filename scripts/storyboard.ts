@@ -44,9 +44,9 @@ shots.forEach((s, i) => {
   // the storyboard frame: this shot reduced to one frame, showing its middle
   const { frames, ...rest } = s;
   boardShots.push({ ...rest, frames: 1, startAt: mid, motionBlur: "off" });
-  let cap = "";
-  for (const c of fin.captions) if (c.f <= start + mid) cap = c.w; else break;
-  boardCaps.push({ w: cap, f: i });
+  let cap = "", key = false;
+  for (const c of fin.captions) if (c.f <= start + mid) { cap = c.w; key = !!c.k; } else break;
+  boardCaps.push({ w: cap, f: i, ...(key ? { k: true } : {}) });
   labels.push({ n: i + 1, id: s.id, t: +(start / FPS).toFixed(2), dur: +(s.frames / FPS).toFixed(2), line, look: s.look, set: s.set, camera: describeCamera(s) });
   start = end;
 });

@@ -62,7 +62,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     if (a.ring) {
       // white ring on the ground: says who the narration is about (it rides on the contact shadow, so it follows a walker)
       const ring = new THREE.Mesh(new THREE.RingGeometry(1.75, 2.05, 48), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
-      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; ring.renderOrder = 2;
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.22; ring.renderOrder = 2; // above the cobble relief
       blob.add(ring);
     }
     // where the actor is at local frame f, and how far they have travelled by then
@@ -124,7 +124,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     evalCamera(camera, spec.camera, local, seed);
     if (spec.punch?.length) {
       // punch-in: the field of view snaps tighter over 3 frames on the action word, then eases back over about 20
-      const base = spec.camera.fov ?? 47;
+      const base = (camera.userData.baseFov as number) ?? camera.fov;
       let z = 0;
       for (const p of spec.punch) { const d = local - p; if (d >= 0 && d < 24) z = Math.max(z, d < 3 ? d / 3 : Math.pow(1 - (d - 3) / 21, 2)); }
       camera.fov = base * (1 - 0.12 * z); camera.updateProjectionMatrix();

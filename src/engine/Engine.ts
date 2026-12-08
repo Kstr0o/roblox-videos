@@ -49,7 +49,13 @@ export class Engine {
   }
 
   makeCamera(fov = 47) { // 47 deg: measured default of the reference
-    return new THREE.PerspectiveCamera(fov, this.width / this.height, 0.3, 30000);
+    // Shots are framed for the reference's 3:4 frame. On a taller frame (9:16 Shorts) keep the same horizontal view and
+    // show more above and below, so nobody framed at the sides is cut off.
+    const aspect = this.width / this.height, design = 3 / 4;
+    const v = aspect < design ? 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * design / aspect) * THREE.MathUtils.RAD2DEG : fov;
+    const cam = new THREE.PerspectiveCamera(v, aspect, 0.3, 30000);
+    cam.userData.baseFov = v;
+    return cam;
   }
 
   /** post chain for the default stage */
