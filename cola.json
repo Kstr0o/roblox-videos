@@ -1,0 +1,12 @@
+{
+ "config": {
+  "por_dia": 1,
+  "horas_utc": ["16:00", "19:00"],
+  "trozos": 16,
+  "max_por_lote": 7,
+  "escala": 2,
+  "width": 720,
+  "height": 1280
+ },
+ "videos": []
+}
