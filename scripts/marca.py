@@ -16,9 +16,9 @@ def texto(im, xy, s, size, fill, anchor="mm", sombra=10):
     ImageDraw.Draw(im).text(xy, s, font=f, fill=fill, anchor=anchor, stroke_width=max(4, size // 18), stroke_fill=(30, 20, 40, 255))
 
 b = Image.open(banner).convert("RGBA").resize((2560, 1440), Image.LANCZOS)
-x = 1280 - 773 + 400  # mitad izquierda de la franja segura
-texto(b, (x, 680), nombre, 150, (255, 255, 255, 255))
-texto(b, (x, 800), frase, 48, (255, 216, 59, 255))
+x = 1280 - 773 + 330  # a la izquierda de la franja segura, sobre la pared
+texto(b, (x, 660), nombre, 130, (255, 255, 255, 255))
+texto(b, (x, 770), frase, 40, (255, 216, 59, 255))
 b.convert("RGB").save(f"{out}/banner.jpg", quality=92)
 
 p = Image.open(perfil).convert("RGB").resize((800, 800), Image.LANCZOS)

@@ -1,19 +1,101 @@
 {
- "width": 2560, "height": 1440,
+ "width": 2560,
+ "height": 1440,
  "shots": [
   {
-   "id": "banner", "cue": 0, "set": "fireStreet", "look": "DUSK_MAGENTA",
-   "shadow": { "focus": [-3, 0, -3], "extent": 40 },
-   "setParams": { "houses": { "lit": 0.7 } },
+   "id": "banner",
+   "cue": 0,
+   "set": "fireStreet",
+   "look": "DUSK_MAGENTA",
+   "shadow": {
+    "focus": [
+     -3,
+     0,
+     -3
+    ],
+    "extent": 40
+   },
+   "setParams": {
+    "houses": {
+     "lit": 0.7
+    }
+   },
    "actors": [
-    { "character": "guard", "pos": [-9.5, -3], "yaw": 25, "faces": [{ "f": 0, "v": "smug" }] },
-    { "character": "pip",   "pos": [-5.6, -2], "yaw": 12, "faces": [{ "f": 0, "v": "bigHappy" }] },
-    { "character": "nana",  "pos": [-1.4, -2], "yaw": -10, "faces": [{ "f": 0, "v": "laugh" }] },
-    { "character": "baker", "pos": [2.6, -3], "yaw": -25, "faces": [{ "f": 0, "v": "happyArcs" }] }
+    {
+     "character": "pip",
+     "pos": [
+      -5.6,
+      -2
+     ],
+     "yaw": 12,
+     "faces": [
+      {
+       "f": 0,
+       "v": "bigHappy"
+      }
+     ]
+    },
+    {
+     "character": "nana",
+     "pos": [
+      -1.4,
+      -2
+     ],
+     "yaw": -10,
+     "faces": [
+      {
+       "f": 0,
+       "v": "laugh"
+      }
+     ]
+    },
+    {
+     "character": "baker",
+     "pos": [
+      2.6,
+      -3
+     ],
+     "yaw": -25,
+     "faces": [
+      {
+       "f": 0,
+       "v": "happyArcs"
+      }
+     ]
+    }
    ],
-   "camera": { "fov": 34, "keys": [
-     { "u": 0, "pos": [-3.4, 5.2, 16], "target": [-3.4, 4.6, -3] },
-     { "u": 1, "pos": [-3.4, 5.2, 16], "target": [-3.4, 4.6, -3], "ease": "linear" } ] }
+   "camera": {
+    "fov": 34,
+    "keys": [
+     {
+      "u": 0,
+      "pos": [
+       -4.8,
+       5.2,
+       16
+      ],
+      "target": [
+       -4.8,
+       4.6,
+       -3
+      ]
+     },
+     {
+      "u": 1,
+      "pos": [
+       -4.8,
+       5.2,
+       16
+      ],
+      "target": [
+       -4.8,
+       4.6,
+       -3
+      ],
+      "ease": "linear"
+     }
+    ]
+   }
   }
  ]
 }

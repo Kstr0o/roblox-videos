@@ -6,10 +6,10 @@ on:
     inputs:
       nombre:
         description: Nombre que va en el banner
-        default: "4NQ1n"
+        default: "Stud Town Stories"
       frase:
         description: Frase bajo el nombre
-        default: "Short animated stories, a new one every day"
+        default: "A new story every day"
 
 jobs:
   marca:

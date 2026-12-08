@@ -1,16 +1,73 @@
 {
- "width": 800, "height": 800,
+ "width": 800,
+ "height": 800,
  "shots": [
   {
-   "id": "perfil", "cue": 0, "set": "fireStreet", "look": "DUSK_MAGENTA",
-   "shadow": { "focus": [-3.5, 0, -2], "extent": 30 },
-   "setParams": { "houses": { "lit": 0.7 } },
+   "id": "perfil",
+   "cue": 0,
+   "set": "fireStreet",
+   "look": "DUSK_MAGENTA",
+   "shadow": {
+    "focus": [
+     -3.5,
+     0,
+     -2
+    ],
+    "extent": 30
+   },
+   "setParams": {
+    "houses": {
+     "lit": 0.7
+    }
+   },
    "actors": [
-    { "character": "pip", "pos": [-3.5, -2], "yaw": 18, "faces": [{ "f": 0, "v": "bigHappy" }] }
+    {
+     "character": "pip",
+     "pos": [
+      -3.5,
+      -2
+     ],
+     "yaw": 18,
+     "faces": [
+      {
+       "f": 0,
+       "v": "bigHappy"
+      }
+     ]
+    }
    ],
-   "camera": { "fov": 30, "keys": [
-     { "u": 0, "pos": [-1.6, 5.0, 6.5], "target": [-3.5, 4.4, -2] },
-     { "u": 1, "pos": [-1.6, 5.0, 6.5], "target": [-3.5, 4.4, -2], "ease": "linear" } ] }
+   "camera": {
+    "fov": 25,
+    "keys": [
+     {
+      "u": 0,
+      "pos": [
+       -1.6,
+       5.0,
+       6.5
+      ],
+      "target": [
+       -3.5,
+       4.6,
+       -2
+      ]
+     },
+     {
+      "u": 1,
+      "pos": [
+       -1.6,
+       5.0,
+       6.5
+      ],
+      "target": [
+       -3.5,
+       4.6,
+       -2
+      ],
+      "ease": "linear"
+     }
+    ]
+   }
   }
  ]
 }
