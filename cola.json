@@ -4,7 +4,7 @@
   "horas_utc": ["16:00", "19:00"],
   "trozos": 16,
   "max_por_lote": 7,
-  "escala": 2,
+  "escala": 1,
   "width": 720,
   "height": 1280
  },
