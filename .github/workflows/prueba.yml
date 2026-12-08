@@ -14,6 +14,9 @@ on:
       trozos:
         description: Trozos que se pintan a la vez
         default: "4"
+      escala:
+        description: "Supermuestreo (2 = el de la skill, 1 = unas 4 veces menos píxeles)"
+        default: "2"
       fotos:
         description: "Solo fotogramas sueltos para revisar (p. ej. 10,70,230); vacío = vídeo entero"
         default: ""
@@ -57,6 +60,7 @@ jobs:
         env: { P: "projects/${{ inputs.proyecto }}", N: "${{ inputs.proyecto }}" }
         run: |
           npx tsx scripts/build-video.ts $P
+          python3 -c "import json,sys;p=sys.argv[1];d=json.load(open(p));d['scale']=float(sys.argv[2]);json.dump(d,open(p,'w'))" $P/final.json ${{ inputs.escala }}
           mkdir -p public/audio
           .venv/bin/python scripts/mix_audio.py $P/audio/narration.wav $P/words.json public/audio/$N.wav --sounds $P/sounds.json --sfx-dir sfx
       - name: Fotogramas y trozos
