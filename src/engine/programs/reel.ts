@@ -59,6 +59,12 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     const blob = contactShadow(3.4, a.contactShadow ?? 0.7);
     blob.position.set(a.pos[0], 0.02, a.pos[1]);
     scene.add(blob);
+    if (a.ring) {
+      // white ring on the ground: says who the narration is about (it rides on the contact shadow, so it follows a walker)
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.75, 2.05, 48), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; ring.renderOrder = 2;
+      blob.add(ring);
+    }
     // where the actor is at local frame f, and how far they have travelled by then
     const path = a.path && a.path.length > 1 ? a.path : null;
     const at = (f: number): [number, number, number, number] => {   // x, z, distance so far, heading (radians)
@@ -97,6 +103,15 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
         const t = path && STRIDE[c.clip] ? (dist / STRIDE[c.clip]) * (clips.get(c.clip).period ?? 20) : local - c.at;
         Object.assign(pose, evalClip(c.clip, t));
       }
+      if (a.idle !== false) {
+        // breathing and a slow weight shift, layered on top of any clip: nobody stands frozen
+        const ph = hash01(ai * 41 + 7, seed) * Math.PI * 2, t = local / 30;
+        pose.torsoPitch = (pose.torsoPitch ?? 0) + Math.sin(t * 2 * Math.PI * 0.28 + ph) * 1.2;
+        pose.rootY = (pose.rootY ?? 0) + (Math.sin(t * 2 * Math.PI * 0.28 + ph) * 0.5 + 0.5) * 0.04;
+        pose.headYaw = (pose.headYaw ?? 0) + Math.sin(t * 2 * Math.PI * 0.11 + ph * 1.7) * 2.5;
+        pose.headRoll = (pose.headRoll ?? 0) + Math.sin(t * 2 * Math.PI * 0.07 + ph * 0.6) * 1.5;
+        for (const s of ["L", "R"]) pose[`${s}.shoulderRoll`] = (pose[`${s}.shoulderRoll`] ?? 0) + 1.5 + Math.sin(t * 2 * Math.PI * 0.28 + ph + (s === "L" ? 0 : 0.5)) * 1.2;
+      }
       const k = Math.ceil(local);                                   // faces change on whole frames
       const word = (a.talk ?? []).find(([f0, f1]) => k >= f0 && k < f1);
       const mouth = word ? TALK[(Math.floor((k - word[0]) / 3) + (word[1] - word[0] > 9 ? 0 : 1)) % TALK.length] : undefined;
@@ -107,6 +122,13 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       av.setExpression(a.faces?.length ? evalStep(a.faces, k) : "neutralTalk", mouth || blink || a.look ? { mouth, blink, look: a.look } : undefined);
     });
     evalCamera(camera, spec.camera, local, seed);
+    if (spec.punch?.length) {
+      // punch-in: the field of view snaps tighter over 3 frames on the action word, then eases back over about 20
+      const base = spec.camera.fov ?? 47;
+      let z = 0;
+      for (const p of spec.punch) { const d = local - p; if (d >= 0 && d < 24) z = Math.max(z, d < 3 ? d / 3 : Math.pow(1 - (d - 3) / 21, 2)); }
+      camera.fov = base * (1 - 0.12 * z); camera.updateProjectionMatrix();
+    }
     for (const c of crowds) c.update(local);
     for (const v of fx) {
       if (v.follow >= 0 && actors[v.follow]) {

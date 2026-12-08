@@ -42,7 +42,9 @@ const captionText = (spoken: string) => {
   if (low === "i" || low.startsWith("i'")) return "I" + low.slice(1);
   return low;
 };
-const captions = words.map((w, i) => ({ w: captionText(w.w), f: frameOf(i) })).filter((c) => c.w);
+// "keywords": word indices shown in yellow (the word that carries the beat: the power, the number, the twist)
+const keys = new Set<number>(story.keywords ?? []);
+const captions: { w: string; f: number; k?: boolean }[] = words.map((w, i) => ({ w: captionText(w.w), f: frameOf(i), ...(keys.has(i) ? { k: true } : {}) })).filter((c) => c.w);
 if (captions.length && captions[0].f > 0) captions[0].f = Math.min(captions[0].f, 2); // nothing blank at the start
 
 // caption-only sound words sit in the pause after a spoken word
@@ -103,6 +105,7 @@ const shots = story.shots.map((s: any, i: number) => {
       clips: a.clips?.map((c: any) => ({ clip: c.clip, at: c.word !== undefined ? local(c.word) : c.at })),
       faces: a.faces?.map((f: any) => ({ v: f.v, f: f.word !== undefined ? local(f.word) : f.f })),
     }; }),
+    ...(s.punch ? { punch: s.punch.map((w: number) => local(w)) } : {}),
     camera: { ...s.camera, keys: s.camera.keys.map((k: any) => { const { u, ...r } = k; return u !== undefined ? { ...r, f: Math.round(u * (frames - 1)) } : k; }) },
   };
 });

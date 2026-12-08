@@ -68,7 +68,7 @@ jobs:
       - name: Montaje y sonido
         run: |
           npx tsx scripts/build-video.ts $P
-          python3 -c "import json,sys;c=json.load(open('cola.json'))['config'];p=sys.argv[1];d=json.load(open(p));d['scale']=float(c.get('escala',2));d.update({k:c[k] for k in ('width','height') if k in c});json.dump(d,open(p,'w'))" $P/final.json
+          python3 -c "import json,sys;c=json.load(open('cola.json'))['config'];p=sys.argv[1];d=json.load(open(p));d['scale']=float(c.get('escala',2));d['shots'].update({k:c[k] for k in ('width','height') if k in c});json.dump(d,open(p,'w'))" $P/final.json
           mkdir -p public/audio
           .venv/bin/python scripts/mix_audio.py $P/audio/narration.wav $P/words.json public/audio/$N.wav --sounds $P/sounds.json --sfx-dir sfx
           npx remotion compositions src/index.ts --props=$P/final.json --gl=swangle | grep -E '^\s*Final\s' | grep -oE '[0-9]+x[0-9]+\s+[0-9]+' | awk '{print $2}' | head -1 > $P/frames.txt

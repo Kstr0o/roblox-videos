@@ -32,6 +32,10 @@ export const actorSpec = z.object({
   /** item carried in the right hand */
   prop: z.enum(["spear"]).optional(),
   propColor: z.string().optional(),
+  /** white ring on the ground under the character the narration is about (4NQ1n) */
+  ring: z.boolean().optional(),
+  /** false = no idle breathing and sway (default on: nobody stands frozen) */
+  idle: z.boolean().optional(),
 }).strict();
 
 export const shotSpec = z.object({
@@ -57,6 +61,8 @@ export const shotSpec = z.object({
   motionBlur: z.union([z.literal("auto"), z.literal("off"), z.array(z.tuple([z.number(), z.number()]))]).optional(),
   /** local frame shown on the shot's first frame (default 0). Storyboards use it to show one chosen frame per shot */
   startAt: z.number().optional(),
+  /** quick zoom-ins on action words: local frames where the field of view snaps about 12 % tighter and eases back */
+  punch: z.array(z.number()).optional(),
 }).strict();
 
 export const shotsFile = z.object({ fps: z.literal(30), width: z.number().int(), height: z.number().int(), shots: z.array(shotSpec).min(1),

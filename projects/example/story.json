@@ -46,7 +46,8 @@
        "word": 3,
        "v": "bigHappy"
       }
-     ]
+     ],
+     "ring": true
     }
    ],
    "camera": {
@@ -162,7 +163,10 @@
      }
     ]
    },
-   "sound": "hit"
+   "sound": "hit",
+   "punch": [
+    7
+   ]
   },
   {
    "id": "3_nana",
@@ -560,5 +564,11 @@
     ]
    }
   }
- ]
+ ],
+ "keywords": [
+  3,
+  9
+ ],
+ "width": 720,
+ "height": 1280
 }

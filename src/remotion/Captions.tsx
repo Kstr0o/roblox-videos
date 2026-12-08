@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from "react";
 import { continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 
-export type Caption = { w: string; f: number }; // text as displayed, first frame
+export type Caption = { w: string; f: number; k?: boolean }; // text as displayed, first frame, k = keyword (yellow)
 
 const FONT = "CaptionFont";
 // Poppins metrics (units per em 1000): ascender 1050, x-height 548
@@ -31,8 +31,8 @@ export const Captions: React.FC<{ captions: Caption[] }> = ({ captions }) => {
   const frame = useCurrentFrame();
   const { height, width } = useVideoConfig();
   const ready = useCaptionFont();
-  let word: string | null = null;
-  for (const c of captions) if (c.f <= frame) word = c.w; else break;
+  let word: string | null = null, key = false;
+  for (const c of captions) if (c.f <= frame) { word = c.w; key = !!c.k; } else break;
   if (!ready || word === null) return null;
   const k = height / 960, size = CAPTION_TUNE.xHeight * EM_PER_XHEIGHT * k;
   const base: React.CSSProperties = {
@@ -44,7 +44,7 @@ export const Captions: React.FC<{ captions: Caption[] }> = ({ captions }) => {
   return (
     <>
       <div style={{ ...base, color: "#000", transform: `translate(${s}px, ${s}px)` }}>{word}</div>
-      <div style={{ ...base, color: "#FCFCFC" }}>{word}</div>
+      <div style={{ ...base, color: key ? "#FFD83B" : "#FCFCFC" }}>{word}</div>
     </>
   );
 };

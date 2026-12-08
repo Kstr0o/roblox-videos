@@ -17,6 +17,9 @@ on:
       escala:
         description: "Supermuestreo (2 = el de la skill, 1 = unas 4 veces menos píxeles)"
         default: "2"
+      hoja:
+        description: "1 = hoja de revisión (un fotograma por plano con sus palabras), sin vídeo"
+        default: "0"
       fotos:
         description: "Solo fotogramas sueltos para revisar (p. ej. 10,70,230); vacío = vídeo entero"
         default: ""
@@ -56,6 +59,8 @@ jobs:
           if [ ! -f $P/audio/narration.wav ]; then .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav ${{ inputs.tono }}; fi
           .venv/bin/python scripts/align.py $P/audio/narration.wav $P/script.txt $P/words.json
           .venv/bin/python scripts/voice_check.py $P/audio/narration.wav $P/words.json || true
+      - name: Comprobar tipos (aviso, no para)
+        run: npx tsc --noEmit || echo "::warning::tsc encontró errores de tipos"
       - name: Montaje y sonido
         env: { P: "projects/${{ inputs.proyecto }}", N: "${{ inputs.proyecto }}" }
         run: |
@@ -80,6 +85,37 @@ jobs:
           path: |
             projects/${{ inputs.proyecto }}
             public/audio
+
+  hoja:
+    needs: preparar
+    if: inputs.hoja == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/download-artifact@v4
+        with: { name: preparado }
+      - name: Hoja de revisión
+        env: { P: "projects/${{ inputs.proyecto }}", N: "${{ inputs.proyecto }}" }
+        run: |
+          npm install --no-audit --no-fund && npm rebuild esbuild
+          npx tsx scripts/storyboard.ts $P
+          python3 -c "import json,sys;p=sys.argv[1];d=json.load(open(p));d['scale']=float(sys.argv[2]);json.dump(d,open(p,'w'))" $P/storyboard.json ${{ inputs.escala }}
+          npx remotion render src/index.ts Final out/board --props=$P/storyboard.json --sequence --image-format=jpeg --gl=swangle --concurrency=2 --timeout=300000
+          cd out/board && for f in element-*.jpeg; do n=$(echo $f | grep -oE '[0-9]+'); mv "$f" "e$(printf %04d $((10#$n))).jpeg"; done; cd ../..
+          pip install -q numpy opencv-python-headless
+          python scripts/board_sheet.py $P out/board out/${N}_hoja.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hoja
+          retention-days: 3
+          path: |
+            out/${{ inputs.proyecto }}_hoja.jpg
+            projects/${{ inputs.proyecto }}/beats.md
 
   fotos:
     needs: preparar
@@ -110,7 +146,7 @@ jobs:
 
   pintar:
     needs: preparar
-    if: inputs.fotos == ''
+    if: inputs.fotos == '' && inputs.hoja != '1'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -141,7 +177,7 @@ jobs:
 
   juntar:
     needs: [preparar, pintar]
-    if: inputs.fotos == ''
+    if: inputs.fotos == '' && inputs.hoja != '1'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
