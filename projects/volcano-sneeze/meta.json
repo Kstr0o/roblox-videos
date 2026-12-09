@@ -12,5 +12,6 @@
  "formato": "cuento-largo",
  "tono": "energia",
  "idioma": "en",
- "sintetico": true
+ "sintetico": true,
+ "velocidad": 1.07
 }

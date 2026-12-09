@@ -200,8 +200,17 @@ SCENES.update({
 })
 DRESS.update({"dusk": STREET_DRESS, "plazaD": PLAZA_DRESS, "kitchT": KITCHEN_DRESS})
 TOP = [0, 168, -260]
-def vcam(frm=(0, 6, 30), target=(0, 60, -240), **kw): return cam(list(target), list(frm), **kw)
+def vcam(frm=(0, 6, 30), target=(0, 60, -240), push=0.2, step=None, **kw):
+    """the volcano is hundreds of studs away: push a fixed few studs toward it, never a fraction of the distance (that flew past the actors)"""
+    p0, t = list(frm), list(target); d = math.dist(p0, t); k = (step if step is not None else 4 + 14 * push) / d
+    if "to" in kw: return cam(t, p0, **kw)
+    return cam(t, p0, to=[p0[i] + (t[i] - p0[i]) * k for i in range(3)], **kw)
 def puff(size=40, n=40, color="#77737c", op=0.75, y=TOP[1] + 4): return {"type": "steam", "pos": [0, y, TOP[2]], "count": n, "spread": size * 1.6, "rise": 22, "size": size, "color": color, "opacity": op}
+def smoke(size=90, y=TOP[1] + 30, dark=0.55, appear=None, vanish=None):
+    v = {"type": "cloud", "pos": [0, y, TOP[2] + 20], "size": size, "dark": dark, "rain": 0}
+    if appear is not None: v["appear"] = appear
+    if vanish is not None: v["vanish"] = vanish
+    return v
 def glow(r, y=150, z=-236): return props(dict(shape="cyl", pos=[0, y, z], size=[r, 0.4], color="#fff6c8", rotX=90, glow=3.0))
 BREAD = lambda x, y, z: props(dict(shape="box", pos=[x, y, z], size=[1.6, 0.7, 0.9], color="#3a2216", rotY=20), dict(shape="box", pos=[x, y + 0.38, z], size=[1.4, 0.1, 0.7], color="#5a3420", rotY=20))
 def TALL_TABLE(x, z):
@@ -228,14 +237,14 @@ MANUAL_SFX = {
 }
 
 # ================================================================ A. the law (0-66)
-S("volcano", at(0), "volc", [A("achoo", 0, 0, 180, "happyArcs", talk=False)], vcam((4, 7, 22), push=0.25), crowds=FRONT(1, "calm"))
-S("sneezes", at(3), "volc", [], vcam((30, 40, -60), TOP, push=0.2), vfx=[puff(18, 16, "#9a96a0", 0.5)])
+S("volcano", at(0), "volc", [A("achoo", 0, 0, 180, "happyArcs", talk=False)], vcam((3, 5.5, 16), (0, 40, -240), push=0.25), crowds=FRONT(1, "calm"))
+S("sneezes", at(3), "volc", [], vcam((30, 40, -60), TOP, push=0.2), vfx=[smoke(30, dark=0.3, appear=12)])
 S("notscary", at(9), "street", [A("nana", 0, -6, 10, "dotSmile", clips=[("shrugOut", 11)])], med(0, -6, whip=9, push=0.22), crowds=TOWN(2))
-S("tickle", at(16), "volc", [], vcam((24, 52, -70), TOP, push=0.15, shake=[{"f0": 6, "f1": 30, "ampDeg": [0.15, 0.25], "mode": "random"}]), vfx=[puff(10, 10, "#b0acb4", 0.4)])
+S("tickle", at(16), "volc", [], vcam((24, 52, -70), TOP, push=0.15, shake=[{"f0": 6, "f1": 30, "ampDeg": [0.15, 0.25], "mode": "random"}]), vfx=[smoke(18, dark=0.25, appear=8, vanish=40)])
 S("spring", at(21), "street", [A("baker", -2, -8, 10, "worried", look=[0, -0.05]), A("teacher", 3, -10, -10, "worried", look=[0, -0.05])],
   wide(0, -10, side=8, dist=26, h=8, push=0.22, shake=RUMBLE(4, 40)), crowds=TOWN(3, mood="worried"))
 S("noon", at(28), "plaza", [A("mayor", 0, 0, 0, "angryTalk", clips=[("pointUp", 30)])], med(0, 0, push=0.22), crowds=[crowd([-14, -18, 14, -6], 30, "water", 0, 0, 4)])
-S("letsgo", at(34), "volc", [], vcam((10, 20, -10), (0, 120, -260), push=0.1, shake=IMPACT(3) + RUMBLE(6, 40)), vfx=[puff(45, 44)], sound="hit")
+S("letsgo", at(34), "volc", [], vcam((10, 20, -10), (0, 120, -260), push=0.1, shake=IMPACT(3) + RUMBLE(6, 40)), vfx=[smoke(80, appear=3)], sound="hit")
 S("toast", at(37), "street", [A("baker", 0, -6, 10, "smug", faces=[(42, "deadpan")], clips=[("presentPlate", -990)])], close(0, -6, push=0.2),
   vfx=[BREAD(0.9, 3.4, -4.6), STEAM((0.9, 3.9, -4.6), 6, 1.2, "#3a3436", 0.5)], crowds=TOWN(2))
 S("hide", at(44), "kitchT", [A("pip", -6, -4, 20, "happyArcs", faces=[(51, "bigHappy")]), A("achoo", -2, -4, -10, "dotSmile", talk=False)],
@@ -245,7 +254,7 @@ S("never", at(59), "plaza", [A("mayor", 0, 0, 0, "angryTalk", clips=[("pointUp",
 
 # ================================================================ B. the weird part (67-88)
 S("weird", at(67), "street", [A("nana", 0, -6, 10, "smug", clips=[("shrugOut", 69)])], med(0, -6, side=-3, whip=-9, push=0.22), crowds=TOWN(5))
-S("quiet", at(72), "volc", [], vcam((6, 10, 20), push=0.2), vfx=[puff(30, 18, "#b4b0b8", 0.35, TOP[1] + 30)], crowds=FRONT(6, "calm"))
+S("quiet", at(72), "volc", [], vcam((6, 10, 20), push=0.2), vfx=[smoke(50, TOP[1] + 60, 0.35)], crowds=FRONT(6, "calm"))
 S("finished", at(79), "street", [A("teacher", -2, -8, 0, "blank", look=[0, -0.05]), A("baker", 3, -9, 0, "blank", look=[0, -0.05])], cam([1, 4.6, -9], [3, 3.2, 5.5], push=0.12), crowds=TOWN(4, mood="stunned", walk=0))
 S("waiting", at(82), "volc", [], vcam((14, 70, -90), TOP, push=0.22, shake=[{"f0": 0, "f1": 25, "ampDeg": [0.25, 0.35], "mode": "random"}]))
 S("listening", at(84), "plaza", [A("nana", 0, 0, 10, "worried", look=[0, -0.05])], close(0, 0, push=0.05))
@@ -266,7 +275,7 @@ S("kindest", at(142), "kitchen", [A("nana", -5, -4, 60, "neutralTalk", faces=[(1
 S("mountain", at(152), "kitchen", [A("nana", -6.5, -4, 80, "smug"), A("achoo", -1, -3.5, -40, "blank", talk=False)], cam([-3.8, 4.4, -4], [8, 4.8, 6], push=0.2))
 
 # ================================================================ D. the turn (156-260)
-S("didnt", at(156), "volc", [A("achoo", 0, 0, 180, "worried", talk=False)], vcam((5, 6, 18), push=0.25), crowds=FRONT(10, "worried"), sound="whoosh")
+S("didnt", at(156), "volc", [A("achoo", 0, 0, 180, "worried", talk=False)], vcam((3, 5.5, 15), (0, 40, -240), push=0.25), crowds=FRONT(10, "worried"), sound="whoosh")
 S("hid", at(163), "kitchT", [A("nana", -6, -4, 20, "worried"), A("achoo", -2, -4, -10, "nervous", talk=False)], cam([-4, 3.0, -4], [4, 2.6, 7], push=0.2), vfx=[TALL_TABLE(-4, -4)])
 S("nothing", at(170), "volc", [], vcam((12, 60, -80), TOP, push=0.05))
 S("oclock", at(171), "plaza", [A("achoo", 0, 0, 10, "nervous", look=[0, -0.05])], close(0, 0, push=0.05))
@@ -280,9 +289,9 @@ S("cart", at(211), "volcD", [A("strong", -2, 2, None, "grittedAngry", clips=[("r
 S("wind", at(222), "volcD", [A("strong", 0, 0, 0, "disgust", faces=[(228, "scream")])], close(0, 0, push=0.05), vfx=[PEPPER((0, 4.8, 1.4))], sound="whoosh")
 S("hose", at(231), "volcD", [A("fireman", -3, 0, 200, "angryTalk", clips=[("castForward", 232)])], vcam((4, 5, 14), (0, 70, -240), push=0.2),
   vfx=[props(dict(shape="cyl", pos=[-3, 30, -40], size=[0.35, 90], color="#8fc8ff", rotX=-62, glow=0.6))], crowds=FRONT(13, "worried"))
-S("hissed", at(240), "volcR", [], vcam((20, 60, -80), TOP, push=0.2, shake=IMPACT(0)), vfx=[puff(25, 26, "#f2efe9", 0.6)], sound="hit")
+S("hissed", at(240), "volcR", [], vcam((20, 60, -80), TOP, push=0.2, shake=IMPACT(0)), vfx=[smoke(40, dark=0.1, appear=4)], sound="hit")
 S("school", at(245), "plazaD", [A("teacher", 0, 0, 0, "angryTalk", clips=[("handUpQuick", 247)])], med(0, 0, push=0.22), crowds=KIDS(14, 0.8, "panic"))
-S("sundown", at(255), "volcR", [A("achoo", 0, 0, 180, "worried", talk=False)], vcam((3, 5, 14), push=0.25), crowds=FRONT(15, "panic"))
+S("sundown", at(255), "volcR", [A("achoo", 0, 0, 180, "worried", talk=False)], vcam((3, 5.5, 15), (0, 40, -240), push=0.25), crowds=FRONT(15, "panic"))
 
 # ================================================================ E. the idea (261-284)
 S("understood", at(261), "dusk", [A("achoo", 0, -6, 10, "blank", faces=[(264, "bigHappy")])], close(0, -6, push=0.05, whip=8), crowds=TOWN(16, mood="worried"), sound="hit")
@@ -294,26 +303,26 @@ S("sun", at(280), "dusk", [A("achoo", 0, -6, 10, "bigHappy", look=[0, -0.05])], 
 S("ran", at(285), "dusk", [A("achoo", 2, -40, None, "bigHappy", clips=[("runLeaning", -1000)], to=[2, -22])], track([2, 4.4, -40], [5.2, 4.4, -27], [0, 0, 18]), crowds=SIDES(17, "worried"))
 S("mirrors", at(292), "dusk", [A("baker", -4, -6, 20, "bigHappy", clips=[("castUpBoth", 293)]), A("teacher", 0, -7, 0, "bigHappy", clips=[("presentPlate", 294)]), A("pip", 4, -6, -20, "laugh", clips=[("handUpQuick", 296)])],
   med(0, -6.5, side=0.5, dist=13, push=0.22), vfx=[props(MIRROR(-4, 7.4, -6), MIRROR(1.6, 3.3, -6.4, 0.7), MIRROR(4.9, 6.6, -5.6))], crowds=TOWN(18))
-S("pointed", at(300), "volcD", [A("achoo", 0, 4, 180, "bigHappy", clips=[("castUpBoth", -990)], talk=False)], vcam((6, 7, 20), push=0.25),
+S("pointed", at(300), "volcD", [A("achoo", 0, 4, 180, "bigHappy", clips=[("castUpBoth", -990)], talk=False)], vcam((4, 6, 18), (0, 40, -240), push=0.25),
   vfx=[props(*[MIRROR(x, 6.6, z, 0.8) for x, z in ((-8, -16), (-3, -20), (4, -18), (9, -24), (-12, -28), (13, -14))])], crowds=FRONT(19, "calm", 0.6))
 S("spot", at(313), "volcD", [], vcam((10, 60, -70), TOP, push=0.15), vfx=[glow(2.5)])
 S("notenough", at(318), "dusk", [A("achoo", 0, -6, 10, "worried")], close(0, -6, push=0.05))
 S("higher", at(320), "dusk", [A("achoo", 0, -6, 10, "scream", clips=[("armsUp", 320)])], close(0, -6, push=0.05, shake=IMPACT(2)), sound="hit")
 S("roofs", at(321), "dusk", [], cam([-14, 16, -30], [3, 2.5, -8], push=0.2), vfx=[props(*[MIRROR(-13 - (k % 2), 16.5, -24 - k * 9, 1.0) for k in range(6)])], crowds=TOWN(20, 0.5))
 S("tray", at(326), "dusk", [A("baker", 0, -6, 10, "bigHappy", clips=[("castUpBoth", 328)])], med(0, -6, push=0.22),
-  vfx=[props(dict(shape="cyl", pos=[0, 7.2, -6], size=[2.6, 0.25], color="#f4f8ff", rotX=70, glow=2.2))], crowds=TOWN(20, 0.5))
+  vfx=[props(dict(shape="cyl", pos=[0, 7.2, -6], size=[2.6, 0.25], color="#f4f8ff", rotX=70, glow=0.9))], crowds=TOWN(20, 0.5))
 S("circle", at(334), "volcR", [], vcam((8, 50, -60), TOP, push=0.2), vfx=[glow(14, 152, -232), glow(6, 150, -230)])
 S("still", at(346), "volcR", [], vcam((6, 10, 18), push=0.08), vfx=[glow(14, 152, -232)], crowds=FRONT(21, "stunned"))
 S("breathe", at(350), "volcR", [], vcam((14, 70, -90), TOP, push=0.3), vfx=[glow(14, 152, -232)])
 S("in1", at(353), "dusk", [A("achoo", 0, -6, 10, "nervous", talk=False)], close(0, -6, push=0.05))
 S("in2", at(354), "dusk", [A("nana", 0, -6, 10, "hollowShock", talk=False)], close(0, -6, side=-1.6, push=0.05))
 S("in3", at(355), "plazaD", [A("mayor", 0, 0, 0, "hollowShock", talk=False)], close(0, 0, push=0.05))
-S("achoo", at(356), "volcR", [], vcam((4, 8, 14), (0, 90, -250), push=0.05, shake=IMPACT(0) + RUMBLE(4, 40)), vfx=[puff(60, 60, "#6e6a74", 0.85)], crowds=FRONT(22, "panic"), sound="hit")
+S("achoo", at(356), "volcR", [], vcam((4, 8, 14), (0, 90, -250), push=0.05, shake=IMPACT(0) + RUMBLE(4, 40)), vfx=[smoke(120, dark=0.65, appear=2)], crowds=FRONT(22, "panic"), sound="hit")
 
 # ================================================================ G. bless you (357-407)
-S("ring", at(357), "volcD", [], vcam((0, 4, 6), (0, 60, -240), to=[0, 14, 40]), vfx=[puff(70, 50, "#8a8690", 0.7, 120)], crowds=FRONT(23, "stunned"))
+S("ring", at(357), "volcD", [], vcam((0, 5, 8), (0, 70, -240), to=[0, 12, 36]), vfx=[smoke(160, 150, 0.5)], crowds=FRONT(23, "stunned"))
 S("smoke", at(370), "dusk", [A("teacher", -2.5, -8, 0, "blank", faces=[(374, "laugh")], look=[0, -0.05]), A("baker", 2.5, -8, 0, "blank", faces=[(375, "bigHappy")], look=[0, -0.05])],
-  med(0, -8, side=1, dist=13, push=0.22), vfx=[STEAM((0, 20, -20), 20, 12, "#8a8690", 0.45)], crowds=TOWN(24, mood="stunned", walk=0))
+  med(0, -8, side=1, dist=13, push=0.22), vfx=[{"type": "cloud", "pos": [0, 26, -30], "size": 30, "dark": 0.5, "rain": 0}], crowds=TOWN(24, mood="stunned", walk=0))
 S("again", at(376), "volcD", [], vcam((6, 10, 18), push=0.12), crowds=FRONT(25, "stunned"))
 S("waitq", at(381), "dusk", [A("achoo", 0, -6, 10, "worried", look=[0, -0.05])], close(0, -6, push=0.05))
 S("knew", at(383), "dusk", [A("achoo", 0, -6, 10, "smug", faces=[(387, "bigHappy")])], med(0, -6, side=-3, push=0.22), crowds=TOWN(26, mood="stunned", walk=0))

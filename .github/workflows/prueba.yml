@@ -56,7 +56,7 @@ jobs:
       - name: Voz (Qwen3-TTS con nuestra referencia; reserva Supertonic M5)
         env: { P: "projects/${{ inputs.proyecto }}" }
         run: |
-          if [ ! -f $P/audio/narration.wav ]; then .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav ${{ inputs.tono }}; fi
+          if [ ! -f $P/audio/narration.wav ]; then .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav ${{ inputs.tono }} "$(python3 -c "import json,os;p='$P/meta.json';m=json.load(open(p)) if os.path.exists(p) else {};print(m.get('velocidad', 1.35 if m.get('formato')=='corto' else 1))")"; fi
           .venv/bin/python scripts/align.py $P/audio/narration.wav $P/script.txt $P/words.json
           if [ -f $P/make_story.py ]; then python3 $P/make_story.py; fi
           .venv/bin/python scripts/voice_check.py $P/audio/narration.wav $P/words.json || true
