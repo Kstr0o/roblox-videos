@@ -310,17 +310,17 @@ S("notenough", at(318), "dusk", [A("achoo", 0, -6, 10, "worried")], close(0, -6,
 S("higher", at(320), "dusk", [A("achoo", 0, -6, 10, "scream", clips=[("armsUp", 320)])], close(0, -6, push=0.05, shake=IMPACT(2)), sound="hit")
 S("roofs", at(321), "dusk", [], cam([-14, 16, -30], [3, 2.5, -8], push=0.2), vfx=[props(*[MIRROR(-13 - (k % 2), 16.5, -24 - k * 9, 1.0) for k in range(6)])], crowds=TOWN(20, 0.5))
 S("tray", at(326), "dusk", [A("baker", 0, -6, 10, "bigHappy", clips=[("castUpBoth", 328)])], med(0, -6, push=0.22),
-  vfx=[props(dict(shape="cyl", pos=[0, 7.2, -6], size=[2.6, 0.25], color="#f4f8ff", rotX=70, glow=0.9))], crowds=TOWN(20, 0.5))
+  vfx=[props(dict(shape="cyl", pos=[0, 7.2, -6], size=[2.6, 0.25], color="#f4f8ff", rotX=70))], crowds=TOWN(20, 0.5))
 S("circle", at(334), "volcR", [], vcam((8, 50, -60), TOP, push=0.2), vfx=[glow(14, 152, -232), glow(6, 150, -230)])
 S("still", at(346), "volcR", [], vcam((6, 10, 18), push=0.08), vfx=[glow(14, 152, -232)], crowds=FRONT(21, "stunned"))
 S("breathe", at(350), "volcR", [], vcam((14, 70, -90), TOP, push=0.3), vfx=[glow(14, 152, -232)])
 S("in1", at(353), "dusk", [A("achoo", 0, -6, 10, "nervous", talk=False)], close(0, -6, push=0.05))
 S("in2", at(354), "dusk", [A("nana", 0, -6, 10, "hollowShock", talk=False)], close(0, -6, side=-1.6, push=0.05))
 S("in3", at(355), "plazaD", [A("mayor", 0, 0, 0, "hollowShock", talk=False)], close(0, 0, push=0.05))
-S("achoo", at(356), "volcR", [], vcam((4, 8, 14), (0, 90, -250), push=0.05, shake=IMPACT(0) + RUMBLE(4, 40)), vfx=[smoke(120, dark=0.65, appear=2)], crowds=FRONT(22, "panic"), sound="hit")
+S("achoo", at(356), "volcR", [], vcam((4, 8, 14), (0, 90, -250), push=0.05, shake=IMPACT(0) + RUMBLE(4, 40)), vfx=[smoke(110, y=TOP[1] + 5, dark=0.7, appear=2)], crowds=FRONT(22, "panic"), sound="hit")
 
 # ================================================================ G. bless you (357-407)
-S("ring", at(357), "volcD", [], vcam((0, 5, 8), (0, 70, -240), to=[0, 12, 36]), vfx=[smoke(160, 150, 0.5)], crowds=FRONT(23, "stunned"))
+S("ring", at(357), "volcD", [], vcam((0, 5, 8), (0, 70, -240), to=[0, 12, 36]), vfx=[smoke(140, 105, 0.55)], crowds=FRONT(23, "stunned"))
 S("smoke", at(370), "dusk", [A("teacher", -2.5, -8, 0, "blank", faces=[(374, "laugh")], look=[0, -0.05]), A("baker", 2.5, -8, 0, "blank", faces=[(375, "bigHappy")], look=[0, -0.05])],
   med(0, -8, side=1, dist=13, push=0.22), vfx=[{"type": "cloud", "pos": [0, 26, -30], "size": 30, "dark": 0.5, "rain": 0}], crowds=TOWN(24, mood="stunned", walk=0))
 S("again", at(376), "volcD", [], vcam((6, 10, 18), push=0.12), crowds=FRONT(25, "stunned"))
