@@ -16,13 +16,10 @@ def texto(im, xy, s, size, fill, anchor="mm", sombra=10):
     ImageDraw.Draw(im).text(xy, s, font=f, fill=fill, anchor=anchor, stroke_width=max(4, size // 18), stroke_fill=(30, 20, 40, 255))
 
 b = Image.open(banner).convert("RGBA").resize((2560, 1440), Image.LANCZOS)
-x = 1280 - 773 + 330  # a la izquierda de la franja segura (507..2053 x 508..931), sobre la pared
-partes = nombre.split(" ", 2)
-lineas = [" ".join(partes[:2]), partes[2]] if len(partes) == 3 else [nombre]
-y = 720 - 62 * (len(lineas) - 1) - 40
-for l in lineas:
-    texto(b, (x, y), l, 120, (255, 255, 255, 255)); y += 124
-texto(b, (x, y - 20), frase, 40, (255, 216, 59, 255))
+# YouTube enseña en todos los aparatos solo la franja central 1546x423 (x 507..2053, y 508..931)
+x = 930
+texto(b, (x, 690), nombre, 92, (255, 255, 255, 255))
+texto(b, (x, 790), frase, 40, (255, 216, 59, 255))
 b.convert("RGB").save(f"{out}/banner.jpg", quality=92)
 
 p = Image.open(perfil).convert("RGB").resize((800, 800), Image.LANCZOS)
