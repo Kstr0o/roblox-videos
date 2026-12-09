@@ -40,7 +40,7 @@ text = norm(open(args[0], encoding="utf-8").read().strip())
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ngf = ngf or os.path.join(here, "lab", "samples_ngrams.json"); sdir = sdir or os.path.join(here, "lab", "samples")
 w = words_of(text); sents = sentences(text); lens = [len(words_of(s)) for s in sents]; low = text.lower()
-if family is None: family = "world" if low.startswith("in this world") else ("timetravel" if low.startswith("i ") else "world")
+if family is None: family = "world" if low.startswith(("in this world", "in stud town")) else ("timetravel" if low.startswith("i ") else "world")
 
 RANGES = {   # (sample min, sample max) per family
     "world":      {"words": (370, 435), "sentences": (49, 68), "median sentence": (5, 7), "longest sentence": (16, 25), "sentences of 4 words or fewer %": (22, 41), "sentences starting And %": (4, 13), "quoted lines": (0, 9)},
@@ -64,7 +64,7 @@ for k, (lo, hi) in RANGES.items():
 
 print("structure")
 if family == "world":
-    row("opens 'In this world,'", sents[0][:60], low.startswith("in this world,"))
+    row("opens 'In this world,' / 'In Stud Town,'", sents[0][:60], low.startswith(("in this world,", "in stud town,")))
     ys = next((i for i, s in enumerate(sents) if s.lower().startswith("you see,")), None)
     row("'You see,' in the first 8 %", "absent" if ys is None else f"at {where(ys)} %", ys is not None and where(ys) <= 8)
     turn = next((i for i, s in enumerate(sents) if 32 <= where(i) <= 48 and re.match(r"(then|until|this|so the next|at (sunrise|noon|dawn|midnight|sunset)|one (day|night|morning))\b", s.lower()) and not s.lower().startswith("then there")), None)

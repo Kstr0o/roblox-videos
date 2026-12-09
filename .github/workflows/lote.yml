@@ -64,6 +64,7 @@ jobs:
         run: |
           M=$P/meta.json; .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav "$(python3 -c "import json;print(json.load(open('$M')).get('tono','energia'))")" "$(python3 -c "import json;m=json.load(open('$M'));print(m.get('velocidad', 1.35 if m.get('formato')=='corto' else 1))")"
           .venv/bin/python scripts/align.py $P/audio/narration.wav $P/script.txt $P/words.json
+          if [ -f $P/make_story.py ]; then python3 $P/make_story.py; fi
           .venv/bin/python scripts/voice_check.py $P/audio/narration.wav $P/words.json || true
       - name: Montaje y sonido
         run: |

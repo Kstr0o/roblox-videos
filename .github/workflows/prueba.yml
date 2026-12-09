@@ -58,6 +58,7 @@ jobs:
         run: |
           if [ ! -f $P/audio/narration.wav ]; then .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav ${{ inputs.tono }}; fi
           .venv/bin/python scripts/align.py $P/audio/narration.wav $P/script.txt $P/words.json
+          if [ -f $P/make_story.py ]; then python3 $P/make_story.py; fi
           .venv/bin/python scripts/voice_check.py $P/audio/narration.wav $P/words.json || true
       - name: Comprobar tipos (aviso, no para)
         run: npx tsc --noEmit || echo "::warning::tsc encontró errores de tipos"
