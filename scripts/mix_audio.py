@@ -23,7 +23,9 @@ def load(path):
     return np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
 
 end = json.load(open(a.words, encoding="utf-8"))["speech_end"]
-n = int(end * SR)
+# the aligner puts the end of the last word a little early: keep 0.5 s more of the voice (inside the silent end hold) so the
+# last word is never clipped (Mj, 09/12: "toasted" was cut off), then fade the whole mix out over 0.25 s
+n = int((end + 0.5) * SR)
 voice = load(a.narration)[:n]; voice = np.pad(voice, (0, n - len(voice)))
 if a.music:
     bed = np.resize(load(a.music), n)
@@ -79,6 +81,7 @@ if a.sounds:
         w = w[: n - i0]; fx[i0:i0 + len(w)] += w; count += 1
 fx = np.tanh(fx / 0.45) * 0.45                       # loud effects are squashed instead of pulling the whole mix down
 mix = voice + bed + fx
+f = int(0.25 * SR); mix[-f:] *= np.linspace(1, 0, f) ** 2
 over = np.abs(mix) > 0.7                              # untouched below 0.7; only the rare peaks above it are rounded off, so the voice keeps its level
 mix[over] = np.sign(mix[over]) * (0.7 + 0.27 * np.tanh((np.abs(mix[over]) - 0.7) / 0.27))
 with wave.open(a.out, "wb") as w:

@@ -145,7 +145,7 @@ jobs:
           F=$(cat $P/frames.txt); HECHOS=$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 out/trozo_*.mp4 | python3 -c "import sys;print(sum(int(x) for x in sys.stdin.read().split()))")
           if [ "$HECHOS" != "$F" ]; then echo "{\"proyecto\":\"$N\",\"error\":\"faltan trozos: $HECHOS de $F fotogramas\"}" > res/resultado_$N.json; exit 0; fi
           ls out/trozo_*.mp4 | sort | sed "s#^#file '$PWD/#; s#\$#'#" > lista.txt
-          ffmpeg -v error -f concat -safe 0 -i lista.txt -i public/audio/$N.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest out/$N.mp4
+          ffmpeg -v error -f concat -safe 0 -i lista.txt -i public/audio/$N.wav -map 0:v -map 1:a -c:v copy -af apad -c:a aac -b:a 192k -shortest out/$N.mp4
           python -m venv .venv && .venv/bin/pip install -q numpy opencv-python-headless imageio-ffmpeg google-api-python-client google-auth
           .venv/bin/python scripts/verify_final.py out/$N.mp4 $P out/${N}_check.jpg | tee -a $GITHUB_STEP_SUMMARY || true
           if [ "$SUBIR" = "1" ] && [ -n "$YT_TOKEN_4NQ1N" ]; then
