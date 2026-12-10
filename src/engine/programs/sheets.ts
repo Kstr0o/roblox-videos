@@ -38,16 +38,17 @@ programs.add("sheet.faces", (e, props) => {
   dayRig(e.scene, 30);
   const cast = castOf(props), def = cast[Object.keys(cast)[0]], names = Object.keys(EXPRESSIONS);
   // heads only, close enough to read every drawing; order matches Object.keys(EXPRESSIONS): left to right, top to bottom
+  // rows are stacked upward from the ground so that more than three rows stay above it (10/12: 28 expressions)
+  const rows = Math.ceil(names.length / 6), cy = 4.55 + ((rows - 1) * 1.9) / 2;
   names.forEach((n, i) => {
     const a = new Avatar(def, n);
     a.showOnlyHead();
-    a.root.position.set(((i % 6) - 2.5) * 1.9, -Math.floor(i / 6) * 1.9, 0);
+    a.root.position.set(((i % 6) - 2.5) * 1.9, (rows - 1 - Math.floor(i / 6)) * 1.9, 0);
     e.scene.add(a.root);
   });
-  const rows = Math.ceil(names.length / 6), cy = 4.55 - ((rows - 1) * 1.9) / 2;
   e.camera.fov = 30;
   e.camera.updateProjectionMatrix();
-  e.camera.position.set(0, cy, 17.5);
+  e.camera.position.set(0, cy, Math.max(17.5, (rows * 1.9) / (2 * Math.tan((15 * Math.PI) / 180)) + 2));
   e.camera.lookAt(0, cy, 0);
   return () => {};
 });

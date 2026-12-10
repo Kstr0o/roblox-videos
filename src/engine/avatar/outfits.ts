@@ -7,7 +7,9 @@ export type TorsoPrint =
   | { kind: "varsity"; color: string; strip: string; trim?: string } // open jacket over a tee: strip = tee colour
   | { kind: "stripes"; color: string; color2: string; bands?: number }
   | { kind: "plaid"; color: string; color2: string }
-  | { kind: "coat"; color: string; trim: string }; // buttoned, belted coat with a collar and pockets: trim = buttons, belt, seams
+  | { kind: "coat"; color: string; trim: string } // buttoned, belted coat with a collar and pockets: trim = buttons, belt, seams
+  | { kind: "suit"; color: string; shirt: string; tie: string } // jacket with lapels over a shirt and tie
+  | { kind: "hoodie"; color: string; trim?: string }; // hood edge, drawstrings and a front pocket: trim = strings
 
 export type Outfit = {
   torso: TorsoPrint;
@@ -76,7 +78,31 @@ export const torsoFront = (p: TorsoPrint) =>
       g.strokeStyle = dark; for (const u of [0.1, 0.68]) g.strokeRect(u * S, 0.76 * S, 0.22 * S, 0.16 * S);                                           // pockets
       g.fillStyle = light; for (const u of [0.1, 0.68]) g.fillRect(u * S, 0.76 * S, 0.22 * S, 0.045 * S);
     }
+    libraryFront(g, S, p);
   });
+
+/** library prints (10/12): suit and hoodie fronts */
+const libraryFront = (g: CanvasRenderingContext2D, S: number, p: TorsoPrint) => {
+  const dark = "rgba(0,0,0,0.3)", light = "rgba(255,255,255,0.18)";
+  if (p.kind === "suit") {
+    g.fillStyle = p.shirt; g.beginPath(); g.moveTo(0.3 * S, 0); g.lineTo(0.7 * S, 0); g.lineTo(0.5 * S, 0.55 * S); g.closePath(); g.fill();
+    g.fillStyle = p.tie; g.beginPath(); g.moveTo(0.45 * S, 0.02 * S); g.lineTo(0.55 * S, 0.02 * S); g.lineTo(0.53 * S, 0.08 * S); g.lineTo(0.56 * S, 0.42 * S); g.lineTo(0.5 * S, 0.5 * S); g.lineTo(0.44 * S, 0.42 * S); g.lineTo(0.47 * S, 0.08 * S); g.closePath(); g.fill();
+    g.strokeStyle = dark; g.lineWidth = 0.014 * S;
+    for (const sx of [-1, 1]) { g.beginPath(); g.moveTo((0.5 + sx * 0.2) * S, 0); g.lineTo((0.5 + sx * 0.03) * S, 0.55 * S); g.stroke(); }
+    g.fillStyle = light; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo((0.5 + sx * 0.2) * S, 0); g.lineTo((0.5 + sx * 0.32) * S, 0.14 * S); g.lineTo((0.5 + sx * 0.08) * S, 0.42 * S); g.closePath(); g.fill(); }
+    g.fillStyle = dark; for (const v of [0.66, 0.8]) { g.beginPath(); g.arc(0.5 * S, v * S, 0.022 * S, 0, Math.PI * 2); g.fill(); }
+    g.fillRect(0.12 * S, 0.7 * S, 0.2 * S, 0.02 * S); g.fillRect(0.68 * S, 0.7 * S, 0.2 * S, 0.02 * S);
+  }
+  if (p.kind === "hoodie") {
+    g.fillStyle = dark; g.fillRect(0, 0, S, 0.07 * S);
+    g.beginPath(); g.ellipse(0.5 * S, 0, 0.2 * S, 0.12 * S, 0, 0, Math.PI); g.fill();
+    g.strokeStyle = p.trim ?? "#f4f2ee"; g.lineWidth = 0.018 * S; g.lineCap = "round";
+    for (const u of [0.42, 0.58]) { g.beginPath(); g.moveTo(u * S, 0.1 * S); g.lineTo(u * S, 0.34 * S); g.stroke(); }
+    g.fillStyle = dark; g.beginPath(); g.roundRect(0.22 * S, 0.6 * S, 0.56 * S, 0.26 * S, 0.06 * S); g.fill();
+    g.fillStyle = p.color; g.beginPath(); g.roundRect(0.24 * S, 0.62 * S, 0.52 * S, 0.22 * S, 0.05 * S); g.fill();
+    g.fillStyle = dark; g.fillRect(0, 0.93 * S, S, 0.07 * S);
+  }
+};
 
 export const torsoSide = (p: TorsoPrint) =>
   tex("ts" + JSON.stringify(p), 256, 256, (g) => {

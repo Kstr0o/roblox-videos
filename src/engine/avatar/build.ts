@@ -26,6 +26,7 @@ const TORSO = new THREE.BoxGeometry(2, 2, 1);
 const ROUGH = 0.85; // avatars are matte: no visible specular in the reference
 const mat = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: ROUGH, metalness: 0, ...o });
 const d2r = Math.PI / 180;
+const UP = new THREE.Vector3(0, 1, 0), YAW = new THREE.Quaternion();
 
 export class Avatar {
   readonly root = new THREE.Group(); // place and yaw this
@@ -95,6 +96,9 @@ export class Avatar {
       const pitch = v(`${s}.shoulderPitch`), roll = v(`${s}.shoulderRoll`);
       // roll always opens the arm outward, whether it hangs down or points up
       this.shoulder[s].rotation.set(-pitch * d2r, 0, sx * roll * d2r * (Math.cos(pitch * d2r) >= 0 ? 1 : -1));
+      // shoulderYaw (10/12): swings the raised arm toward the body's centre line (+) or away from it (-); lets arms cross or reach the face
+      const yaw = v(`${s}.shoulderYaw`);
+      if (yaw) this.shoulder[s].quaternion.premultiply(YAW.setFromAxisAngle(UP, -sx * yaw * d2r));
       this.hip[s].rotation.set(-v(`${s}.hipPitch`) * d2r, 0, 0);
     }
     this.head.rotation.set(v("headPitch") * d2r, v("headYaw") * d2r, v("headRoll") * d2r, "YXZ");

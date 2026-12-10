@@ -58,6 +58,51 @@ clips.add("runLeaning", {
   },
 });
 
+// library poses (10/12), mostly for the narrator Pip. Same style: 2 to 4 frames to the pose, then held.
+// shoulderYaw + swings a raised arm toward the body's centre line (crossed arms, hand to the face).
+const hold = (tracks: Record<string, number>, n = 3, e: Key["ease"] = "backOut") =>
+  Object.fromEntries(Object.entries(tracks).map(([k, v]) => [k, [{ f: 0, v: 0 }, { f: n, v, ease: e }]])) as Record<string, Key[]>;
+clips.add("armsCrossed", { tracks: hold({ "L.shoulderPitch": 72, "R.shoulderPitch": 82, "L.shoulderYaw": 58, "R.shoulderYaw": 58, headPitch: -6 }) });
+clips.add("facepalm", { tracks: hold({ "R.shoulderPitch": 152, "R.shoulderYaw": 34, headPitch: 18, headYaw: -8 }, 4) });
+clips.add("thinking", { tracks: hold({ "R.shoulderPitch": 100, "R.shoulderYaw": 52, headRoll: -9, headYaw: 12 }, 4, "smooth") });
+clips.add("shyBehind", { tracks: hold({ "L.shoulderPitch": -24, "R.shoulderPitch": -24, headPitch: 14, headYaw: 14 }, 4, "smooth") });
+clips.add("sit", { tracks: hold({ "L.hipPitch": 90, "R.hipPitch": 90, "L.shoulderPitch": 22, "R.shoulderPitch": 22 }, 2, "snap") }); // on a seat 1.5 high
+clips.add("sitFloor", { tracks: hold({ "L.hipPitch": 90, "R.hipPitch": 90, "L.shoulderPitch": 16, "R.shoulderPitch": 16, rootY: -1.5 }, 2, "snap") });
+clips.add("sadSlump", { tracks: hold({ headPitch: 28, torsoPitch: 6, "L.shoulderPitch": 8, "R.shoulderPitch": 8 }, 8, "smooth") });
+clips.add("hugOpen", { tracks: hold({ "L.shoulderPitch": 86, "R.shoulderPitch": 86, "L.shoulderRoll": 42, "R.shoulderRoll": 42 }) });
+clips.add("hug", { tracks: hold({ "L.shoulderPitch": 84, "R.shoulderPitch": 88, "L.shoulderYaw": 38, "R.shoulderYaw": 38, headYaw: 15 }, 4, "smooth") });
+clips.add("pointYou", { tracks: hold({ "R.shoulderPitch": 92, headPitch: -4 }, 2, "snap") });
+clips.add("pointSide", { tracks: hold({ "R.shoulderRoll": 88, headYaw: -35 }, 2, "snap") });
+clips.add("cryHands", { tracks: hold({ "L.shoulderPitch": 148, "R.shoulderPitch": 148, "L.shoulderYaw": 40, "R.shoulderYaw": 40, headPitch: 20 }, 4) });
+clips.add("cower", { tracks: hold({ "L.shoulderPitch": 122, "R.shoulderPitch": 128, "L.shoulderYaw": 26, "R.shoulderYaw": 30, torsoPitch: -6, headPitch: 12 }, 2, "snap") });
+clips.add("jumpJoy", {
+  tracks: {
+    rootY: [{ f: 0, v: 0 }, { f: 3, v: -0.3, ease: "smooth" }, { f: 9, v: 1.9, ease: "easeOutQuad" }, { f: 15, v: 0, ease: "easeInQuad" }, { f: 18, v: -0.2, ease: "smooth" }, { f: 21, v: 0, ease: "smooth" }],
+    ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 5, v: 165, ease: "snap" }, { f: 22, v: 165 }]),
+    ...both("shoulderRoll", [{ f: 0, v: 0 }, { f: 5, v: 22, ease: "snap" }]),
+    ...both("hipPitch", [{ f: 4, v: 0 }, { f: 9, v: 18, ease: "smooth" }, { f: 15, v: 0, ease: "smooth" }]),
+  },
+});
+clips.add("danceLoop", {
+  loop: true, period: 16,
+  tracks: {
+    "L.shoulderPitch": [{ f: 0, v: 160 }, { f: 4, v: 160 }, { f: 6, v: 40, ease: "snap" }, { f: 12, v: 40 }, { f: 14, v: 160, ease: "snap" }, { f: 16, v: 160 }],
+    "R.shoulderPitch": [{ f: 0, v: 40 }, { f: 4, v: 40 }, { f: 6, v: 160, ease: "snap" }, { f: 12, v: 160 }, { f: 14, v: 40, ease: "snap" }, { f: 16, v: 40 }],
+    ...both("shoulderRoll", [{ f: 0, v: 25 }]),
+    headRoll: [{ f: 0, v: 10 }, { f: 8, v: -10, ease: "sine" }, { f: 16, v: 10, ease: "sine" }],
+    rootY: [{ f: 0, v: 0 }, { f: 4, v: 0.35, ease: "sine" }, { f: 8, v: 0, ease: "sine" }, { f: 12, v: 0.35, ease: "sine" }, { f: 16, v: 0, ease: "sine" }],
+    "L.hipPitch": [{ f: 0, v: 0 }, { f: 4, v: 25, ease: "sine" }, { f: 8, v: 0, ease: "sine" }, { f: 16, v: 0 }],
+    "R.hipPitch": [{ f: 0, v: 0 }, { f: 8, v: 0 }, { f: 12, v: 25, ease: "sine" }, { f: 16, v: 0, ease: "sine" }],
+  },
+});
+clips.add("clapLoop", {
+  loop: true, period: 8,
+  tracks: {
+    ...both("shoulderPitch", [{ f: 0, v: 80 }]),
+    ...both("shoulderYaw", [{ f: 0, v: 18 }, { f: 4, v: 44, ease: "snap" }, { f: 8, v: 18, ease: "smooth" }]),
+  },
+});
+
 /** pose of a clip at local frame f (frames since the clip started). Pure and seekable. */
 export const evalClip = (id: string, f: number): Pose => {
   const c = clips.get(id);
