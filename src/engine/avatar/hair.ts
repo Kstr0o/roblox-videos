@@ -1,7 +1,8 @@
 // Hair and hats: separate faceted low-poly meshes sitting on the head (head: radius 0.6, height 1.2, origin at the chin).
 import * as THREE from "three";
 
-export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "bald" | "beanie" | "rainHat" | "cap" | "pigtails" | "afro" | "crown";
+export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "bald" | "beanie" | "rainHat" | "cap" | "pigtails" | "afro" | "crown"
+  | "witchHat" | "wolfEars" | "horns" | "antennae" | "mummyWrap" | "flatTop" | "slickBack" | "hood" | "spaceHelmet" | "pirateHat";
 
 const cap = (r: number, h: number, seg = 9) => {
   // faceted dome covering the top of the head
@@ -103,6 +104,91 @@ export const buildHair = (style: HairStyle, color: string) => {
         add(grp, new THREE.ConeGeometry(0.11, 0.32, 4), gold, [Math.sin(a) * 0.48, 1.62, Math.cos(a) * 0.48]);
         add(grp, new THREE.SphereGeometry(0.06, 6, 4), new THREE.MeshStandardMaterial({ color: i % 2 ? "#3a6ae0" : "#d0203a", roughness: 0.2 }), [Math.sin(a) * 0.51, 1.36, Math.cos(a) * 0.51]);
       }
+      break;
+    }
+    // monsters and costumes (10/12, second batch)
+    case "witchHat": { // pointy hat with a wide brim and a band; dark hair hanging at the back (colour = the hat)
+      const hairM = new THREE.MeshStandardMaterial({ color: "#2a2230", roughness: 0.8, flatShading: true });
+      add(grp, cap(R + 0.02, 0.4), hairM, [0, 0.9, 0]);
+      add(grp, box, hairM, [0, 0.2, -0.38], [0.08, 0, 0], [1.4, 1.6, 0.5]);
+      add(grp, new THREE.CylinderGeometry(1.15, 1.2, 0.06, 20), mat, [0, 1.12, 0], [-0.08, 0, 0]);
+      const tip = add(grp, new THREE.ConeGeometry(0.62, 1.7, 12), mat, [0, 1.95, -0.12], [-0.22, 0, 0.12]);
+      tip.scale.set(1, 1, 1);
+      add(grp, new THREE.CylinderGeometry(0.63, 0.65, 0.16, 16), new THREE.MeshStandardMaterial({ color: "#7a3ab8", roughness: 0.6 }), [0, 1.22, -0.02], [-0.1, 0, 0]);
+      break;
+    }
+    case "wolfEars": { // furry cap, pointed ears with pink insides, tufts on the cheeks (colour = the fur)
+      add(grp, cap(R + 0.04, 0.5), mat, [0, 0.88, 0]);
+      for (const sx of [-1, 1]) {
+        add(grp, new THREE.ConeGeometry(0.24, 0.62, 4), mat, [sx * 0.36, 1.42, -0.05], [0, 0, -sx * 0.3]);
+        add(grp, new THREE.ConeGeometry(0.12, 0.38, 4), new THREE.MeshStandardMaterial({ color: "#e89aa8", roughness: 0.8, flatShading: true }), [sx * 0.37, 1.38, 0.08], [0, 0, -sx * 0.3]);
+        for (const y of [0.3, 0.55]) add(grp, spike, mat, [sx * 0.6, y, 0.05], [0, 0, sx * 2.0], [1, 0.9, 1]);
+      }
+      break;
+    }
+    case "horns": { // short dark hair with two curved horns (colour = the horns)
+      add(grp, cap(R + 0.01, 0.34), new THREE.MeshStandardMaterial({ color: "#2a1a1a", roughness: 0.75, flatShading: true }), [0, 0.92, 0]);
+      for (const sx of [-1, 1]) {
+        add(grp, new THREE.ConeGeometry(0.15, 0.4, 6), mat, [sx * 0.36, 1.28, 0.12], [0.1, 0, -sx * 0.5]);
+        add(grp, new THREE.ConeGeometry(0.09, 0.32, 6), mat, [sx * 0.5, 1.5, 0.1], [0.2, 0, -sx * 0.1]);
+      }
+      break;
+    }
+    case "antennae": { // bald with two thin antennae and glowing tips (colour = the tips)
+      const stalk = new THREE.MeshStandardMaterial({ color: "#2a3a2a", roughness: 0.6 });
+      const glow = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.8, roughness: 0.4 });
+      for (const sx of [-1, 1]) {
+        add(grp, new THREE.CylinderGeometry(0.035, 0.045, 0.7, 6), stalk, [sx * 0.28, 1.45, 0], [0, 0, -sx * 0.35]);
+        add(grp, new THREE.SphereGeometry(0.12, 12, 8), glow, [sx * 0.42, 1.8, 0]);
+      }
+      break;
+    }
+    case "mummyWrap": { // bandages round the head with a gap for the eyes (colour = the bandage)
+      mat.flatShading = false;
+      const band = (y: number, tilt: number, r = 0.63) => add(grp, new THREE.CylinderGeometry(r, r, 0.14, 24, 1, true), mat, [0, y, 0], [tilt, 0, tilt * 0.6]);
+      mat.side = THREE.DoubleSide;
+      band(0.12, 0.05); band(0.3, -0.08); band(0.95, 0.1); band(1.08, -0.06, 0.58);
+      add(grp, cap(0.6, 0.2, 16), mat, [0, 1.12, 0]);
+      add(grp, box, mat, [0.32, 0.5, 0.56], [0, 0, 0.5], [0.12, 0.5, 0.05]); // a loose strip across one cheek
+      break;
+    }
+    case "flatTop": { // flat-topped block of hair, a scar and bolts in the neck (colour = the hair)
+      add(grp, box, mat, [0, 1.22, -0.02], [0, 0, 0], [1.3, 0.38, 1.3]);
+      add(grp, box, mat, [0, 0.95, -0.35], [0, 0, 0], [1.3, 0.5, 0.6]);
+      const bolt = new THREE.MeshStandardMaterial({ color: "#9aa0a8", roughness: 0.35, metalness: 0.7 });
+      for (const sx of [-1, 1]) add(grp, new THREE.CylinderGeometry(0.09, 0.09, 0.3, 8), bolt, [sx * 0.66, 0.15, 0], [0, 0, Math.PI / 2]);
+      const scar = new THREE.MeshStandardMaterial({ color: "#2a2a2a", roughness: 0.8 });
+      add(grp, box, scar, [-0.18, 1.0, 0.585], [0, 0, 0], [0.34, 0.03, 0.02]);
+      for (const k of [-0.3, -0.18, -0.06]) add(grp, box, scar, [k, 1.0, 0.59], [0, 0, 0], [0.025, 0.1, 0.02]);
+      break;
+    }
+    case "slickBack": { // slicked-back hair with a widow's peak (colour = the hair)
+      const smooth = new THREE.MeshStandardMaterial({ color, roughness: 0.35 });
+      add(grp, new THREE.SphereGeometry(0.67, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), smooth, [0, 0.82, -0.06], [-0.35, 0, 0], [1, 0.8, 1.05]);
+      add(grp, new THREE.ConeGeometry(0.13, 0.3, 3), smooth, [0, 1.0, 0.56], [Math.PI, 0, 0], [1, 1, 0.3]);
+      break;
+    }
+    case "hood": { // deep hood that frames the face (colour = the cloth)
+      mat.flatShading = false; mat.side = THREE.DoubleSide;
+      add(grp, new THREE.SphereGeometry(0.84, 20, 12, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9), mat, [0, 0.68, -0.04], [0, 0, 0], [1, 1.12, 1]);
+      add(grp, new THREE.ConeGeometry(0.3, 0.6, 10), mat, [0, 1.35, -0.62], [-1.9, 0, 0]);
+      break;
+    }
+    case "spaceHelmet": { // clear dome over the head on a coloured ring (colour = the ring)
+      const glass = new THREE.MeshStandardMaterial({ color: "#cfe6ff", roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false });
+      const dome = add(grp, new THREE.SphereGeometry(0.98, 28, 16), glass, [0, 0.62, 0]);
+      dome.castShadow = false;
+      add(grp, new THREE.TorusGeometry(0.82, 0.12, 10, 28), new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.4 }), [0, -0.02, 0], [Math.PI / 2, 0, 0]);
+      break;
+    }
+    case "pirateHat": { // three-cornered hat with a skull mark, dark hair under it (colour = the hat)
+      add(grp, cap(R + 0.02, 0.36), new THREE.MeshStandardMaterial({ color: "#2a1a12", roughness: 0.75, flatShading: true }), [0, 0.9, 0]);
+      add(grp, new THREE.CylinderGeometry(0.62, 0.66, 0.5, 14), mat, [0, 1.3, 0]);
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2;
+        add(grp, box, mat, [Math.sin(a) * 0.62, 1.3, Math.cos(a) * 0.62], [-0.35, a, 0], [1.0, 0.5, 0.08]).rotation.order = "YXZ";
+      }
+      add(grp, new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshStandardMaterial({ color: "#f4f2ee", roughness: 0.6 }), [0, 1.36, 0.76]);
       break;
     }
   }

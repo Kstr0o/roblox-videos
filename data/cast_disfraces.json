@@ -1,0 +1,360 @@
+{
+ "zombie": {
+  "skin": "#8fb07a",
+  "hair": {
+   "style": "tufts",
+   "color": "#3a3a2a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "torn",
+    "color": "#6a7a9a",
+    "skin": "#8fb07a"
+   },
+   "sleeves": {
+    "color": "#6a7a9a",
+    "length": 0.45
+   },
+   "legs": {
+    "color": "#4a3a2a",
+    "length": 0.75,
+    "shoes": "#2a2420"
+   }
+  }
+ },
+ "vampire": {
+  "skin": "#e8e4ec",
+  "hair": {
+   "style": "slickBack",
+   "color": "#14121a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "vampire",
+    "color": "#1a1820",
+    "shirt": "#f4f2ee",
+    "collar": "#a81e2e"
+   },
+   "legs": {
+    "color": "#1a1820",
+    "shoes": "#0c0a0e"
+   }
+  },
+  "extras": [
+   "cape"
+  ],
+  "extraColor": "#16141c"
+ },
+ "werewolf": {
+  "skin": "#8a6a4a",
+  "hair": {
+   "style": "wolfEars",
+   "color": "#6a5038"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "fur",
+    "color": "#6a5038",
+    "color2": "#a88a6a"
+   },
+   "sleeves": {
+    "color": "#6a5038"
+   },
+   "legs": {
+    "color": "#3a4a6a",
+    "length": 0.6,
+    "shoes": "#6a5038"
+   }
+  },
+  "extras": [
+   "tail"
+  ],
+  "extraColor": "#6a5038"
+ },
+ "skeleton": {
+  "skin": "#f2eee0",
+  "hair": {
+   "style": "bald",
+   "color": "#f2eee0"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "ribs",
+    "color": "#1c1c22",
+    "bone": "#f2eee0"
+   },
+   "sleeves": {
+    "color": "#1c1c22"
+   },
+   "legs": {
+    "color": "#1c1c22",
+    "shoes": "#f2eee0"
+   }
+  }
+ },
+ "mummy": {
+  "skin": "#d8ccb0",
+  "hair": {
+   "style": "mummyWrap",
+   "color": "#e8e0c8"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "bandage",
+    "color": "#e8e0c8",
+    "color2": "#c8bc9c"
+   },
+   "sleeves": {
+    "color": "#e0d6bc"
+   },
+   "legs": {
+    "color": "#e0d6bc",
+    "shoes": "#b8ac8c"
+   }
+  }
+ },
+ "witch": {
+  "skin": "#a8c890",
+  "hair": {
+   "style": "witchHat",
+   "color": "#2a2234"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "robe",
+    "color": "#2a2234",
+    "trim": "#7a3ab8"
+   },
+   "sleeves": {
+    "color": "#2a2234"
+   },
+   "legs": {
+    "color": "#2a2234",
+    "shoes": "#4a2a1a"
+   }
+  }
+ },
+ "ghost": {
+  "skin": "#f4f6fa",
+  "hair": {
+   "style": "bald",
+   "color": "#f4f6fa"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#f4f6fa"
+   },
+   "sleeves": {
+    "color": "#f4f6fa"
+   },
+   "legs": {
+    "color": "#f4f6fa"
+   }
+  },
+  "extras": [
+   "ghost"
+  ],
+  "extraColor": "#f4f6fa"
+ },
+ "alien": {
+  "skin": "#7ad08a",
+  "hair": {
+   "style": "antennae",
+   "color": "#e0f040"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "spacesuit",
+    "color": "#b8c0d0",
+    "trim": "#5a3a9a"
+   },
+   "sleeves": {
+    "color": "#b8c0d0"
+   },
+   "legs": {
+    "color": "#b8c0d0",
+    "shoes": "#5a3a9a"
+   }
+  }
+ },
+ "robot": {
+  "skin": "#a8b0bc",
+  "hair": {
+   "style": "antennae",
+   "color": "#ff5040"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "robot",
+    "color": "#8a96a6",
+    "light": "#5ae8ff"
+   },
+   "sleeves": {
+    "color": "#7a8696"
+   },
+   "legs": {
+    "color": "#7a8696",
+    "shoes": "#3a4250"
+   }
+  }
+ },
+ "frank": {
+  "skin": "#8ab87a",
+  "hair": {
+   "style": "flatTop",
+   "color": "#1a1a1a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "coat",
+    "color": "#2a2a30",
+    "trim": "#5a5a60"
+   },
+   "sleeves": {
+    "color": "#2a2a30"
+   },
+   "legs": {
+    "color": "#3a3a40",
+    "length": 0.85,
+    "shoes": "#1a1a1a"
+   }
+  }
+ },
+ "imp": {
+  "skin": "#d04a3a",
+  "hair": {
+   "style": "horns",
+   "color": "#2a1a1a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#1a1a1e"
+   },
+   "sleeves": {
+    "color": "#d04a3a"
+   },
+   "legs": {
+    "color": "#1a1a1e",
+    "shoes": "#2a1a1a"
+   }
+  },
+  "extras": [
+   "tail",
+   "wings"
+  ],
+  "extraColor": "#8a1e1e"
+ },
+ "pirate": {
+  "skin": "#c8946a",
+  "hair": {
+   "style": "pirateHat",
+   "color": "#1a1a1e"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "pirate",
+    "color": "#8a2a2a",
+    "shirt": "#f4f2ee",
+    "belt": "#3a2418"
+   },
+   "sleeves": {
+    "color": "#f4f2ee"
+   },
+   "legs": {
+    "color": "#3a3a4a",
+    "shoes": "#2a1a12"
+   }
+  }
+ },
+ "astronaut": {
+  "skin": "#e8b896",
+  "hair": {
+   "style": "spaceHelmet",
+   "color": "#e8e8ec"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "spacesuit",
+    "color": "#f2f2f4",
+    "trim": "#c8ccd4"
+   },
+   "sleeves": {
+    "color": "#f2f2f4"
+   },
+   "legs": {
+    "color": "#f2f2f4",
+    "shoes": "#8a8e98"
+   }
+  }
+ },
+ "wizard": {
+  "skin": "#f0c8a8",
+  "hair": {
+   "style": "hood",
+   "color": "#3a4ab8"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "robe",
+    "color": "#3a4ab8",
+    "trim": "#f2c230"
+   },
+   "sleeves": {
+    "color": "#3a4ab8"
+   },
+   "legs": {
+    "color": "#3a4ab8",
+    "shoes": "#5a3a20"
+   }
+  }
+ },
+ "reaper": {
+  "skin": "#f2eee0",
+  "hair": {
+   "style": "hood",
+   "color": "#121216"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "robe",
+    "color": "#121216",
+    "trim": "#3a3a44"
+   },
+   "sleeves": {
+    "color": "#121216"
+   },
+   "legs": {
+    "color": "#121216",
+    "shoes": "#121216"
+   }
+  },
+  "extras": [
+   "cape"
+  ],
+  "extraColor": "#121216"
+ },
+ "batKid": {
+  "skin": "#e0c0b0",
+  "hair": {
+   "style": "slickBack",
+   "color": "#3a2a4a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "hoodie",
+    "color": "#4a3a6a",
+    "trim": "#c81e2e"
+   },
+   "legs": {
+    "color": "#2a2a34",
+    "shoes": "#c81e2e"
+   }
+  },
+  "extras": [
+   "wings"
+  ],
+  "extraColor": "#2a2234"
+ }
+}

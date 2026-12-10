@@ -18,10 +18,13 @@ Keys are lowercase names you choose; shots refer to them.
 
 **Ready-made library cast (10/12)**: `data/cast_biblioteca.json` has 14 characters for everyday stories, none of them dressed like Pip (the narrator): `mia` (long brown hair, pink tee: the crush), `leo` (orange hoodie: the crush, boy), `rex` (gold crown, white suit: the rich kid), `brock` (red cap, black varsity: the bully), `teacher` (grey bob, green coat), `mom` (ponytail, blue stripes), `dad` (red plaid), `lily` (blonde pigtails, mint tee, shorts: little sister), `max` (afro, green hoodie: best friend), `principal` (bald, dark suit, blue tie), `doctor` (white coat), `officer` (navy cap and coat), `grandpa` (bald, brown cardigan), `stranger` (black beanie and hoodie: the mystery). Copy the ones a video needs into its own `cast.json` (change colours if two would clash).
 
+**Costumes (10/12, second batch)**: `data/cast_disfraces.json` has 16 people in costume, for Halloween parties, costume parties, school plays and trick-or-treating. They are humans dressed up, not real monsters: the real monsters are the giants in section 6 (`stalker` and the rest), which are not human and stand two to four times taller than a person. The 16: `zombie` (green skin, torn shirt), `vampire` (cape, high red collar), `werewolf` (fur, wolf ears, tail), `skeleton` (ribs on black), `mummy` (bandages), `witch` (pointed hat, green skin), `ghost` (floats, see-through, no legs), `alien` (antennae, almond eyes), `robot` (metal body, chest panel, visor eyes), `frank` (flat-top head, stitches), `imp` (horns, tail and bat wings), `pirate` (pirate hat, vest), `astronaut` (spacesuit and helmet), `wizard` (starry robe, hood), `reaper` (black hood and cape), `batKid` (bat wings, a kid in costume). Their faces are in section 2 (`zombieGroan`, `vampireGrin` and the rest). A Halloween episode can also dress the everyday cast in these costumes.
+
 | Part | Options |
 |---|---|
-| `hair.style` | `sidePart`, `bob`, `long`, `ponytail`, `tufts`, `bun`, `curly`, `spikyTop`, `bald`, `beanie`, `rainHat` (a domed hat with a wide brim), `cap` (baseball cap), `pigtails`, `afro`, `crown` (gold crown over short dark hair; `color` = the crown) (`color` is the hair or hat colour) |
-| `torso.kind` | `plain` {color} · `stripes` {color, color2, bands} · `plaid` {color, color2} · `varsity` {color, strip, trim}: an open jacket over a shirt, `strip` is the shirt colour · `coat` {color, trim}: a buttoned, belted coat with collar and pockets, `trim` = buttons and buckle · `suit` {color, shirt, tie}: jacket with lapels over a shirt and tie · `hoodie` {color, trim}: hood edge, drawstrings (`trim`) and a front pocket |
+| `hair.style` | `sidePart`, `bob`, `long`, `ponytail`, `tufts`, `bun`, `curly`, `spikyTop`, `bald`, `beanie`, `rainHat` (a domed hat with a wide brim), `cap` (baseball cap), `pigtails`, `afro`, `crown` (gold crown over short dark hair; `color` = the crown); costumes (10/12): `witchHat`, `wolfEars`, `horns`, `antennae`, `mummyWrap` (bandaged head), `flatTop` (Frankenstein's flat head with stitches), `slickBack` (vampire), `hood` (deep hood: wizard, reaper), `spaceHelmet` (glass dome), `pirateHat` (`color` is the hair or hat colour) |
+| `torso.kind` | `plain` {color} · `stripes` {color, color2, bands} · `plaid` {color, color2} · `varsity` {color, strip, trim}: an open jacket over a shirt, `strip` is the shirt colour · `coat` {color, trim}: a buttoned, belted coat with collar and pockets, `trim` = buttons and buckle · `suit` {color, shirt, tie}: jacket with lapels over a shirt and tie · `hoodie` {color, trim}: hood edge, drawstrings (`trim`) and a front pocket · costumes (10/12): `vampire` {color, shirt, collar} · `ribs` {color, bone} · `bandage` {color, color2} · `torn` {color, skin}: holes showing skin · `fur` {color, color2} · `robe` {color, trim}: stars and a rope belt · `robot` {color, light}: rivets and a lit chest panel · `spacesuit` {color, trim} · `pirate` {color, shirt, belt} |
+| `extras` | list of `cape`, `tail`, `wings` (bat wings), `ghost` (hides the legs, adds a wavy hem, floats 0.7 above the ground and turns the whole avatar see-through); `extraColor` = their colour |
 | `sleeves` | `color`; `length` 0 to 1 (0.4 = short sleeves, rest is skin); `cuff` = a striped cuff colour. Omit for sleeves matching the torso |
 | `legs` | `color`; `length` below 1 = shorts; `shoes` |
 
@@ -65,6 +68,17 @@ No actor should keep one expression for more than about a second: add a second `
 | `knockedOut` | X eyes, small "o" | fainted, game over |
 | `tongueOut` | eyes as arcs, tongue out | silly, teasing |
 | `evilGrin` | half-closed eyes, angry brows, wide grin | the villain's plan |
+| `zombieGroan`, `zombieGrowl` | dead uneven eyes, stitched mouth / snarl | zombies (blinks) |
+| `vampireGrin`, `vampireHiss` | almond eyes, a grin with fangs / open hiss | vampires |
+| `skullGrin` | empty sockets and a nose hole, a row of teeth | skeletons |
+| `alienStare`, `alienTalk` | big black almond eyes, tiny mouth / open | aliens |
+| `robotIdle`, `robotAlarm` | a visor bar, a speaker grille / red visor | robots |
+| `wolfSnarl`, `wolfHowl` | slit eyes, bared fangs / round open mouth | werewolves |
+| `ghostBoo`, `ghostSad` | hollow eyes, big round "O" / sad | ghosts |
+| `mummyMoan` | dark slits, open moan | mummies |
+| `witchCackle` | narrow eyes, wide grin | witches |
+
+Costume faces leave out the blush and nose shading (`bare`), and the stitched, jaw, grille and snarl mouths stay closed when `talk` is on, like the screaming mouth.
 
 Preview: `npx tsx scripts/sheet-props.ts projects/<name> sheet.faces` then render `FaceSheet`.
 
@@ -136,6 +150,16 @@ New rig channel (10/12): `L.`/`R.shoulderYaw` swings a raised arm toward the bod
 | `schoolFront` | a big brick-coloured school with windows, steps, a sign band and flag, a yard with a hoop, a yellow school bus | first day, after school | `DAY_SUN` |
 | `forest` | a clearing ringed by pines, rocks, a log, a tent and a ring of stones (`"campfire": true` lights it) | camping, getting lost, scary stories | `NIGHT_BLUE`, `DAY_COOL` |
 | `rooftop` | a concrete roof with a parapet, air units, a water tank, fairy lights, a lit city skyline below | night talks, the confession | `NIGHT_BLUE` |
+| `hauntedHall` | dusty purple hall: crooked portraits, furniture under sheets, stairs with a missing step, a window to the night, lit candles | haunted house, sleepovers, dares | `NIGHT_BLUE` |
+| `graveyard` | dark grass, tombstones and crosses, a fresh mound, a crypt, dead trees, an iron fence with a gate at the back, a big moon | Halloween, zombies, ghost stories | `NIGHT_BLUE` |
+| `cave` | horseshoe of boulders under a rock ceiling, stalactites and stalagmites, glowing cyan and purple crystals, torches, an underground pool | treasure, getting lost, monsters | `NIGHT_BLUE` |
+| `madLab` | tiled floor, a growth tube with something inside, a tesla coil, bubbling flasks of glowing liquid, monitors on the back wall, cables | experiments, robots, "it's alive" | `NIGHT_BLUE`, `INTERIOR_BRIGHT` |
+| `dungeon` | stone blocks, two barred cells on the back wall, a chain, a barrel and a stool, torches | prison, escape, the villain's lair | `NIGHT_BLUE` |
+| `spaceship` | grey bridge with a big front window onto stars and an orange planet, consoles with screens and buttons, the captain's chair at the back | space trips, aliens | `INTERIOR_BRIGHT`, `NIGHT_BLUE` |
+| `snowVillage` | snow ground, three coloured houses with white roofs, snowy pines, a snowman | Christmas, winter holidays | `DAY_COOL`, `NIGHT_BLUE` |
+| `desert` | sand dunes, a pyramid, cacti, rocks, bleached bones by the path | mummies, treasure, thirst | `DAY_SUN`, `GOLDEN_HOUR` |
+| `pirateDeck` | ship deck in planks, a mast with a sail and a black flag, the wheel at the back, cannons, barrels, a treasure chest, the sea around | pirates, treasure, storms | `DAY_SUN`, `GOLDEN_HOUR` |
+| `throneRoom` | castle hall in grey stone: a red carpet up to a dais with a gold throne, blue banners, torches | kings and queens, the royal kid | `INTERIOR_BRIGHT`, `NIGHT_BLUE` |
 
 Useful `setParams`:
 - `fireStreet` / `waterStreet`: `{ "flames": false }` puts the bowls out; `houses`: `{ "lit": 0 to 1 }` fraction of lit windows, `"sides": ["left", "right"]`, `"rightX"`, `"rightZ0"` for a far row, `"height"`, `"wall"`, `"roofColor"`; `ground`: `{ "stone", "stoneDark", "gap" }`; `"bowls": null` removes them. The kerb is at x = -9.5, houses start at x = -17, bowls stand at x = -7.6 every 16 studs from z = -4. The open street is x > -9.5.
@@ -146,6 +170,7 @@ Useful `setParams`:
 - `volcano`: the cone's base centre is 260 studs away (`distance`), 170 high. `"erupt": true` adds a fire column, flying embers, lava bombs and dark smoke; `"lavaGlow"` (1.6; use 3 at night) brightens the cracks; `"houses": null` removes the houses or `{ "lit": 0 to 1 }` lights their windows. Put the camera near the origin looking up at about [0, 60, -240]; an actor at the origin with `yaw: 180` is seen from behind, looking at it. Use `"shadow": { "focus": [0, 0, -200], "extent": 260 }` by day.
 - `aerialKingdoms`: camera about 180 studs up looking down the canal (-Z); use `"shadow": { "focus": [0, 0, -600], "extent": 700 }`. No actors (they would be invisible at that height).
 - Library sets (10/12, `src/engine/sets/interiors.ts`, `exteriors.ts`, built from `kit.ts`): rooms are open toward +Z with the back wall at z = -depth/2 (classroom -12, hallway -35, cafeteria -13, bedroom -10, living room -11, gym -20, hospital -10, shop -15, mansion -17). Stand actors near the origin and start from camera [0, 6, 15] looking at [0, 3.8, -4] (fov 60 shows the room; 42 for medium shots); bigger rooms (gym, mansion) from about 24 back. Use `"shadow": { "focus": [0, 0, -4], "extent": 40 }`. Every colour in the `*_DEFAULTS` objects can be changed from `setParams` (for example `bedroom`: `{ "wall": "#f2c8d8", "blanket": "#3a6ab8" }`; `classroom`: `{ "rows": 2, "cols": 2 }`; `suburbStreet`: `{ "lamps": true }` at night; `forest`: `{ "campfire": true, "tent": false }`; `beach`: `{ "tower": false }`; `schoolFront`: `{ "bus": false }`; `rooftop`: `{ "fairyLights": false, "litShare": 0.7 }`). Seats (chairs, benches, sofas, desks) are 1.5 high for the `sit` clip: in the classroom a chair is 2 studs in front of each desk at x = -10.5, -5.5, 5.5, 10.5 and z = -2.5, 2.5, 7.5; park benches at (-6, 4) facing +X, (6, -6) facing -X and (-6, -14) facing +X.
+- Monster and adventure sets (10/12, `src/engine/sets/worlds.ts`): same rules (actors near the origin, camera [0, 6, 15] to [0, 6.5, 17] looking at [0, 3.5 to 4, -4], fov 60, `"shadow": { "focus": [0, 0, -4], "extent": 40 }`). The pirate wheel stands at z = -26, the spaceship captain's chair at (-9, 60) behind the camera's usual spot (turn the camera to see it), the graveyard gate at z = -28. Switches in setParams: `hauntedHall` `{ "candles": false }`, `graveyard` `{ "moon": false }`, `cave` `{ "pool": false, "torches": false }`, `dungeon` and `throneRoom` `{ "torches": false }`, `snowVillage` `{ "snowman": false }`, `desert` `{ "pyramid": false }`; every colour in the `*_DEFAULTS` objects can be changed too (`cave`: `{ "crystal": "#ff6ad0" }`, `madLab`: `{ "liquid": "#ff8a3a" }`). Pair the dark sets with the creatures in section 6.
 
 ## 5. Looks
 | Look | Mood | Status |
@@ -179,7 +204,34 @@ All positions are in studs.
 | `cloud` | `pos` [x, y, z], `size` (3.0 = pillow over one head at y 7.3; 15 = barn-sized at y 11.5), `dark` 0 to 1, `rain` (0 = none, 0.5, 1.2 = heavy), `appear`, `pour`, `vanish` (local frames), `glow` (0.22 at night) | a personal rain cloud: pops in at `appear`, rains under itself, pours hard from `pour`, shrinks away from `vanish`. To show it with a face clear of the caption: camera target y 4.1, distance 12.5 |
 | any effect | `"follow": <index of an actor in the shot>`, `"lag": frames`: the effect travels with that actor, trailing by `lag` frames (a cloud over a walker: lag 6 to 8) |
 | `props` | `items`: list of `{ shape: "box" or "cyl", pos (centre), size [w, h, d] or [radius, height], color, rotX, rotY, rotZ, glow, text, textColor, textSize, trim }` (`text` on a box paints a sign on its front face, lines split by "\n") | plain matte blocks for things the sets lack: a well, a boat, a cart, a dish on a table, something held out. They read as toys; keep them small in frame or in the background |
+| `spider` | `pos` (on the ground), `size` (1 = about 4 studs across the legs), `yaw` degrees (0 faces +Z), `walk` studs per frame forward (0), `color`, `eyes` | a giant spider whose eight legs step in turn; with `walk` it advances |
+| `slime` | `pos`, `size` (1), `color` (green), `hop` (true) | a jelly blob with eyes that squashes and hops on the spot |
+| `bats` | `count` (8), `radius` (6), `centre` ([0, 8, -4]), `size` (1), `color` | bats flapping in loose circles around `centre`; keep them above head height |
+| `eyes` | `count` (6), `box` [w, h, d] ([20, 4, 4]), `centre` ([0, 3, -15]), `color` (yellow) | pairs of glowing eyes in the dark that blink at their own times: something is watching (bushes, cave, under the bed) |
 | `water` | `pos`, `size` [w, length], `deep`, `light`, `line`, `lineAmount`, `foam`, `glint`, `glintGain` | a flat water surface with drifting ripple lines. Day defaults are milky turquoise; night: `"deep": "#0f4a34", "light": "#2f8a58", "line": "#9fe0b8", "lineAmount": 0.38` |
+
+**Giant monsters (10/12).** Real monsters are NOT people: they are not built from the avatar, and they stand two to three times taller than a person (an avatar is 5.2 studs). Every giant is a `vfx` entry, and all but `shade` take the same parameters:
+- `pos` [x, y, z] or [x, z] (feet on the ground), or `path` [{f, pos: [x, z]}] to walk it like an actor (the steps follow the distance covered);
+- `yaw` degrees (0 faces +Z; with a `path` it faces where it walks), or `turns` [{f, yaw}] to turn on the spot;
+- `acts` [{f, v}]: what it does from frame `f` on (default `idle`), blended over 8 frames. One act holds until the next;
+- `size` (1 = the height below), `color`, `eyes` (glow colour). Each one adds its own soft contact shadow.
+
+| Type | Size (size 1) | Acts | Own parameters | Notes |
+|---|---|---|---|---|
+| `stalker` | 11.5 tall, thin | `idle`, `roar`, `swipe`, `reach`, `tilt` (creepy head tilt), `crouch` | | purple (#463a5e), arms down to the knees, three long claws, wide jagged grin. The approved one: the user's favourite look |
+| `golem` | 14 tall, 12 wide | `idle`, `roar`, `slam` (fists on the ground, dust ring), `punch` | `glow` (crack colour, orange) | stone blocks with glowing cracks and core |
+| `strider` | body 12.5 up, legs 14 across | `idle`, `lower` (bends down to look at someone), `shriek`, `stomp` | | small body on four very long legs; feet stay planted while it walks (stride 7.5) |
+| `brute` | 13 tall, 10 wide | `idle`, `roar`, `smash`, `grab`, `laugh` | `look` [x, y] where the eye looks (-1..1), `cloth` | one-eyed ogre with horns, tusks and a belly |
+| `yeti` | 12 tall | `idle`, `roar`, `chest` (pounds its chest), `smash`, `grab` | `face` | white fur, blue face, icy eyes; goes with `snowVillage` |
+| `hound` | 7.5 at the shoulder, 15 long | `idle`, `growl`, `howl`, `bark`, `pounce` (leaps 7 studs forward) | | four-legged beast that trots; bigger than a car |
+| `treant` | 16.5 tall | `idle`, `roar`, `slam`, `grab` | `leaves` (crown colour) | walking tree with a face in the bark; goes with `forest` |
+| `floater` | eye 5 across, 9 up | `idle` (looks round, blinks), `stare`, `blink`, `angry`, `beam` (laser from the pupil) | `eyes` = iris, `beam` = laser colour, `aim` (0.4: how far down the laser points, in radians; 0.4 hits a person 11 studs in front) | floating eyeball with lids, horns and tentacles |
+| `worm` | 17 out of the ground | `hidden`, `rise` (bursts out, 36 frames), `idle`, `roar` (open mouth bent towards where it faces), `strike` (lunge), `dive` | | comes out of a hole with rubble; start with `hidden` and `rise` at f 2 |
+| `tentacles` | 14 tall | `hidden`, `rise`, `idle`, `slam` (rear back, crash forward), `grab` (tips curl), `sink` | `count` (4), `spread` (5), `suckers` | a fan of tentacles in front of `pos`, out of water or ground; goes with `pirateDeck` and `beach` |
+| `dragon` | head 11 up, 28 long, wings 22 across | `idle`, `roar` (wings open), `fire` (breath forward), `flap`, `fly` (rises 7 and hovers; land with another act) | `belly` | four legs, long neck and tail, bat wings |
+| `shade` | 12 tall each | (none: they sway and blink) | only its own: `pos`, `count` (1, up to 400), `area` [x0, z0, x1, z1], `walk` studs per frame, `yaw`, `size`, `color`, `eyes` | pitch-black shadow people with two glowing eyes; one, or a horde |
+
+How to film a giant: put the camera low (y 3 to 6) and look up at its chest (target y 7 to 10), 20 to 30 studs away, with a person in the foreground for scale; `fov` 50 to 55. Set the shot's `shadow.extent` to 30 or more so its shadow is drawn. A person in front should stand to one side of the frame, never between the lens and the monster's face. The 16 costumed people in `data/cast_disfraces.json` are the opposite: humans dressed up for a party, never the monster of a story.
 
 ## 7. Sound
 | What | How |

@@ -2,7 +2,10 @@
 import { z } from "zod";
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "expected a #rrggbb colour");
-export const HAIR_STYLES = ["sidePart", "bob", "long", "ponytail", "tufts", "bun", "curly", "spikyTop", "bald", "beanie", "rainHat", "cap", "pigtails", "afro", "crown"] as const;
+export const HAIR_STYLES = ["sidePart", "bob", "long", "ponytail", "tufts", "bun", "curly", "spikyTop", "bald", "beanie", "rainHat", "cap", "pigtails", "afro", "crown",
+  // monsters and costumes (10/12, second batch)
+  "witchHat", "wolfEars", "horns", "antennae", "mummyWrap", "flatTop", "slickBack", "hood", "spaceHelmet", "pirateHat"] as const;
+export const EXTRAS = ["cape", "tail", "wings", "ghost"] as const;
 
 const torso = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("plain"), color: hex }).strict(),
@@ -12,6 +15,16 @@ const torso = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("coat"), color: hex, trim: hex }).strict(),
   z.object({ kind: z.literal("suit"), color: hex, shirt: hex, tie: hex }).strict(),
   z.object({ kind: z.literal("hoodie"), color: hex, trim: hex.optional() }).strict(),
+  // monsters and costumes (10/12, second batch)
+  z.object({ kind: z.literal("vampire"), color: hex, shirt: hex, collar: hex }).strict(),
+  z.object({ kind: z.literal("ribs"), color: hex, bone: hex }).strict(),
+  z.object({ kind: z.literal("bandage"), color: hex, color2: hex }).strict(),
+  z.object({ kind: z.literal("torn"), color: hex, skin: hex }).strict(),
+  z.object({ kind: z.literal("fur"), color: hex, color2: hex }).strict(),
+  z.object({ kind: z.literal("robe"), color: hex, trim: hex }).strict(),
+  z.object({ kind: z.literal("robot"), color: hex, light: hex }).strict(),
+  z.object({ kind: z.literal("spacesuit"), color: hex, trim: hex }).strict(),
+  z.object({ kind: z.literal("pirate"), color: hex, shirt: hex, belt: hex }).strict(),
 ]);
 
 export const characterDef = z.object({
@@ -22,6 +35,9 @@ export const characterDef = z.object({
     sleeves: z.object({ color: hex, length: z.number().min(0).max(1).optional(), cuff: hex.optional() }).strict().optional(),
     legs: z.object({ color: hex, length: z.number().min(0).max(1).optional(), shoes: hex.optional() }).strict(),
   }).strict(),
+  /** 3D add-ons: cape (behind, colour = extraColor), tail, wings (bat wings), ghost (no legs, floats, sheet hem, see-through) */
+  extras: z.array(z.enum(EXTRAS)).optional(),
+  extraColor: hex.optional(),
 }).strict();
 
 export const castFile = z.record(z.string().regex(/^[a-z][a-zA-Z0-9_]*$/), characterDef);

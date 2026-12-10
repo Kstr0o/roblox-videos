@@ -36,6 +36,7 @@ export class Avatar {
   private hip: Record<"L" | "R", THREE.Group> = { L: new THREE.Group(), R: new THREE.Group() };
   private headMat: THREE.MeshStandardMaterial;
   private expression = "";
+  private hover = 0; // ghosts float
 
   constructor(readonly def: CharacterDef, expression = "neutralTalk") {
     const { skin, outfit } = def;
@@ -71,7 +72,67 @@ export class Avatar {
     this.head.add(shadow(new THREE.Mesh(headGeometry(), this.headMat)));
     this.head.add(buildHair(def.hair.style, def.hair.color));
     this.lean.add(this.head);
+    this.addExtras(def, shadow);
     this.setExpression(expression);
+  }
+
+  /** 3D add-ons for monsters and costumes (10/12): cape, tail, bat wings, ghost (no legs, floating, see-through) */
+  private addExtras(def: CharacterDef, shadow: (m: THREE.Mesh) => THREE.Mesh) {
+    const ex = def.extras ?? [];
+    if (!ex.length) return;
+    const c = def.extraColor ?? def.outfit.torso.color;
+    const m = mat({ color: c, side: THREE.DoubleSide });
+    if (ex.includes("cape")) {
+      const cape = shadow(new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.7, 0.08), m));
+      cape.position.set(0, 2.25, -0.6); cape.rotation.x = 0.07;
+      this.lean.add(cape);
+      for (const sx of [-1, 1]) { // stiff collar standing up behind the head
+        const col = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.06), m));
+        col.position.set(sx * 0.55, 4.35, -0.45); col.rotation.set(-0.25, sx * 0.5, 0);
+        this.lean.add(col);
+      }
+    }
+    if (ex.includes("tail")) {
+      let r = 0.2;
+      const base = new THREE.Group(); base.position.set(0, 2.2, -0.5); base.rotation.x = -0.9; this.lean.add(base);
+      let parent: THREE.Object3D = base;
+      for (let i = 0; i < 4; i++) {
+        const seg = shadow(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r, 0.55, 8), m));
+        seg.position.y = 0.27; const j = new THREE.Group(); j.add(seg); j.rotation.x = i ? 0.35 : 0;
+        if (i) j.position.y = 0.55;
+        parent.add(j); parent = j; r *= 0.8;
+      }
+      const tip = shadow(new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.35, 8), m)); tip.position.y = 0.7; parent.add(tip);
+    }
+    if (ex.includes("wings")) {
+      const sh = new THREE.Shape();
+      sh.moveTo(0, 0); sh.lineTo(0.6, 0.9); sh.lineTo(2.4, 1.1); sh.quadraticCurveTo(2.0, 0.4, 2.2, -0.3); sh.quadraticCurveTo(1.6, -0.1, 1.4, -0.6);
+      sh.quadraticCurveTo(1.0, -0.2, 0.6, -0.5); sh.lineTo(0, 0);
+      const g = new THREE.ShapeGeometry(sh);
+      for (const sx of [-1, 1]) {
+        const w = shadow(new THREE.Mesh(g, m));
+        w.position.set(sx * 0.3, 3.5, -0.55); w.scale.set(sx, 1, 1); w.rotation.y = sx * 0.45;
+        this.lean.add(w);
+      }
+    }
+    if (ex.includes("ghost")) {
+      for (const s of ["L", "R"] as const) this.hip[s].visible = false;
+      const tm = mat({ color: c });
+      tm.side = THREE.DoubleSide;
+      const skirt = shadow(new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.4, 1.8, 16, 1, true), tm));
+      skirt.position.y = 1.15; skirt.scale.z = 0.62;
+      this.lean.add(skirt);
+      for (let i = 0; i < 8; i++) { // ragged hem
+        const a = (i / 8) * Math.PI * 2, tip = shadow(new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.5, 6), tm));
+        tip.position.set(Math.sin(a) * 1.3, 0.05, Math.cos(a) * 1.3 * 0.62); tip.rotation.x = Math.PI;
+        this.lean.add(tip);
+      }
+      this.hover = 0.7;
+      this.root.traverse((o) => {
+        const mm = (o as THREE.Mesh).material;
+        for (const q of Array.isArray(mm) ? mm : mm ? [mm] : []) { (q as THREE.Material).transparent = true; (q as THREE.Material).opacity = 0.78; }
+      });
+    }
   }
 
   /** hide everything but the head (used by the expression sheet) */
@@ -103,7 +164,7 @@ export class Avatar {
     }
     this.head.rotation.set(v("headPitch") * d2r, v("headYaw") * d2r, v("headRoll") * d2r, "YXZ");
     this.lean.rotation.x = v("torsoPitch") * d2r;
-    this.lean.position.y = v("rootY");
+    this.lean.position.y = v("rootY") + this.hover;
   }
 
   /** attachment point at the end of an arm (for held props and hand VFX) */

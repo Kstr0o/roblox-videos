@@ -1,14 +1,17 @@
 // Flat hand-drawn face decals. Coordinates are (u, v) in the head's front bounding square (0..1, origin top-left),
 // measured on the reference: eye centres (0.33, 0.44) / (0.67, 0.44), eye radius 0.115, mouth centre (0.5, 0.85),
 // line width 0.022. A face is a combination of eyes + brows + mouth; expressions are named combinations.
-export type Eyes = "open" | "closedWavy" | "arcs" | "hollow" | "halfLid" | "chevron" | "dots" | "lines" | "hearts" | "stars" | "spiral" | "teary" | "sparkly" | "x";
+export type Eyes = "open" | "closedWavy" | "arcs" | "hollow" | "halfLid" | "chevron" | "dots" | "lines" | "hearts" | "stars" | "spiral" | "teary" | "sparkly" | "x"
+  | "zombie" | "sockets" | "almond" | "visor" | "slit" | "red";
 export type Brows = "none" | "angry" | "worried" | "oneArch";
-export type Mouth = "smallD" | "bigD" | "frown" | "dash" | "smirk" | "grit" | "teethGrid" | "zigzag" | "smileU" | "wideU" | "o" | "scream" | "wavy" | "tongue" | "cry";
-export type FaceSpec = { eyes: Eyes; brows?: Brows; mouth: Mouth; look?: [number, number]; cheeks?: boolean; blush?: boolean; sweat?: boolean };
+export type Mouth = "smallD" | "bigD" | "frown" | "dash" | "smirk" | "grit" | "teethGrid" | "zigzag" | "smileU" | "wideU" | "o" | "scream" | "wavy" | "tongue" | "cry"
+  | "fangs" | "stitched" | "jaw" | "grille" | "snarl" | "ghostO";
+/** bare: no painted blush or nose shadow (skulls, robots, aliens, ghosts) */
+export type FaceSpec = { eyes: Eyes; brows?: Brows; mouth: Mouth; look?: [number, number]; cheeks?: boolean; blush?: boolean; sweat?: boolean; bare?: boolean };
 /** per-frame changes laid over an expression: a talking mouth, a blink, where the eyes look */
 export type FaceOpts = { mouth?: Mouth; blink?: boolean; look?: [number, number] };
-const LOCKED_MOUTHS: Mouth[] = ["scream", "grit", "teethGrid", "zigzag"]; // too specific to be replaced by a talking mouth
-const BLINKABLE: Eyes[] = ["open", "halfLid", "hollow", "dots", "sparkly"];
+const LOCKED_MOUTHS: Mouth[] = ["scream", "grit", "teethGrid", "zigzag", "stitched", "jaw", "grille", "snarl"]; // too specific to be replaced by a talking mouth
+const BLINKABLE: Eyes[] = ["open", "halfLid", "hollow", "dots", "sparkly", "zombie", "almond", "slit", "red"];
 export const faceKey = (name: string, o?: FaceOpts) => name + (o?.mouth ?? "") + (o?.blink ? "b" : "") + (o?.look ? o.look.join(",") : "");
 
 export const EXPRESSIONS: Record<string, FaceSpec> = {
@@ -41,6 +44,22 @@ export const EXPRESSIONS: Record<string, FaceSpec> = {
   knockedOut: { eyes: "x", mouth: "o" },
   tongueOut: { eyes: "arcs", mouth: "tongue" },
   evilGrin: { eyes: "halfLid", brows: "angry", mouth: "wideU" },
+  // monsters (10/12, second batch)
+  zombieGroan: { eyes: "zombie", mouth: "stitched", bare: true },
+  zombieGrowl: { eyes: "zombie", brows: "angry", mouth: "snarl", bare: true },
+  vampireGrin: { eyes: "red", brows: "angry", mouth: "fangs", bare: true },
+  vampireHiss: { eyes: "red", brows: "angry", mouth: "snarl", bare: true },
+  skullGrin: { eyes: "sockets", mouth: "jaw", bare: true },
+  alienStare: { eyes: "almond", mouth: "dash", bare: true },
+  alienTalk: { eyes: "almond", mouth: "smallD", bare: true },
+  robotIdle: { eyes: "visor", mouth: "grille", bare: true },
+  robotAlarm: { eyes: "visor", brows: "angry", mouth: "grille", bare: true },
+  wolfSnarl: { eyes: "slit", brows: "angry", mouth: "snarl" },
+  wolfHowl: { eyes: "slit", brows: "worried", mouth: "ghostO" },
+  ghostBoo: { eyes: "hollow", mouth: "ghostO", bare: true },
+  ghostSad: { eyes: "hollow", brows: "worried", mouth: "frown", bare: true },
+  mummyMoan: { eyes: "dots", brows: "worried", mouth: "wavy", bare: true },
+  witchCackle: { eyes: "halfLid", brows: "angry", mouth: "bigD" },
 };
 
 const INK = "#0b0b0b";
@@ -53,8 +72,8 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
   if (opts.look) spec.look = opts.look;
   const P = (u: number) => u * S;
   // soft depth under the drawing: blush on the cheeks and a small nose shadow (round 3: faces read flat without them)
-  for (const cx of [0.2, 0.8]) { const bl = g.createRadialGradient(P(cx), P(0.68), 0, P(cx), P(0.68), P(0.12)); bl.addColorStop(0, "rgba(232,96,96,0.30)"); bl.addColorStop(1, "rgba(232,96,96,0)"); g.fillStyle = bl; g.fillRect(P(cx - 0.13), P(0.55), P(0.26), P(0.26)); }
-  g.strokeStyle = "rgba(90,45,30,0.45)"; g.lineWidth = 0.02 * S; g.lineCap = "round"; g.beginPath(); g.moveTo(P(0.47), P(0.645)); g.quadraticCurveTo(P(0.5), P(0.67), P(0.53), P(0.645)); g.stroke();
+  if (!spec.bare) for (const cx of [0.2, 0.8]) { const bl = g.createRadialGradient(P(cx), P(0.68), 0, P(cx), P(0.68), P(0.12)); bl.addColorStop(0, "rgba(232,96,96,0.30)"); bl.addColorStop(1, "rgba(232,96,96,0)"); g.fillStyle = bl; g.fillRect(P(cx - 0.13), P(0.55), P(0.26), P(0.26)); }
+  if (!spec.bare) { g.strokeStyle = "rgba(90,45,30,0.45)"; g.lineWidth = 0.02 * S; g.lineCap = "round"; g.beginPath(); g.moveTo(P(0.47), P(0.645)); g.quadraticCurveTo(P(0.5), P(0.67), P(0.53), P(0.645)); g.stroke(); }
   const lw = 0.03 * S; // bolder than the 0.022 first measured: thin lines vanished in medium and wide shots
   g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = lw; g.strokeStyle = INK; g.fillStyle = INK;
   const ex = [0.33, 0.67], ey = 0.44, er = 0.128;
@@ -130,6 +149,36 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
       case "x":
         line([[cx - 0.07, ey - 0.07], [cx + 0.07, ey + 0.07]]); line([[cx - 0.07, ey + 0.07], [cx + 0.07, ey - 0.07]]);
         break;
+      // monsters (10/12, second batch)
+      case "zombie": { // one big eye and one small, tiny pupils, dark rings
+        const r = er * (side < 0 ? 1.15 : 0.78);
+        g.strokeStyle = "rgba(70,30,80,0.45)"; g.lineWidth = lw * 2.2; g.beginPath(); g.arc(P(cx), P(ey + 0.01), P(r + 0.03), 0.2, Math.PI - 0.2); g.stroke();
+        g.strokeStyle = INK; g.lineWidth = lw;
+        g.fillStyle = "#f2f0d8"; g.beginPath(); g.arc(P(cx), P(ey), P(r), 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = INK; g.beginPath(); g.arc(P(cx + side * 0.03 + lx), P(ey + 0.025 + ly), P(0.026), 0, Math.PI * 2); g.fill();
+        break;
+      }
+      case "sockets": // skull: uneven black hollows
+        g.beginPath(); g.ellipse(P(cx), P(ey + 0.01), P(0.15), P(0.13), side * 0.25, 0, Math.PI * 2); g.fill();
+        if (side > 0) { g.beginPath(); g.moveTo(P(0.5), P(0.6)); g.lineTo(P(0.46), P(0.68)); g.lineTo(P(0.54), P(0.68)); g.closePath(); g.fill(); } // nose hole
+        break;
+      case "almond": // alien: big black slanted eyes with a shine
+        g.beginPath(); g.ellipse(P(cx + side * 0.02), P(ey), P(0.15), P(0.085), -side * 0.45, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fff"; g.beginPath(); g.ellipse(P(cx - 0.03), P(ey - 0.03), P(0.03), P(0.018), -side * 0.45, 0, Math.PI * 2); g.fill(); g.fillStyle = INK;
+        break;
+      case "visor": // robot: glowing bars
+        g.fillStyle = "#1a1e24"; g.beginPath(); g.roundRect(P(cx - 0.13), P(ey - 0.06), P(0.26), P(0.12), P(0.03)); g.fill();
+        g.fillStyle = "#5ae8ff"; g.beginPath(); g.roundRect(P(cx - 0.1), P(ey - 0.035), P(0.2), P(0.07), P(0.02)); g.fill(); g.fillStyle = INK;
+        break;
+      case "slit": // wolf or beast: yellow eyes with a slit pupil
+        g.fillStyle = "#f2c230"; g.beginPath(); g.ellipse(P(cx), P(ey), P(0.12), P(0.085), -side * 0.25, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = INK; g.beginPath(); g.ellipse(P(cx + lx), P(ey + ly), P(0.022), P(0.075), 0, 0, Math.PI * 2); g.fill();
+        break;
+      case "red": // vampire: red irises
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(P(cx), P(ey), P(er), 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = "#c81e2e"; g.beginPath(); g.arc(P(cx + lx), P(ey + ly), P(0.06), 0, Math.PI * 2); g.fill();
+        g.fillStyle = INK; g.beginPath(); g.arc(P(cx + lx), P(ey + ly), P(0.025), 0, Math.PI * 2); g.fill();
+        break;
     }
     g.lineWidth = lw * 1.35;
     switch (spec.brows) {
@@ -193,7 +242,32 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
     case "cry":
       g.fillStyle = INK; g.beginPath(); g.moveTo(P(mx - 0.11), P(my + 0.06)); g.quadraticCurveTo(P(mx), P(my - 0.1), P(mx + 0.11), P(my + 0.06)); g.closePath(); g.fill(); g.stroke();
       g.fillStyle = "#e88aa0"; g.beginPath(); g.ellipse(P(mx), P(my + 0.045), P(0.05), P(0.02), 0, 0, Math.PI * 2); g.fill(); g.fillStyle = INK;
+      break;    // monsters (10/12, second batch)
+    case "fangs": // a grin with two white fangs hanging from it
+      g.beginPath(); g.moveTo(P(mx - 0.12), P(my - 0.03)); g.quadraticCurveTo(P(mx), P(my + 0.07), P(mx + 0.12), P(my - 0.03)); g.stroke();
+      g.fillStyle = "#fff";
+      for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(P(mx + sx * 0.075), P(my + 0.005)); g.lineTo(P(mx + sx * 0.04), P(my + 0.025)); g.lineTo(P(mx + sx * 0.06), P(my + 0.09)); g.closePath(); g.fill(); g.lineWidth = lw * 0.5; g.stroke(); g.lineWidth = lw; }
+      g.fillStyle = INK; break;
+    case "stitched": // a sewn line
+      line([[mx - 0.13, my], [mx + 0.13, my + 0.01]]);
+      g.lineWidth = lw * 0.6; for (let k = -2; k <= 2; k++) line([[mx + k * 0.05, my - 0.03], [mx + k * 0.05, my + 0.035]]); g.lineWidth = lw;
       break;
+    case "jaw": { // skull teeth
+      g.fillStyle = "#f4f0e0"; g.beginPath(); g.roundRect(P(mx - 0.15), P(my - 0.05), P(0.3), P(0.1), P(0.02)); g.fill(); g.stroke();
+      g.lineWidth = lw * 0.6; for (let k = -2; k <= 2; k++) line([[mx + k * 0.05, my - 0.05], [mx + k * 0.05, my + 0.05]]); line([[mx - 0.15, my], [mx + 0.15, my]]); g.lineWidth = lw;
+      g.fillStyle = INK; break;
+    }
+    case "grille": // robot speaker
+      g.fillStyle = "#1a1e24"; g.beginPath(); g.roundRect(P(mx - 0.13), P(my - 0.05), P(0.26), P(0.1), P(0.03)); g.fill();
+      g.strokeStyle = "#8a96a4"; g.lineWidth = lw * 0.45; for (const dy of [-0.025, 0, 0.025]) line([[mx - 0.1, my + dy], [mx + 0.1, my + dy]]);
+      g.strokeStyle = INK; g.lineWidth = lw; g.fillStyle = INK; break;
+    case "snarl": { // open mouth with sharp teeth top and bottom
+      g.beginPath(); g.ellipse(P(mx), P(my), P(0.15), P(0.075), 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#fff";
+      for (const [y0, dir] of [[my - 0.07, 1], [my + 0.07, -1]] as const) { g.beginPath(); g.moveTo(P(mx - 0.13), P(y0)); for (let k = 0; k < 6; k++) { g.lineTo(P(mx - 0.13 + (k + 0.5) * 0.0433), P(y0 + dir * 0.05)); g.lineTo(P(mx - 0.13 + (k + 1) * 0.0433), P(y0)); } g.closePath(); g.fill(); }
+      g.fillStyle = INK; break;
+    }
+    case "ghostO": g.beginPath(); g.ellipse(P(mx), P(my - 0.01), P(0.075), P(0.11), 0, 0, Math.PI * 2); g.fill(); break;
   }
   if (spec.blush) {
     for (const cx of [0.2, 0.8]) {
