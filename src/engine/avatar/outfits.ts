@@ -9,7 +9,17 @@ export type TorsoPrint =
   | { kind: "plaid"; color: string; color2: string }
   | { kind: "coat"; color: string; trim: string } // buttoned, belted coat with a collar and pockets: trim = buttons, belt, seams
   | { kind: "suit"; color: string; shirt: string; tie: string } // jacket with lapels over a shirt and tie
-  | { kind: "hoodie"; color: string; trim?: string }; // hood edge, drawstrings and a front pocket: trim = strings
+  | { kind: "hoodie"; color: string; trim?: string } // hood edge, drawstrings and a front pocket: trim = strings
+  // monsters and costumes (10/12, second batch)
+  | { kind: "vampire"; color: string; shirt: string; collar: string } // dark jacket, white shirt with a jabot, tall red collar
+  | { kind: "ribs"; color: string; bone: string } // skeleton: rib cage and spine on a dark body
+  | { kind: "bandage"; color: string; color2: string } // mummy: wrapped bands, slightly crooked, darker gaps
+  | { kind: "torn"; color: string; skin: string } // zombie: ragged shirt with holes showing skin and a torn hem
+  | { kind: "fur"; color: string; color2: string } // werewolf: fur tufts with a lighter chest
+  | { kind: "robe"; color: string; trim: string } // witch or wizard: robe with a V neck, rope belt and stars
+  | { kind: "robot"; color: string; light: string } // metal plates with rivets and a glowing chest panel
+  | { kind: "spacesuit"; color: string; trim: string } // astronaut suit with a chest control box and a flag patch
+  | { kind: "pirate"; color: string; shirt: string; belt: string }; // open vest over a white shirt, wide belt with a buckle
 
 export type Outfit = {
   torso: TorsoPrint;
@@ -40,6 +50,7 @@ const hem = (g: CanvasRenderingContext2D, S: number, trim: string, u0 = 0, u1 = 
 
 const body = (g: CanvasRenderingContext2D, S: number, p: TorsoPrint) => {
   g.fillStyle = p.color; g.fillRect(0, 0, S, S);
+  monsterBody(g, S, p);
   if (p.kind === "stripes") {
     const n = p.bands ?? 7; g.fillStyle = p.color2;
     for (let i = 0; i < n; i++) g.fillRect(0, ((i * 2 + 1) / (n * 2)) * S, S, S / (n * 2));
@@ -84,6 +95,7 @@ export const torsoFront = (p: TorsoPrint) =>
 /** library prints (10/12): suit and hoodie fronts */
 const libraryFront = (g: CanvasRenderingContext2D, S: number, p: TorsoPrint) => {
   const dark = "rgba(0,0,0,0.3)", light = "rgba(255,255,255,0.18)";
+  monsterFront(g, S, p);
   if (p.kind === "suit") {
     g.fillStyle = p.shirt; g.beginPath(); g.moveTo(0.3 * S, 0); g.lineTo(0.7 * S, 0); g.lineTo(0.5 * S, 0.55 * S); g.closePath(); g.fill();
     g.fillStyle = p.tie; g.beginPath(); g.moveTo(0.45 * S, 0.02 * S); g.lineTo(0.55 * S, 0.02 * S); g.lineTo(0.53 * S, 0.08 * S); g.lineTo(0.56 * S, 0.42 * S); g.lineTo(0.5 * S, 0.5 * S); g.lineTo(0.44 * S, 0.42 * S); g.lineTo(0.47 * S, 0.08 * S); g.closePath(); g.fill();
@@ -158,3 +170,91 @@ export const headTexture = (skin: string, expression: string, opts?: FaceOpts) =
       g.drawImage(face, sx, 0, 1, F, x, 0, 1, 512);
     }
   });
+
+// ---------- monsters and costumes (10/12, second batch) ----------
+/** patterns that go all round the torso (front, sides and back) */
+const monsterBody = (g: CanvasRenderingContext2D, S: number, p: TorsoPrint) => {
+  const P = (u: number) => u * S;
+  if (p.kind === "bandage") {
+    for (let i = 0; i < 9; i++) {
+      const y = P(i / 9 + 0.02), tilt = ((i % 3) - 1) * 0.05 * S;
+      g.fillStyle = i % 2 ? p.color2 : "rgba(0,0,0,0.18)";
+      g.beginPath(); g.moveTo(0, y); g.lineTo(S, y + tilt); g.lineTo(S, y + tilt + P(0.022)); g.lineTo(0, y + P(0.022)); g.closePath(); g.fill();
+    }
+  }
+  if (p.kind === "fur") {
+    g.strokeStyle = p.color2; g.lineWidth = P(0.016); g.lineCap = "round";
+    for (let i = 0; i < 60; i++) {
+      const x = P(((i * 37) % 100) / 100), y = P(((i * 61) % 100) / 100);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + P(0.025), y + P(0.05)); g.stroke();
+    }
+  }
+  if (p.kind === "robot") {
+    g.strokeStyle = "rgba(0,0,0,0.35)"; g.lineWidth = P(0.012);
+    for (const v of [0.33, 0.66]) { g.beginPath(); g.moveTo(0, P(v)); g.lineTo(S, P(v)); g.stroke(); }
+    g.fillStyle = "rgba(255,255,255,0.45)";
+    for (const u of [0.07, 0.93]) for (const v of [0.07, 0.4, 0.73, 0.93]) { g.beginPath(); g.arc(P(u), P(v), P(0.018), 0, Math.PI * 2); g.fill(); }
+  }
+  if (p.kind === "torn") {
+    g.fillStyle = p.skin;
+    for (const [u, v, r] of [[0.75, 0.3, 0.07], [0.2, 0.62, 0.05], [0.6, 0.8, 0.06]]) {
+      g.beginPath(); for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2, rr = r * (k % 2 ? 0.6 : 1.1); g.lineTo(P(u + Math.cos(a) * rr), P(v + Math.sin(a) * rr)); } g.closePath(); g.fill();
+    }
+    g.beginPath(); g.moveTo(0, S); for (let k = 0; k <= 10; k++) g.lineTo(P(k / 10), P(k % 2 ? 0.9 : 0.97)); g.lineTo(S, S); g.closePath(); g.fill(); // ragged hem
+    g.fillStyle = "rgba(60,40,20,0.35)"; for (const [u, v] of [[0.35, 0.2], [0.8, 0.6]]) { g.beginPath(); g.ellipse(P(u), P(v), P(0.08), P(0.05), 0.4, 0, Math.PI * 2); g.fill(); } // stains
+  }
+  if (p.kind === "spacesuit") {
+    g.fillStyle = "rgba(0,0,0,0.12)"; for (const v of [0.12, 0.88]) g.fillRect(0, P(v), S, P(0.05));
+  }
+};
+
+/** front-only details */
+const monsterFront = (g: CanvasRenderingContext2D, S: number, p: TorsoPrint) => {
+  const P = (u: number) => u * S, dark = "rgba(0,0,0,0.3)";
+  if (p.kind === "vampire") {
+    g.fillStyle = p.shirt; g.beginPath(); g.moveTo(P(0.32), 0); g.lineTo(P(0.68), 0); g.lineTo(P(0.5), P(0.62)); g.closePath(); g.fill();
+    g.fillStyle = "#f4f2ee"; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(P(0.5), P(0.12 + k * 0.09), P(0.07 - k * 0.01), P(0.04), 0, 0, Math.PI * 2); g.fill(); } // jabot
+    g.fillStyle = p.collar; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(P(0.5 + sx * 0.2), 0); g.lineTo(P(0.5 + sx * 0.46), 0); g.lineTo(P(0.5 + sx * 0.3), P(0.22)); g.closePath(); g.fill(); }
+    g.fillStyle = "#c81e2e"; g.beginPath(); g.arc(P(0.5), P(0.45), P(0.035), 0, Math.PI * 2); g.fill(); // brooch
+  }
+  if (p.kind === "ribs") {
+    g.strokeStyle = p.bone; g.lineCap = "round"; g.lineWidth = P(0.05);
+    g.beginPath(); g.moveTo(P(0.5), P(0.02)); g.lineTo(P(0.5), P(0.95)); g.stroke(); // spine
+    g.lineWidth = P(0.04);
+    for (let k = 0; k < 5; k++) {
+      const y = P(0.14 + k * 0.11), w = 0.34 - k * 0.025;
+      for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(P(0.5), y); g.quadraticCurveTo(P(0.5 + sx * w), y - P(0.04), P(0.5 + sx * (w - 0.04)), y + P(0.07)); g.stroke(); }
+    }
+    g.beginPath(); g.ellipse(P(0.5), P(0.9), P(0.2), P(0.07), 0, Math.PI, 0); g.stroke(); // pelvis
+  }
+  if (p.kind === "fur") {
+    g.fillStyle = p.color2; g.beginPath(); g.ellipse(P(0.5), P(0.5), P(0.26), P(0.4), 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = p.color; g.lineWidth = P(0.014); for (let k = 0; k < 8; k++) { g.beginPath(); g.moveTo(P(0.36 + (k % 4) * 0.09), P(0.25 + Math.floor(k / 4) * 0.3)); g.lineTo(P(0.38 + (k % 4) * 0.09), P(0.31 + Math.floor(k / 4) * 0.3)); g.stroke(); }
+  }
+  if (p.kind === "robe") {
+    g.fillStyle = dark; g.beginPath(); g.moveTo(P(0.3), 0); g.lineTo(P(0.7), 0); g.lineTo(P(0.5), P(0.35)); g.closePath(); g.fill();
+    g.fillStyle = p.trim; g.fillRect(0, P(0.62), S, P(0.05));
+    g.beginPath(); g.moveTo(P(0.55), P(0.66)); g.lineTo(P(0.5), P(0.95)); g.lineTo(P(0.58), P(0.95)); g.closePath(); g.fill(); // rope end
+    const star = (u: number, v: number, r: number) => { g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? r * 0.45 : r; g.lineTo(P(u + Math.cos(a) * rr), P(v + Math.sin(a) * rr)); } g.closePath(); g.fill(); };
+    for (const [u, v] of [[0.18, 0.3], [0.8, 0.42], [0.25, 0.85], [0.78, 0.82]]) star(u, v, 0.05);
+  }
+  if (p.kind === "robot") {
+    g.fillStyle = "#1a1e24"; g.beginPath(); g.roundRect(P(0.25), P(0.18), P(0.5), P(0.36), P(0.04)); g.fill();
+    g.fillStyle = p.light; g.beginPath(); g.arc(P(0.5), P(0.36), P(0.1), 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.arc(P(0.47), P(0.33), P(0.03), 0, Math.PI * 2); g.fill();
+    for (const [u, c] of [[0.32, "#e04040"], [0.5, "#f2c230"], [0.68, "#40c060"]] as const) { g.fillStyle = c; g.beginPath(); g.arc(P(u), P(0.7), P(0.04), 0, Math.PI * 2); g.fill(); }
+  }
+  if (p.kind === "spacesuit") {
+    g.fillStyle = p.trim; g.beginPath(); g.roundRect(P(0.3), P(0.3), P(0.4), P(0.3), P(0.04)); g.fill();
+    for (const [u, c] of [[0.38, "#e04040"], [0.5, "#40a0ff"], [0.62, "#f2c230"]] as const) { g.fillStyle = c; g.fillRect(P(u - 0.035), P(0.38), P(0.07), P(0.07)); }
+    g.fillStyle = "#1a1e24"; g.fillRect(P(0.34), P(0.5), P(0.32), P(0.05));
+    g.fillStyle = "#3a6ab8"; g.fillRect(P(0.08), P(0.1), P(0.16), P(0.1)); g.fillStyle = "#f4f2ee"; g.fillRect(P(0.08), P(0.13), P(0.16), P(0.03)); // patch
+    g.fillStyle = dark; g.fillRect(0, P(0.0), S, P(0.06)); // neck ring
+  }
+  if (p.kind === "pirate") {
+    g.fillStyle = p.shirt; g.fillRect(P(0.3), 0, P(0.4), S);
+    g.strokeStyle = dark; g.lineWidth = P(0.012); g.beginPath(); g.moveTo(P(0.5), 0); g.lineTo(P(0.5), P(0.25)); g.stroke();
+    g.fillStyle = p.belt; g.fillRect(0, P(0.66), S, P(0.12));
+    g.fillStyle = "#e8c040"; g.fillRect(P(0.43), P(0.64), P(0.14), P(0.16)); g.fillStyle = p.belt; g.fillRect(P(0.46), P(0.67), P(0.08), P(0.1));
+  }
+};

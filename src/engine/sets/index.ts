@@ -13,6 +13,7 @@ import { buildKitchen, KITCHEN_DEFAULTS, type KitchenParams } from "./kitchen";
 import { buildNightField, NIGHT_FIELD_DEFAULTS, type NightFieldParams } from "./nightField";
 import * as IN from "./interiors";
 import * as EX from "./exteriors";
+import * as WO from "./worlds";
 
 /** a set may return effects it placed itself (e.g. flames on its fire bowls); the shot updates them every frame */
 export type SetBuilder = (scene: THREE.Scene, params: Record<string, unknown>, seed: number) => void | Vfx[];
@@ -69,3 +70,15 @@ sets.add("beach", (scene, p) => EX.buildBeach(scene, p));
 sets.add("schoolFront", (scene, p) => EX.buildSchoolFront(scene, p));
 sets.add("forest", (scene, p, seed) => EX.buildForest(scene, p, seed));
 sets.add("rooftop", (scene, p) => EX.buildRooftop(scene, p));
+
+// monster and adventure sets (10/12, second batch)
+sets.add("hauntedHall", (scene, p, seed) => WO.buildHauntedHall(scene, p, seed));
+sets.add("graveyard", (scene, p) => WO.buildGraveyard(scene, p));
+sets.add("cave", (scene, p, seed) => WO.buildCave(scene, p, seed));
+sets.add("madLab", (scene, p) => WO.buildMadLab(scene, p));
+sets.add("dungeon", (scene, p, seed) => WO.buildDungeon(scene, p, seed));
+sets.add("spaceship", (scene, p) => WO.buildSpaceship(scene, p));
+sets.add("snowVillage", (scene, p) => WO.buildSnowVillage(scene, p));
+sets.add("desert", (scene, p) => WO.buildDesert(scene, p));
+sets.add("pirateDeck", (scene, p) => WO.buildPirateDeck(scene, p));
+sets.add("throneRoom", (scene, p, seed) => WO.buildThroneRoom(scene, p, seed));
