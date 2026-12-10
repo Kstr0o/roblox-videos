@@ -56,7 +56,7 @@ jobs:
         with: { python-version: "3.11" }
       - name: Dependencias
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          for k in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break; sleep 20; done; which ffmpeg
           npm install --no-audit --no-fund && npm rebuild esbuild
           python -m venv .venv && .venv/bin/pip install -q -r requirements.txt supertonic==1.3.1 soundfile
           .venv/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu qwen-tts || echo "qwen no disponible: voz de reserva"
@@ -140,7 +140,7 @@ jobs:
           PUBLICAR: ${{ matrix.v.publicar }}
           SUBIR: ${{ github.event.inputs.subir || '1' }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          for k in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break; sleep 20; done; which ffmpeg
           mkdir -p res
           F=$(cat $P/frames.txt); HECHOS=$(for f in out/trozo_*.mp4; do ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 "$f"; done | python3 -c "import sys;print(sum(int(x) for x in sys.stdin.read().split()))")  # ffprobe lee un fichero cada vez
           if [ "$HECHOS" != "$F" ]; then echo "{\"proyecto\":\"$N\",\"error\":\"faltan trozos: $HECHOS de $F fotogramas\"}" > res/resultado_$N.json; exit 0; fi
