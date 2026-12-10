@@ -18,12 +18,12 @@ Keys are lowercase names you choose; shots refer to them.
 
 **Ready-made library cast (10/12)**: `data/cast_biblioteca.json` has 14 characters for everyday stories, none of them dressed like Pip (the narrator): `mia` (long brown hair, pink tee: the crush), `leo` (orange hoodie: the crush, boy), `rex` (gold crown, white suit: the rich kid), `brock` (red cap, black varsity: the bully), `teacher` (grey bob, green coat), `mom` (ponytail, blue stripes), `dad` (red plaid), `lily` (blonde pigtails, mint tee, shorts: little sister), `max` (afro, green hoodie: best friend), `principal` (bald, dark suit, blue tie), `doctor` (white coat), `officer` (navy cap and coat), `grandpa` (bald, brown cardigan), `stranger` (black beanie and hoodie: the mystery). Copy the ones a video needs into its own `cast.json` (change colours if two would clash).
 
-**Monsters and costumes (10/12, second batch)**: `data/cast_monstruos.json` has 16 more: `zombie` (green skin, torn shirt), `vampire` (cape, high red collar), `werewolf` (fur, wolf ears, tail), `skeleton` (ribs on black), `mummy` (bandages), `witch` (pointed hat, green skin), `ghost` (floats, see-through, no legs), `alien` (antennae, almond eyes), `robot` (metal body, chest panel, visor eyes), `frank` (flat-top head, stitches), `imp` (horns, tail and bat wings), `pirate` (pirate hat, vest), `astronaut` (spacesuit and helmet), `wizard` (starry robe, hood), `reaper` (black hood and cape), `batKid` (bat wings, a kid in costume). Their faces are in the monster rows of section 2. A Halloween episode can also dress the everyday cast in these costumes.
+**Costumes (10/12, second batch)**: `data/cast_disfraces.json` has 16 people in costume, for Halloween parties, costume parties, school plays and trick-or-treating. They are humans dressed up, not real monsters: the real monsters are the giants in section 6 (`stalker` and the rest), which are not human and stand two to four times taller than a person. The 16: `zombie` (green skin, torn shirt), `vampire` (cape, high red collar), `werewolf` (fur, wolf ears, tail), `skeleton` (ribs on black), `mummy` (bandages), `witch` (pointed hat, green skin), `ghost` (floats, see-through, no legs), `alien` (antennae, almond eyes), `robot` (metal body, chest panel, visor eyes), `frank` (flat-top head, stitches), `imp` (horns, tail and bat wings), `pirate` (pirate hat, vest), `astronaut` (spacesuit and helmet), `wizard` (starry robe, hood), `reaper` (black hood and cape), `batKid` (bat wings, a kid in costume). Their faces are in section 2 (`zombieGroan`, `vampireGrin` and the rest). A Halloween episode can also dress the everyday cast in these costumes.
 
 | Part | Options |
 |---|---|
-| `hair.style` | `sidePart`, `bob`, `long`, `ponytail`, `tufts`, `bun`, `curly`, `spikyTop`, `bald`, `beanie`, `rainHat` (a domed hat with a wide brim), `cap` (baseball cap), `pigtails`, `afro`, `crown` (gold crown over short dark hair; `color` = the crown); monsters (10/12): `witchHat`, `wolfEars`, `horns`, `antennae`, `mummyWrap` (bandaged head), `flatTop` (Frankenstein's flat head with stitches), `slickBack` (vampire), `hood` (deep hood: wizard, reaper), `spaceHelmet` (glass dome), `pirateHat` (`color` is the hair or hat colour) |
-| `torso.kind` | `plain` {color} · `stripes` {color, color2, bands} · `plaid` {color, color2} · `varsity` {color, strip, trim}: an open jacket over a shirt, `strip` is the shirt colour · `coat` {color, trim}: a buttoned, belted coat with collar and pockets, `trim` = buttons and buckle · `suit` {color, shirt, tie}: jacket with lapels over a shirt and tie · `hoodie` {color, trim}: hood edge, drawstrings (`trim`) and a front pocket · monsters (10/12): `vampire` {color, shirt, collar} · `ribs` {color, bone} · `bandage` {color, color2} · `torn` {color, skin}: holes showing skin · `fur` {color, color2} · `robe` {color, trim}: stars and a rope belt · `robot` {color, light}: rivets and a lit chest panel · `spacesuit` {color, trim} · `pirate` {color, shirt, belt} |
+| `hair.style` | `sidePart`, `bob`, `long`, `ponytail`, `tufts`, `bun`, `curly`, `spikyTop`, `bald`, `beanie`, `rainHat` (a domed hat with a wide brim), `cap` (baseball cap), `pigtails`, `afro`, `crown` (gold crown over short dark hair; `color` = the crown); costumes (10/12): `witchHat`, `wolfEars`, `horns`, `antennae`, `mummyWrap` (bandaged head), `flatTop` (Frankenstein's flat head with stitches), `slickBack` (vampire), `hood` (deep hood: wizard, reaper), `spaceHelmet` (glass dome), `pirateHat` (`color` is the hair or hat colour) |
+| `torso.kind` | `plain` {color} · `stripes` {color, color2, bands} · `plaid` {color, color2} · `varsity` {color, strip, trim}: an open jacket over a shirt, `strip` is the shirt colour · `coat` {color, trim}: a buttoned, belted coat with collar and pockets, `trim` = buttons and buckle · `suit` {color, shirt, tie}: jacket with lapels over a shirt and tie · `hoodie` {color, trim}: hood edge, drawstrings (`trim`) and a front pocket · costumes (10/12): `vampire` {color, shirt, collar} · `ribs` {color, bone} · `bandage` {color, color2} · `torn` {color, skin}: holes showing skin · `fur` {color, color2} · `robe` {color, trim}: stars and a rope belt · `robot` {color, light}: rivets and a lit chest panel · `spacesuit` {color, trim} · `pirate` {color, shirt, belt} |
 | `extras` | list of `cape`, `tail`, `wings` (bat wings), `ghost` (hides the legs, adds a wavy hem, floats 0.7 above the ground and turns the whole avatar see-through); `extraColor` = their colour |
 | `sleeves` | `color`; `length` 0 to 1 (0.4 = short sleeves, rest is skin); `cuff` = a striped cuff colour. Omit for sleeves matching the torso |
 | `legs` | `color`; `length` below 1 = shorts; `shoes` |
@@ -78,7 +78,7 @@ No actor should keep one expression for more than about a second: add a second `
 | `mummyMoan` | dark slits, open moan | mummies |
 | `witchCackle` | narrow eyes, wide grin | witches |
 
-Monster faces leave out the blush and nose shading (`bare`), and the stitched, jaw, grille and snarl mouths stay closed when `talk` is on, like the screaming mouth.
+Costume faces leave out the blush and nose shading (`bare`), and the stitched, jaw, grille and snarl mouths stay closed when `talk` is on, like the screaming mouth.
 
 Preview: `npx tsx scripts/sheet-props.ts projects/<name> sheet.faces` then render `FaceSheet`.
 
@@ -209,6 +209,29 @@ All positions are in studs.
 | `bats` | `count` (8), `radius` (6), `centre` ([0, 8, -4]), `size` (1), `color` | bats flapping in loose circles around `centre`; keep them above head height |
 | `eyes` | `count` (6), `box` [w, h, d] ([20, 4, 4]), `centre` ([0, 3, -15]), `color` (yellow) | pairs of glowing eyes in the dark that blink at their own times: something is watching (bushes, cave, under the bed) |
 | `water` | `pos`, `size` [w, length], `deep`, `light`, `line`, `lineAmount`, `foam`, `glint`, `glintGain` | a flat water surface with drifting ripple lines. Day defaults are milky turquoise; night: `"deep": "#0f4a34", "light": "#2f8a58", "line": "#9fe0b8", "lineAmount": 0.38` |
+
+**Giant monsters (10/12).** Real monsters are NOT people: they are not built from the avatar, and they stand two to three times taller than a person (an avatar is 5.2 studs). Every giant is a `vfx` entry, and all but `shade` take the same parameters:
+- `pos` [x, y, z] or [x, z] (feet on the ground), or `path` [{f, pos: [x, z]}] to walk it like an actor (the steps follow the distance covered);
+- `yaw` degrees (0 faces +Z; with a `path` it faces where it walks), or `turns` [{f, yaw}] to turn on the spot;
+- `acts` [{f, v}]: what it does from frame `f` on (default `idle`), blended over 8 frames. One act holds until the next;
+- `size` (1 = the height below), `color`, `eyes` (glow colour). Each one adds its own soft contact shadow.
+
+| Type | Size (size 1) | Acts | Own parameters | Notes |
+|---|---|---|---|---|
+| `stalker` | 11.5 tall, thin | `idle`, `roar`, `swipe`, `reach`, `tilt` (creepy head tilt), `crouch` | | purple (#463a5e), arms down to the knees, three long claws, wide jagged grin. The approved one: the user's favourite look |
+| `golem` | 14 tall, 12 wide | `idle`, `roar`, `slam` (fists on the ground, dust ring), `punch` | `glow` (crack colour, orange) | stone blocks with glowing cracks and core |
+| `strider` | body 12.5 up, legs 14 across | `idle`, `lower` (bends down to look at someone), `shriek`, `stomp` | | small body on four very long legs; feet stay planted while it walks (stride 7.5) |
+| `brute` | 13 tall, 10 wide | `idle`, `roar`, `smash`, `grab`, `laugh` | `look` [x, y] where the eye looks (-1..1), `cloth` | one-eyed ogre with horns, tusks and a belly |
+| `yeti` | 12 tall | `idle`, `roar`, `chest` (pounds its chest), `smash`, `grab` | `face` | white fur, blue face, icy eyes; goes with `snowVillage` |
+| `hound` | 7.5 at the shoulder, 15 long | `idle`, `growl`, `howl`, `bark`, `pounce` (leaps 7 studs forward) | | four-legged beast that trots; bigger than a car |
+| `treant` | 16.5 tall | `idle`, `roar`, `slam`, `grab` | `leaves` (crown colour) | walking tree with a face in the bark; goes with `forest` |
+| `floater` | eye 5 across, 9 up | `idle` (looks round, blinks), `stare`, `blink`, `angry`, `beam` (laser from the pupil) | `eyes` = iris, `beam` = laser colour, `aim` (0.4: how far down the laser points, in radians; 0.4 hits a person 11 studs in front) | floating eyeball with lids, horns and tentacles |
+| `worm` | 17 out of the ground | `hidden`, `rise` (bursts out, 36 frames), `idle`, `roar` (open mouth bent towards where it faces), `strike` (lunge), `dive` | | comes out of a hole with rubble; start with `hidden` and `rise` at f 2 |
+| `tentacles` | 14 tall | `hidden`, `rise`, `idle`, `slam` (rear back, crash forward), `grab` (tips curl), `sink` | `count` (4), `spread` (5), `suckers` | a fan of tentacles in front of `pos`, out of water or ground; goes with `pirateDeck` and `beach` |
+| `dragon` | head 11 up, 28 long, wings 22 across | `idle`, `roar` (wings open), `fire` (breath forward), `flap`, `fly` (rises 7 and hovers; land with another act) | `belly` | four legs, long neck and tail, bat wings |
+| `shade` | 12 tall each | (none: they sway and blink) | only its own: `pos`, `count` (1, up to 400), `area` [x0, z0, x1, z1], `walk` studs per frame, `yaw`, `size`, `color`, `eyes` | pitch-black shadow people with two glowing eyes; one, or a horde |
+
+How to film a giant: put the camera low (y 3 to 6) and look up at its chest (target y 7 to 10), 20 to 30 studs away, with a person in the foreground for scale; `fov` 50 to 55. Set the shot's `shadow.extent` to 30 or more so its shadow is drawn. A person in front should stand to one side of the frame, never between the lens and the monster's face. The 16 costumed people in `data/cast_disfraces.json` are the opposite: humans dressed up for a party, never the monster of a story.
 
 ## 7. Sound
 | What | How |
