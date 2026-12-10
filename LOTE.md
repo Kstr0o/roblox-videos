@@ -31,9 +31,13 @@ lo de este canal:
      - Un cartel o pantalla con texto dentro del mundo en los momentos clave (la regla, una cuenta atrás, un aviso).
      - La historia se cierra; la última frase es corta. Si encaja con la regla, se puede añadir una línea para comentar
        ("Who do you think it was?"), nunca en lugar del final.
-     - Después del 22/12, no antes (para no mezclar la prueba): voz de humor y crush a unas 4 palabras/s y misterio a
-       unas 3; probar una "Part 1" cortada en la palabra clave con la parte 2 al día siguiente; un protagonista fijo del
-       canal con el mismo aspecto en todos los vídeos.
+     - Voz más rápida (el dueño lo pidió ya el 10/12): en `meta.json` poner `"velocidad": 1.38` en las de humor, crush y
+       poderes (unas 4 palabras/s, como los virales) y `"velocidad": 1.05` en las de misterio y emoción (unas 3). Con
+       velocidad 1 la voz sale a unas 2,9 palabras/s (volcano-sneeze: 433 palabras a 1.07 dieron unos 2:20).
+     - Protagonista fijo del canal: el narrador lleva SIEMPRE el aspecto de `pip` de `projects/marca-perfil/cast.json`
+       (la foto de perfil: moño verde azulado, camiseta amarilla, puños y pantalón azul marino), copiado tal cual en el
+       `cast.json` de cada historia, aunque cambie su nombre. Ningún otro personaje lleva camiseta amarilla ni ese moño.
+     - Después del 22/12, no antes: probar una "Part 1" cortada en la palabra clave con la parte 2 al día siguiente.
 3. **Por cada historia**, en `projects/<nombre>/`: `script.txt` (pasa `scripts/script_check.py` sin ningún CHECK),
    `cast.json`, `story.json` (escrito con un generador como `skill/references/long-story-example.py`) y `meta.json`:
    ```json
