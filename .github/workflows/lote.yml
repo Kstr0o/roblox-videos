@@ -142,7 +142,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           mkdir -p res
-          F=$(cat $P/frames.txt); HECHOS=$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 out/trozo_*.mp4 | python3 -c "import sys;print(sum(int(x) for x in sys.stdin.read().split()))")
+          F=$(cat $P/frames.txt); HECHOS=$(for f in out/trozo_*.mp4; do ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 "$f"; done | python3 -c "import sys;print(sum(int(x) for x in sys.stdin.read().split()))")  # ffprobe lee un fichero cada vez
           if [ "$HECHOS" != "$F" ]; then echo "{\"proyecto\":\"$N\",\"error\":\"faltan trozos: $HECHOS de $F fotogramas\"}" > res/resultado_$N.json; exit 0; fi
           ls out/trozo_*.mp4 | sort | sed "s#^#file '$PWD/#; s#\$#'#" > lista.txt
           ffmpeg -v error -f concat -safe 0 -i lista.txt -i public/audio/$N.wav -map 0:v -map 1:a -c:v copy -af apad -c:a aac -b:a 192k -shortest out/$N.mp4
