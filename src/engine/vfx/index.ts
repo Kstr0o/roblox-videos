@@ -430,7 +430,19 @@ vfx.add("props", (p) => {
     const s = it.size ?? [1, 1, 1];
     const geo = it.shape === "cyl" ? new THREE.CylinderGeometry(s[0], s[2] ?? s[0], s[1], 20) : new THREE.BoxGeometry(s[0], s[1], s[2]);
     const mat = new THREE.MeshStandardMaterial({ color: it.color ?? "#8a7a6a", roughness: 0.9, emissive: it.glow ? new THREE.Color(it.color ?? "#ffffff") : new THREE.Color(0), emissiveIntensity: it.glow ?? 0 });
-    const m = new THREE.Mesh(geo, mat);
+    // a sign: `text` (lines split by "\n") painted on the box's front face (+Z before rotation), `textColor`, `textSize` 0-1
+    const front = it.text && it.shape !== "cyl" ? (() => {
+      const W = 512, H = Math.max(64, Math.round(512 * (s[1] / s[0])));
+      const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d")!;
+      x.fillStyle = it.color ?? "#f2ead8"; x.fillRect(0, 0, W, H);
+      x.strokeStyle = it.trim ?? "rgba(0,0,0,0.35)"; x.lineWidth = Math.round(H * 0.06); x.strokeRect(0, 0, W, H);
+      const lines = String(it.text).split("\n"); const fs = Math.min(H / (lines.length + 0.6), W / (Math.max(...lines.map((l) => l.length)) * 0.62)) * (it.textSize ?? 0.9);
+      x.font = `bold ${fs}px Poppins, "Arial Black", sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = it.textColor ?? "#2a1e16";
+      lines.forEach((l, i) => x.fillText(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * fs * 1.1));
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+      return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, emissive: new THREE.Color("#ffffff"), emissiveMap: t, emissiveIntensity: it.glow ?? 0.15 });
+    })() : null;
+    const m = new THREE.Mesh(geo, front ? [mat, mat, mat, mat, front, mat] : mat);
     m.position.set(...((it.pos ?? [0, 0, 0]) as [number, number, number]));
     m.rotation.set(THREE.MathUtils.degToRad(it.rotX ?? 0), THREE.MathUtils.degToRad(it.rotY ?? 0), THREE.MathUtils.degToRad(it.rotZ ?? 0));
     m.castShadow = m.receiveShadow = true;
