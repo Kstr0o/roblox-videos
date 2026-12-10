@@ -20,6 +20,24 @@ lo de este canal:
    - La voz NO se graba ni se usa la de la skill: la pone el lote con `scripts/voz_propia.py` (Qwen3-TTS, tono en `meta.json`, por defecto `energia`).
    - Nunca nombrar ni promocionar juegos de Roblox salvo que el dueño lo pida (más adelante: juegos de Kstro1456).
    - No usar la palabra "Roblox" en títulos ni descripciones (marca ajena): son "blocky stories".
+   - **Aprendido de historias virales (10/12, pedido del dueño)**, para las 4 historias de 2 min:
+     - Temas: 1 de cada 4 es de **"tu crush"** (una regla de amor que se VE, por ejemplo una flor en la cabeza o una
+       mano que brilla; el narrador nunca la ha tenido; 3 sospechosos con un rasgo cada uno, uno el amigo de siempre;
+       la revelación explica 2 pistas del primer tercio). Inocente y para 13+: personajes de instituto, nada de besos ni
+       de cuerpos (la señal en manos, brazos o cara, nunca en el torso), "your person" en vez de casarse. Otra puede ser
+       emocional de familia; el resto, misterio o poderes.
+     - Diseñar primero el giro y plantar 2 pistas "tontas" en el primer tercio que lo expliquen al final.
+     - El primer plano ya enseña la regla con el protagonista grande y claro antes de 1,5 s (nunca un plano vacío).
+     - Un cartel o pantalla con texto dentro del mundo en los momentos clave (la regla, una cuenta atrás, un aviso).
+     - La historia se cierra; la última frase es corta. Si encaja con la regla, se puede añadir una línea para comentar
+       ("Who do you think it was?"), nunca en lugar del final.
+     - Voz más rápida (el dueño lo pidió ya el 10/12): en `meta.json` poner `"velocidad": 1.38` en las de humor, crush y
+       poderes (unas 4 palabras/s, como los virales) y `"velocidad": 1.05` en las de misterio y emoción (unas 3). Con
+       velocidad 1 la voz sale a unas 2,9 palabras/s (volcano-sneeze: 433 palabras a 1.07 dieron unos 2:20).
+     - Protagonista fijo del canal: el narrador lleva SIEMPRE el aspecto de `pip` de `projects/marca-perfil/cast.json`
+       (la foto de perfil: moño verde azulado, camiseta amarilla, puños y pantalón azul marino), copiado tal cual en el
+       `cast.json` de cada historia, aunque cambie su nombre. Ningún otro personaje lleva camiseta amarilla ni ese moño.
+     - Después del 22/12, no antes: probar una "Part 1" cortada en la palabra clave con la parte 2 al día siguiente.
 3. **Por cada historia**, en `projects/<nombre>/`: `script.txt` (pasa `scripts/script_check.py` sin ningún CHECK),
    `cast.json`, `story.json` (escrito con un generador como `skill/references/long-story-example.py`) y `meta.json`:
    ```json
