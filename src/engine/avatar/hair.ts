@@ -1,7 +1,7 @@
 // Hair and hats: separate faceted low-poly meshes sitting on the head (head: radius 0.6, height 1.2, origin at the chin).
 import * as THREE from "three";
 
-export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "bald" | "beanie" | "rainHat";
+export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "bald" | "beanie" | "rainHat" | "cap" | "pigtails" | "afro" | "crown";
 
 const cap = (r: number, h: number, seg = 9) => {
   // faceted dome covering the top of the head
@@ -77,6 +77,34 @@ export const buildHair = (style: HairStyle, color: string) => {
       add(grp, cap(R + 0.03, 0.62, 20), mat, [0, 0.78, 0]);
       add(grp, new THREE.CylinderGeometry(R + 0.06, R + 0.06, 0.2, 20), mat, [0, 0.82, 0]);
       break;
+    // library styles (10/12)
+    case "cap": // baseball cap with a brim over the forehead
+      mat.flatShading = false;
+      add(grp, cap(R + 0.04, 0.5, 20), mat, [0, 0.82, 0]);
+      add(grp, new THREE.CylinderGeometry(0.52, 0.52, 0.07, 20, 1, false, -Math.PI / 2, Math.PI), mat, [0, 0.86, 0.5], [0.12, 0, 0], [1, 1, 1.3]);
+      add(grp, new THREE.SphereGeometry(0.07, 8, 6), mat, [0, 1.32, 0]);
+      break;
+    case "pigtails": // fringe cap and two bunches tied at the sides
+      add(grp, cap(R + 0.02, 0.42), mat, [0, 0.9, 0]);
+      for (const sx of [-1, 1]) {
+        add(grp, new THREE.IcosahedronGeometry(0.26, 0), mat, [sx * 0.72, 0.85, -0.12]);
+        add(grp, box, mat, [sx * 0.82, 0.3, -0.12], [0, 0, sx * 0.15], [0.32, 0.95, 0.32]);
+      }
+      break;
+    case "afro": // big round faceted volume, set back so the face stays clear
+      add(grp, new THREE.IcosahedronGeometry(0.86, 1), mat, [0, 1.12, -0.2], [0, 0, 0], [1.05, 0.82, 1]);
+      break;
+    case "crown": { // short dark hair under a gold crown (the colour is the crown's)
+      add(grp, cap(R + 0.01, 0.34), new THREE.MeshStandardMaterial({ color: "#3a2a20", roughness: 0.75, flatShading: true }), [0, 0.92, 0]);
+      const gold = new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.7 });
+      add(grp, new THREE.CylinderGeometry(0.5, 0.46, 0.28, 16, 1, true), gold, [0, 1.36, 0]);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        add(grp, new THREE.ConeGeometry(0.11, 0.32, 4), gold, [Math.sin(a) * 0.48, 1.62, Math.cos(a) * 0.48]);
+        add(grp, new THREE.SphereGeometry(0.06, 6, 4), new THREE.MeshStandardMaterial({ color: i % 2 ? "#3a6ae0" : "#d0203a", roughness: 0.2 }), [Math.sin(a) * 0.51, 1.36, Math.cos(a) * 0.51]);
+      }
+      break;
+    }
   }
   return grp;
 };

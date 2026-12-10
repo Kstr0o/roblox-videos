@@ -11,6 +11,8 @@ import { buildCourtyard, FIRE_COURTYARD, WATER_COURTYARD, type CourtyardParams }
 import { buildVolcano, VOLCANO_DEFAULTS, type VolcanoParams } from "./volcano";
 import { buildKitchen, KITCHEN_DEFAULTS, type KitchenParams } from "./kitchen";
 import { buildNightField, NIGHT_FIELD_DEFAULTS, type NightFieldParams } from "./nightField";
+import * as IN from "./interiors";
+import * as EX from "./exteriors";
 
 /** a set may return effects it placed itself (e.g. flames on its fire bowls); the shot updates them every frame */
 export type SetBuilder = (scene: THREE.Scene, params: Record<string, unknown>, seed: number) => void | Vfx[];
@@ -50,3 +52,20 @@ sets.add("volcano", (scene, p, seed) => {
   const q = p as Partial<VolcanoParams>;
   return buildVolcano(scene, { ...VOLCANO_DEFAULTS, ...q, houses: q.houses === null ? null : { ...VOLCANO_DEFAULTS.houses!, ...q.houses } }, seed);
 });
+
+// library sets (10/12): every colour and switch in their *_DEFAULTS can be overridden from setParams
+sets.add("classroom", (scene, p) => IN.buildClassroom(scene, p));
+sets.add("schoolHallway", (scene, p) => IN.buildHallway(scene, p));
+sets.add("cafeteria", (scene, p) => IN.buildCafeteria(scene, p));
+sets.add("bedroom", (scene, p) => IN.buildBedroom(scene, p));
+sets.add("livingRoom", (scene, p) => IN.buildLivingRoom(scene, p));
+sets.add("gym", (scene, p) => IN.buildGym(scene, p));
+sets.add("hospitalRoom", (scene, p) => IN.buildHospitalRoom(scene, p));
+sets.add("shop", (scene, p) => IN.buildShop(scene, p));
+sets.add("mansionHall", (scene, p) => IN.buildMansionHall(scene, p));
+sets.add("suburbStreet", (scene, p) => EX.buildSuburb(scene, p));
+sets.add("park", (scene, p) => EX.buildPark(scene, p));
+sets.add("beach", (scene, p) => EX.buildBeach(scene, p));
+sets.add("schoolFront", (scene, p) => EX.buildSchoolFront(scene, p));
+sets.add("forest", (scene, p, seed) => EX.buildForest(scene, p, seed));
+sets.add("rooftop", (scene, p) => EX.buildRooftop(scene, p));

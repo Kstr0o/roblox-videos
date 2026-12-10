@@ -30,7 +30,7 @@ export const actorSpec = z.object({
   blink: z.boolean().optional(),
   contactShadow: z.number().min(0).max(1).optional(),
   /** item carried in the right hand */
-  prop: z.enum(["spear"]).optional(),
+  prop: z.enum(["spear", "phone", "gift", "flowers", "letter", "cash"]).optional(),
   propColor: z.string().optional(),
   /** white ring on the ground under the character the narration is about (4NQ1n) */
   ring: z.boolean().optional(),

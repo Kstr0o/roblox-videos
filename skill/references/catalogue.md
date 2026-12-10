@@ -16,10 +16,12 @@ Units are studs (an avatar is 5.2 tall). Colours are `#rrggbb`.
 ```
 Keys are lowercase names you choose; shots refer to them.
 
+**Ready-made library cast (10/12)**: `data/cast_biblioteca.json` has 14 characters for everyday stories, none of them dressed like Pip (the narrator): `mia` (long brown hair, pink tee: the crush), `leo` (orange hoodie: the crush, boy), `rex` (gold crown, white suit: the rich kid), `brock` (red cap, black varsity: the bully), `teacher` (grey bob, green coat), `mom` (ponytail, blue stripes), `dad` (red plaid), `lily` (blonde pigtails, mint tee, shorts: little sister), `max` (afro, green hoodie: best friend), `principal` (bald, dark suit, blue tie), `doctor` (white coat), `officer` (navy cap and coat), `grandpa` (bald, brown cardigan), `stranger` (black beanie and hoodie: the mystery). Copy the ones a video needs into its own `cast.json` (change colours if two would clash).
+
 | Part | Options |
 |---|---|
-| `hair.style` | `sidePart`, `bob`, `long`, `ponytail`, `tufts`, `bun`, `curly`, `spikyTop`, `bald`, `beanie`, `rainHat` (a domed hat with a wide brim) (`color` is the hair or hat colour) |
-| `torso.kind` | `plain` {color} · `stripes` {color, color2, bands} · `plaid` {color, color2} · `varsity` {color, strip, trim}: an open jacket over a shirt, `strip` is the shirt colour · `coat` {color, trim}: a buttoned, belted coat with collar and pockets, `trim` = buttons and buckle |
+| `hair.style` | `sidePart`, `bob`, `long`, `ponytail`, `tufts`, `bun`, `curly`, `spikyTop`, `bald`, `beanie`, `rainHat` (a domed hat with a wide brim), `cap` (baseball cap), `pigtails`, `afro`, `crown` (gold crown over short dark hair; `color` = the crown) (`color` is the hair or hat colour) |
+| `torso.kind` | `plain` {color} · `stripes` {color, color2, bands} · `plaid` {color, color2} · `varsity` {color, strip, trim}: an open jacket over a shirt, `strip` is the shirt colour · `coat` {color, trim}: a buttoned, belted coat with collar and pockets, `trim` = buttons and buckle · `suit` {color, shirt, tie}: jacket with lapels over a shirt and tie · `hoodie` {color, trim}: hood edge, drawstrings (`trim`) and a front pocket |
 | `sleeves` | `color`; `length` 0 to 1 (0.4 = short sleeves, rest is skin); `cuff` = a striped cuff colour. Omit for sleeves matching the torso |
 | `legs` | `color`; `length` below 1 = shorts; `shoes` |
 
@@ -53,6 +55,16 @@ No actor should keep one expression for more than about a second: add a second `
 | `deadpan` | eyes as flat lines, small wavy mouth | flat punchline |
 | `blank` | round eyes, tiny dash mouth | stunned |
 | `eyesClosedTalk`, `mouthSmall` | in-between talking faces | alternate with `neutralTalk` every 3 to 4 frames for a talking effect |
+| `inLove` | red heart eyes, smile, blushing cheeks | the crush appears |
+| `starStruck` | yellow star eyes, big grin | amazed, "they're famous" |
+| `crying` | eyes with tear streams, worried brows, open sob | sad turn, heartbreak |
+| `dizzy` | spiral eyes, wavy mouth | after a hit, confusion |
+| `puppyEyes` | huge shiny eyes, worried brows, small "o" | begging, "please" |
+| `awkward` | forced smile with a sweat drop | caught out, cringe |
+| `blushing` | eyes as arcs, zig-zag mouth, red cheeks | shy, embarrassed |
+| `knockedOut` | X eyes, small "o" | fainted, game over |
+| `tongueOut` | eyes as arcs, tongue out | silly, teasing |
+| `evilGrin` | half-closed eyes, angry brows, wide grin | the villain's plan |
 
 Preview: `npx tsx scripts/sheet-props.ts projects/<name> sheet.faces` then render `FaceSheet`.
 
@@ -74,6 +86,26 @@ Poses snap into place in 2 to 4 frames and then hold. Start one on a word.
 | `cheerLoop` | looping arms-up cheer with a small bounce |
 | `walk` | looping walk in place (leg angles are estimates) |
 | `runLeaning` | looping run in place, body leaning forward, arms back |
+| `armsCrossed` | arms folded across the chest | unimpressed, "no" |
+| `facepalm` | right hand to the forehead, head down | "seriously?" |
+| `thinking` | right hand at the chin, head tilted | plotting, wondering |
+| `shyBehind` | arms behind the back, head down and aside | shy (pair with `blushing`) |
+| `sadSlump` | head and shoulders drop slowly | bad news (pair with `crying`) |
+| `hugOpen` | both arms out to the front and sides | "come here!" |
+| `hug` | both arms forward and closing | a hug (stand the two characters 2 studs apart, facing) |
+| `pointYou` | right arm straight at the camera | "YOU" |
+| `pointSide` | right arm straight out to the side, head turned the other way | "that one" |
+| `cryHands` | both hands over the face, head down | sobbing |
+| `cower` | both arms up in front of the face, leaning back | fear, about to be hit |
+| `jumpJoy` | crouch, jump with arms up, land (21 frames) | celebration |
+| `danceLoop` | looping dance: arms swap up and down, bounce, head sway | party, victory |
+| `clapLoop` | looping clap with arms forward | applause |
+| `sit` | legs straight forward, arms slightly forward | on a seat 1.5 high: the library chairs, benches, sofas and desks are built to it |
+| `sitFloor` | the same, lowered onto the ground | sitting on the floor or grass |
+
+New rig channel (10/12): `L.`/`R.shoulderYaw` swings a raised arm toward the body's centre line (+) so arms can cross or reach the face; it does nothing to a hanging arm.
+
+**Held props** (actor field `prop`, colour in `propColor`): `phone`, `gift`, `flowers`, `letter` (envelope with a heart seal), `cash`. They hang from the end of the right arm: carried at the side with the arm down, held out with `reachForward`, `presentPlate` or `pointYou`.
 
 `walk` and `runLeaning` are leg and arm cycles. To make the character really travel, give the actor `"to": [x, z]` (walk there over the whole shot) or `"path": [{ "u" | "f" | "word", "pos": [x, z] }]`. The steps then follow the distance covered (natural speeds: walk about 0.23 studs per frame, run about 0.46), and the character faces the way they go unless `yaw` is given. Move the camera with them (same change of position and target), and keep crowds out of their lane. Preview all clips: render `ClipSheet`.
 
@@ -89,6 +121,21 @@ Poses snap into place in 2 to 4 frames and then hold. Start one on a word.
 | `fireCourtyard` | castle courtyard in dark red stone: high wall with a barred gate and battlements, corner towers, red carpet, red banners, torches | ceremonies, crowds, announcements | seen under `FIRE_WARM` only; not scored |
 | `waterCourtyard` | the same courtyard in pale stone with teal carpet and banners, no torches | the rival town's ceremonies | seen under `PEACH_HIGHKEY` only; not scored |
 | `volcano` | a huge ridged cone with glowing cracks over a plain, small houses at its foot; can erupt | the looming threat, the final image | seen under `DAY_SUN` and `NIGHT_EMBER`; not scored |
+| `classroom` | blackboard, clock and posters on the back wall, windows on the left, rows of desks with blue chairs either side of a centre aisle, teacher's desk | school stories, the test, the new kid | `INTERIOR_BRIGHT` |
+| `schoolHallway` | long corridor of blue lockers with classroom doors, red-and-white checker floor, ceiling lights, a window at the end | crush meetings, bullies, rumours | `INTERIOR_BRIGHT` |
+| `cafeteria` | long tables with benches, a serving counter with food trays and a menu board, a vending machine | lunch-table drama | `INTERIOR_BRIGHT` |
+| `bedroom` | bed, nightstand lamp, desk with a lit computer, poster, rug, wardrobe, window | home, secrets at night, gaming | `INTERIOR_BRIGHT` |
+| `livingRoom` | sofa and coffee table on a rug (left), TV on the right wall, bookshelf, window, plants, floor lamp | family scenes | `INTERIOR_BRIGHT` |
+| `gym` | wooden court with lines, a hoop on the back wall, bleachers on the right, banners | sport, tryouts, the big game | `INTERIOR_BRIGHT` |
+| `hospitalRoom` | bed with rails, heart monitor with a green trace, drip stand, curtain, visitor chair | accidents, emotional scenes | `INTERIOR_BRIGHT` |
+| `shop` | aisles of coloured products, lit fridges along the back wall, a red counter with a till | errands, the job, "can't afford it" | `INTERIOR_BRIGHT` |
+| `mansionHall` | black-and-white marble, columns, a grand staircase with a red carpet, gold chandelier, paintings | rich vs poor | `INTERIOR_BRIGHT` |
+| `suburbStreet` | a road with lane marks, pavements, picket fences, coloured houses both sides, trees, parked cars, lamp posts | going home, neighbours, chases | `DAY_SUN`, `GOLDEN_HOUR`, `NIGHT_BLUE` |
+| `park` | grass, a path to a round fountain, trees, benches, lamp posts, swings and a slide on the right | dates, friends, picnics | `DAY_SUN`, `GOLDEN_HOUR` |
+| `beach` | sand, a sea that reaches the horizon, palm trees, umbrellas with towels, a lifeguard tower, a ball | holidays, the summer crush | `GOLDEN_HOUR`, `DAY_SUN` |
+| `schoolFront` | a big brick-coloured school with windows, steps, a sign band and flag, a yard with a hoop, a yellow school bus | first day, after school | `DAY_SUN` |
+| `forest` | a clearing ringed by pines, rocks, a log, a tent and a ring of stones (`"campfire": true` lights it) | camping, getting lost, scary stories | `NIGHT_BLUE`, `DAY_COOL` |
+| `rooftop` | a concrete roof with a parapet, air units, a water tank, fairy lights, a lit city skyline below | night talks, the confession | `NIGHT_BLUE` |
 
 Useful `setParams`:
 - `fireStreet` / `waterStreet`: `{ "flames": false }` puts the bowls out; `houses`: `{ "lit": 0 to 1 }` fraction of lit windows, `"sides": ["left", "right"]`, `"rightX"`, `"rightZ0"` for a far row, `"height"`, `"wall"`, `"roofColor"`; `ground`: `{ "stone", "stoneDark", "gap" }`; `"bowls": null` removes them. The kerb is at x = -9.5, houses start at x = -17, bowls stand at x = -7.6 every 16 studs from z = -4. The open street is x > -9.5.
@@ -98,6 +145,7 @@ Useful `setParams`:
 - `fireCourtyard` / `waterCourtyard`: the wall is at z = -22 (`wallZ`), 20 high, 70 wide; the carpet runs along x = 0 toward the camera. Stand actors near the origin, crowds either side of the carpet. `"carpet": null` removes it; `"torches": false`; colours: `stone`, `stoneDark`, `floor`, `banner`, `emblem`, `roof`. Use `"shadow": { "focus": [0, 0, -8], "extent": 50 }`.
 - `volcano`: the cone's base centre is 260 studs away (`distance`), 170 high. `"erupt": true` adds a fire column, flying embers, lava bombs and dark smoke; `"lavaGlow"` (1.6; use 3 at night) brightens the cracks; `"houses": null` removes the houses or `{ "lit": 0 to 1 }` lights their windows. Put the camera near the origin looking up at about [0, 60, -240]; an actor at the origin with `yaw: 180` is seen from behind, looking at it. Use `"shadow": { "focus": [0, 0, -200], "extent": 260 }` by day.
 - `aerialKingdoms`: camera about 180 studs up looking down the canal (-Z); use `"shadow": { "focus": [0, 0, -600], "extent": 700 }`. No actors (they would be invisible at that height).
+- Library sets (10/12, `src/engine/sets/interiors.ts`, `exteriors.ts`, built from `kit.ts`): rooms are open toward +Z with the back wall at z = -depth/2 (classroom -12, hallway -35, cafeteria -13, bedroom -10, living room -11, gym -20, hospital -10, shop -15, mansion -17). Stand actors near the origin and start from camera [0, 6, 15] looking at [0, 3.8, -4] (fov 60 shows the room; 42 for medium shots); bigger rooms (gym, mansion) from about 24 back. Use `"shadow": { "focus": [0, 0, -4], "extent": 40 }`. Every colour in the `*_DEFAULTS` objects can be changed from `setParams` (for example `bedroom`: `{ "wall": "#f2c8d8", "blanket": "#3a6ab8" }`; `classroom`: `{ "rows": 2, "cols": 2 }`; `suburbStreet`: `{ "lamps": true }` at night; `forest`: `{ "campfire": true, "tent": false }`; `beach`: `{ "tower": false }`; `schoolFront`: `{ "bus": false }`; `rooftop`: `{ "fairyLights": false, "litShare": 0.7 }`). Seats (chairs, benches, sofas, desks) are 1.5 high for the `sit` clip: in the classroom a chair is 2 studs in front of each desk at x = -10.5, -5.5, 5.5, 10.5 and z = -2.5, 2.5, 7.5; park benches at (-6, 4) facing +X, (6, -6) facing -X and (-6, -14) facing +X.
 
 ## 5. Looks
 | Look | Mood | Status |
@@ -109,6 +157,9 @@ Useful `setParams`:
 | `RAIN_OVERCAST` | grey, shadowless, dense fog; add the `rain` effect | starting values; reads about right |
 | `FIRE_WARM` | warm orange day | starting values; too bright |
 | `PEACH_HIGHKEY` | pale warm daylight, soft | retuned once; colour balance matches the reference, still darker than it |
+| `INTERIOR_BRIGHT` | indoor daylight with the brighter fill below baked in (10/12) | checked on the library rooms only |
+| `NIGHT_BLUE` | cool blue night, glowing windows and fairy lights (10/12) | checked on `rooftop`, `forest` only |
+| `GOLDEN_HOUR` | low warm sun from the side, peach sky (10/12) | checked on `beach` only |
 | `INTERIOR_NEUTRAL` | indoor daylight | starting values; too dark as is. Use this override: `"lookOverrides": { "lights": { "hemi": { "sky": "#e6ddd2", "ground": "#8a7a6a", "intensity": 1.9 }, "key": { "color": "#fff0dc", "intensity": 1.8, "from": [0.5, 0.8, 0.7], "shadow": true } } }` |
 
 The arc that suits this style: bright day for the set-up, dusk for the turn, night for the big event.
