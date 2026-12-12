@@ -146,6 +146,10 @@ jobs:
           if [ "$HECHOS" != "$F" ]; then echo "{\"proyecto\":\"$N\",\"error\":\"faltan trozos: $HECHOS de $F fotogramas\"}" > res/resultado_$N.json; exit 0; fi
           ls out/trozo_*.mp4 | sort | sed "s#^#file '$PWD/#; s#\$#'#" > lista.txt
           ffmpeg -v error -f concat -safe 0 -i lista.txt -i public/audio/$N.wav -map 0:v -map 1:a -c:v copy -af apad -c:a aac -b:a 192k -shortest out/$N.mp4
+          # Mj 12/12: las historias van siempre como Shorts. YouTube solo lo clasifica así si es vertical y dura 3 min o menos.
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/$N.mp4); WH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x out/$N.mp4)
+          if python3 -c "import sys;w,h=map(int,sys.argv[2].split('x'));sys.exit(0 if float(sys.argv[1])<=179 and h>w else 1)" "$DUR" "$WH"; then echo "$N: Short ok ($WH, $DUR s)"; else
+            echo "{\"proyecto\":\"$N\",\"error\":\"no es Short: $WH, $DUR s (máx 179 s y vertical)\"}" > res/resultado_$N.json; exit 0; fi
           python -m venv .venv && .venv/bin/pip install -q numpy opencv-python-headless imageio-ffmpeg google-api-python-client google-auth
           .venv/bin/python scripts/verify_final.py out/$N.mp4 $P out/${N}_check.jpg | tee -a $GITHUB_STEP_SUMMARY || true
           if [ "$SUBIR" = "1" ] && [ -n "$YT_TOKEN_4NQ1N" ]; then

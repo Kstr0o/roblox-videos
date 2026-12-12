@@ -29,6 +29,7 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
 6. Resumen final de 5 líneas: títulos, géneros y lo que corregiste en las hojas.
 
 ## Reglas de los guiones (pedidas por el dueño)
+- **Se suben siempre como Shorts** (vertical 720x1280 y como mucho 2:55). `lote.yml` no sube un vídeo de más de 179 s.
 - Inglés. Empieza SIEMPRE con **"In this town, <regla rara del pueblo>"**. Nunca "In Stud Town" al principio.
 - Unas 480-500 palabras (unos 2:20 de vídeo con la voz a 1.22; misterio 420-440 a 1.07). `script_check.py` avisará de que pasa de 435: es normal. Estructura de `skill/references/title-script-style.md`: "You see," al
   principio, un narrador con apodo, una frase de un mayor que vuelve al final, el giro hacia el 34-43 %, todos fallan, el
