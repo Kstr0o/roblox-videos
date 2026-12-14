@@ -1,0 +1,75 @@
+# Temporal (rama de prueba): repinta en trozos pequeños los tramos lentos y junta con los trozos del render anterior.
+name: Render de prueba 2 (rama)
+on:
+  push:
+    branches: ["claude/project-thread-mum46a"]
+    paths: ["projects/bell-zero/render2.json"]
+permissions:
+  contents: write
+  actions: read
+env:
+  P: projects/bell-zero
+  RUN: "49408857195"
+jobs:
+  matriz:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.m.outputs.matriz }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "matriz=$(cat $P/render2.json)" >> $GITHUB_OUTPUT
+  pintar:
+    needs: matriz
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        trozo: ${{ fromJson(needs.matriz.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/download-artifact@v4
+        with: { name: preparado, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}" }
+      - run: npm install --no-audit --no-fund && npm rebuild esbuild
+      - run: |
+          mkdir -p out
+          npx remotion render src/index.ts Final out/sub_${{ matrix.trozo.n }}.mp4 --props=$P/final.json \
+            --frames=${{ matrix.trozo.a }}-${{ matrix.trozo.b }} --muted --gl=swangle --crf=17 --concurrency=2 --timeout=600000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sub_${{ matrix.trozo.n }}
+          retention-days: 1
+          path: out/sub_${{ matrix.trozo.n }}.mp4
+  juntar:
+    needs: pintar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: preparado, path: prep, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: trozo_*, path: out, merge-multiple: true, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: sub_*, path: out, merge-multiple: true }
+      - run: |
+          for k in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break; sleep 20; done
+          ls -la out
+          python3 - <<'PY'
+          import json,os
+          subs=json.load(open('projects/bell-zero/render2.json'))
+          items=[]
+          for i in range(18):
+              mine=sorted([s for s in subs if s['i']==i], key=lambda s:s['a'])
+              if mine: items+=[f"out/sub_{s['n']}.mp4" for s in mine]
+              else: items.append(f"out/trozo_{i}.mp4")
+          for p in items: assert os.path.exists(p), p
+          open('lista.txt','w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in items))
+          PY
+          ffmpeg -v error -f concat -safe 0 -i lista.txt -i prep/public/audio/bell-zero.wav -map 0:v -map 1:a -c:v copy -af apad -c:a aac -b:a 192k -shortest $P/bell-zero.mp4
+          cp prep/projects/bell-zero/words.json $P/words.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f $P/bell-zero.mp4 $P/words.json && git commit -m "Render de prueba bell-zero" && git pull -q --rebase origin claude/project-thread-mum46a && git push
