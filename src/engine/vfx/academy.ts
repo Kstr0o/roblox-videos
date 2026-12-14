@@ -145,7 +145,7 @@ export const addAcademy = (vfx: Registry<VfxBuilder>) => {
   });
 
   // ---------------------------------------------------------------- aura
-  // pos [x, z] or [x, y, z] (feet), color, start (0), until (none), radius (1.9), height (9), count (26), sparks (40), light (25)
+  // pos [x, z] or [x, y, z] (feet), color, start (0), until (none), radius (1.9), height (9), count (26), sparks (40), light (5, a rim light above and behind)
   vfx.add("aura", (p, seed) => {
     const g = new THREE.Group(), pos = p.pos ?? [0, 0]; g.position.set(pos[0], pos.length > 2 ? pos[1] : 0, pos[pos.length - 1]);
     const color = p.color ?? "#ffd870", start = p.start ?? 0, until = p.until ?? Infinity, R = p.radius ?? 1.9, H = p.height ?? 9, r = rng(seed);
@@ -160,7 +160,7 @@ export const addAcademy = (vfx: Registry<VfxBuilder>) => {
       const s = new THREE.Sprite(sp.clone()); g.add(s);
       return { s, a: r() * Math.PI * 2, rad: R * (0.3 + r() * 1.2), sp: 0.04 + r() * 0.1, ph: r(), size: 0.12 + r() * 0.22, sway: r() * 6 };
     });
-    const light = new THREE.PointLight(color, 0, 22, 1.5); light.position.set(0, 3, 1.5); g.add(light);
+    const light = new THREE.PointLight(color, 0, 22, 1.5); light.position.set(0, 6.5, -1.6); g.add(light);
     return {
       object: g,
       update: (f, camera) => {
@@ -179,7 +179,7 @@ export const addAcademy = (vfx: Registry<VfxBuilder>) => {
           q.s.scale.setScalar(q.size * (0.6 + 0.4 * Math.sin(f * 0.6 + q.sway)) * k);
           q.s.material.opacity = Math.sin(u * Math.PI);
         }
-        light.intensity = (p.light ?? 8) * k * (0.85 + 0.15 * Math.sin(f * 0.5));
+        light.intensity = (p.light ?? 5) * k * (0.85 + 0.15 * Math.sin(f * 0.5));
       },
     };
   });

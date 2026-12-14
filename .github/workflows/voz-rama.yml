@@ -27,9 +27,11 @@ jobs:
           python -m venv .venv && .venv/bin/pip install -q -r requirements.txt supertonic==1.3.1 soundfile
           .venv/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu qwen-tts || echo "qwen no disponible"
       - run: |
+          set +e -x
           P=projects/bell-zero
-          .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav energia 1.05 | tee $P/audio/voz.txt
-          ffmpeg -v error -y -i $P/audio/narration.wav $P/audio/narration.flac
+          .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav energia 1.05 > $P/audio/voz.txt 2>&1; echo "salida voz: $?"
+          tail -5 $P/audio/voz.txt; ls -la $P/audio
+          ffmpeg -v error -y -i $P/audio/narration.wav $P/audio/narration.flac; echo "salida ffmpeg: $?"
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f $P/audio/narration.flac $P/audio/voz.txt
-          git commit -m "Voz de prueba bell-zero" && git push
+          git add -f $P/audio/narration.flac; git status --short | head
+          git commit -m "Voz de prueba bell-zero"; git push

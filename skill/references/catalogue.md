@@ -269,3 +269,23 @@ Every recipe is two or three keys. `H` = the subject's head position, about [x, 
 Measured framings that work: a **close-up** needs target y 4.6 to 4.8 and distance 7.5 to 8.5 (closer or lower fills the frame with torso and crops the head); a **medium** is target y 3.9 to 4.1 at 11.5 to 12.5. Keep night `flame` sizes at 3 or less, or they bloom into white discs.
 
 Framing rule: the caption baseline is at 71 % of the frame height. Aim the camera so faces sit between 30 % and 45 % from the top; in two-person shots keep the centre clear.
+
+## 9. Power-academy style (14/12, opt-in)
+
+Nothing here changes existing projects; a character or shot only gets it when it asks. Worked example: `projects/bell-zero` (`make_story.py`).
+
+| Where | Option | What it does |
+|---|---|---|
+| `cast.json` character | `"style": "anime"`, `"eyeColor"`, `"lashes": true`, `"mustache": "#hex"` | bigger rounded-square head, anime eyes with a coloured iris and highlights, blush; every expression keeps working |
+| `cast.json` hair | `blockSpiky`, `blockLong`, `blockSwept` | chunky block hair made for the square head |
+| `cast.json` torso | `{ "kind": "uniform", "color", "trim" }` | academy jacket: collar, buttons, star crest, hem stripes |
+| shot actor | `"badge": "F"`, `"badgeColor"` | round rank badge on the right arm |
+| shot actor | `"band": "F \| 0"` or `[{ "f" or "word", "text" }]`, `"bandColor"` | glowing wrist band on the left arm whose text changes on a frame or word |
+| shot actor | `"glow": [{ "f" or "word", "v" }]`, `"glowColor"` | the character lights up (0 to 1) |
+| shot crowd | `"slope": [yFront, yBack]`, `"shirts": [...]` | crowd seated on a stand; fixed shirt colours |
+| set | `arena` | night duel arena: sand, circle, stands, banners, tower, floodlights |
+| vfx | `magicCircle`, `bolt`, `aura`, `burst`, `flash`, `bell` | rune circle (flat or upright), lightning, light pillars with sparks, impact burst, white screen flash, the ranking bell (rings and splits). Options are listed above each one in `src/engine/vfx/academy.ts` |
+| clips | `showBand`, `knockback`, `shakeHands` | raise the wrist band, get thrown back, trembling hands |
+| `story.json` | `"captionStyle": "gold"` | one UPPERCASE yellow word with a violet outline; keywords in white |
+
+Story recipe that goes with it (channels that grew with this style): rule and wound in the first sentence, a rival with a huge number, a hidden power the viewer can read as a number that climbs, one family line, the hero can win and does not hit back, pay off every plant, end on the strangest image. Close-ups in this style: target y 4.0 so the face stays above the caption.

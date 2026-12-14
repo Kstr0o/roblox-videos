@@ -89,7 +89,7 @@ def cam(p0, t0, p1=None, t1=None, fov=47, shake=None, ease="linear"):
     return c
 
 
-def close(x, z, side=1.0, push=0.06, y=4.75, dist=8.6, fov=38, shake=None):
+def close(x, z, side=1.0, push=0.06, y=4.0, dist=8.6, fov=38, shake=None):
     p0 = (x + side, y + 0.25, z + dist)
     p1 = (x + side * 0.8, y + 0.25, z + dist * (1 - push))
     return cam(p0, (x, y, z), p1, (x, y, z), fov, shake)
@@ -149,7 +149,7 @@ PX, VX = -5.0, 5.0     # the duel: Pip on the left of the circle, Vera on the ri
 # ================================================================== the shots
 # 0. the rule, with the hero big and the bell behind him
 c = W("In this academy")
-S("00_rule", c, [A("pip", -2.4, -8, 18, "worried", faces=[(W("ranks"), "neutralTalk")], band="F | 0", talk=True, look=[0.03, -0.02])],
+S("00_rule", c, [A("pip", -1.0, -8, 14, "worried", faces=[(W("ranks"), "neutralTalk")], band="F | 0", talk=True, look=[0.03, -0.02])],
   cam((1.6, 4.3, 1.5), (-0.6, 5.6, -12), (1.2, 4.3, 0.2), (-0.6, 5.8, -12), 46), vfx=[bell(), SIGN], sound="hit")
 c = W("For me, it didn't")
 S("01_noring", c, [A("pip", 0, 0, -8, "worried", faces=[(W("ring at all"), "deadpan")], clips=[("showBand", -10)], band="F | 0", talk=True)],
@@ -239,7 +239,7 @@ S("23_bolt2", c, [A("pip", PX, 0, 62, "grittedAngry", faces=[(W("Two hundred"), 
        {"type": "flash", "at": f, "dur": 7, "peak": 0.45, "color": "#dff4ff"}], lookv=ICE, sound="whoosh", sfx=[{"type": "thunder", "at": 2, "gain": -3}, {"type": "money", "word": W("Two hundred")}])
 c = W("Third. Half a million")
 S("24_bolt3", c, [A("pip", PX, 0, 50, "angryFrown", faces=[(W("Half a million"), "smug")], clips=[("showBand", W("Half a million"))], band=[(None, "F | 200,000"), (W("Half a million"), "F | 500,000")], glow=[{"f": 0, "v": 0.3}])],
-  close(PX, 0, -1.2, y=4.3, dist=9.6, shake=SHAKE_HIT(4)),
+  close(PX, 0, -1.2, y=3.8, dist=9.6, shake=SHAKE_HIT(4)),
   vfx=[{"type": "bolt", "from": [14, 5, 1], "to": [PX + 0.9, 3.4, 0.4], "color": CY, "start": 1, "dur": 12, "width": 0.22}, {"type": "burst", "pos": [PX + 0.9, 3.4, 0.6], "color": CY, "at": 4},
        {"type": "flash", "at": 4, "dur": 7, "peak": 0.45, "color": "#dff4ff"}, aura(PX, 0, GD, start=fr(W("Half a million"), c), sparks=20, count=10)],
   sound="whoosh", sfx=[{"type": "thunder", "at": 0, "gain": -3}, {"type": "money", "word": W("Half a million")}], punch=[W("Half a million")])
@@ -287,7 +287,7 @@ S("35_gold", c, [A("pip", PX, 0, 90, "angryFrown", clips=[("handUpQuick", -20)],
        {"type": "embers", "count": 500, "box": [70, 26, 50], "centre": [0, 12, -4], "size": 0.2, "gain": 1.4, "hot": "#fff3b4", "cool": "#ffd060"}],
   crowds=stands("stunned", 0, front=True), lookv=GOLD, sound="hit")
 c = W("Vera closed her eyes")
-S("36_closed", c, [A("vera", VX, 0, -18, "worried", faces=[(W("closed"), "deadpan")], clips=[("cower", W("closed"))], band="S | 900,000", blink=False)], close(VX, 0, -1.0, y=4.6),
+S("36_closed", c, [A("vera", VX, 0, -18, "worried", faces=[(W("closed"), "deadpan")], clips=[("cower", W("closed"))], band="S | 900,000", blink=False)], close(VX, 0, -1.0, y=4.0),
   vfx=[{"type": "embers", "count": 160, "box": [20, 12, 14], "centre": [VX, 6, 0], "size": 0.16, "gain": 1.3, "hot": "#fff3b4", "cool": "#ffd060"}], lookv=GOLD)
 c = W("I threw it all")
 f = fr(W("at the bell"), c)

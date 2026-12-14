@@ -215,7 +215,7 @@ export class Avatar {
   /** a coloured light wrapping the character: a power aura (14/12). k = 0 switches it off */
   setGlow(k: number, color = "#ffd870") {
     if (!this.aura) { if (k <= 0) return; this.aura = new THREE.PointLight(color, 0, 16, 1.6); this.aura.position.set(0, 3.2, 1.6); this.root.add(this.aura); }
-    this.aura.color.set(color); this.aura.intensity = k * 7;
+    this.aura.color.set(color); this.aura.intensity = k * 3.5;
     const e = new THREE.Color(color).multiplyScalar(0.02 * k);
     this.lean.traverse((o) => { const mm = (o as THREE.Mesh).material; for (const q of Array.isArray(mm) ? mm : mm ? [mm] : []) { const s = q as THREE.MeshStandardMaterial; if (s.isMeshStandardMaterial && s !== this.bandMat && !s.emissiveMap) s.emissive.copy(e); } });
   }
