@@ -9,10 +9,11 @@ export type Mouth = "smallD" | "bigD" | "frown" | "dash" | "smirk" | "grit" | "t
 /** bare: no painted blush or nose shadow (skulls, robots, aliens, ghosts) */
 export type FaceSpec = { eyes: Eyes; brows?: Brows; mouth: Mouth; look?: [number, number]; cheeks?: boolean; blush?: boolean; sweat?: boolean; bare?: boolean };
 /** per-frame changes laid over an expression: a talking mouth, a blink, where the eyes look */
-export type FaceOpts = { mouth?: Mouth; blink?: boolean; look?: [number, number] };
+/** iris: anime eyes (14/12) in that colour: tall eyes with a coloured iris, two highlights and a thick lash line; lashes: longer outer lashes; mustache: a drawn moustache in that colour */
+export type FaceOpts = { mouth?: Mouth; blink?: boolean; look?: [number, number]; iris?: string; lashes?: boolean; mustache?: string };
 const LOCKED_MOUTHS: Mouth[] = ["scream", "grit", "teethGrid", "zigzag", "stitched", "jaw", "grille", "snarl"]; // too specific to be replaced by a talking mouth
 const BLINKABLE: Eyes[] = ["open", "halfLid", "hollow", "dots", "sparkly", "zombie", "almond", "slit", "red"];
-export const faceKey = (name: string, o?: FaceOpts) => name + (o?.mouth ?? "") + (o?.blink ? "b" : "") + (o?.look ? o.look.join(",") : "");
+export const faceKey = (name: string, o?: FaceOpts) => name + (o?.mouth ?? "") + (o?.blink ? "b" : "") + (o?.look ? o.look.join(",") : "") + (o?.iris ? "i" + o.iris + (o.lashes ? "L" : "") : "") + (o?.mustache ? "m" + o.mustache : "");
 
 export const EXPRESSIONS: Record<string, FaceSpec> = {
   neutralTalk: { eyes: "open", mouth: "smallD" }, // E01
@@ -63,6 +64,37 @@ export const EXPRESSIONS: Record<string, FaceSpec> = {
 };
 
 const INK = "#0b0b0b";
+/** anime eye (14/12): tall white, big coloured iris with a darker top, pupil, two highlights, thick upper lash */
+const animeEye = (g: CanvasRenderingContext2D, S: number, cx: number, cy: number, side: number, kind: Eyes, iris: string, look: [number, number], lashes: boolean) => {
+  const P = (u: number) => u * S, rx = 0.118, ry = kind === "sparkly" ? 0.165 : 0.15, half = kind === "halfLid", shock = kind === "hollow";
+  g.save();
+  g.beginPath(); g.ellipse(P(cx), P(cy), P(rx), P(ry), 0, 0, Math.PI * 2);
+  if (half) { g.clip(); g.beginPath(); g.rect(P(cx - 0.2), P(cy - 0.035), P(0.4), P(0.3)); }
+  g.clip();
+  g.fillStyle = "#ffffff"; g.fillRect(P(cx - 0.2), P(cy - 0.2), P(0.4), P(0.4));
+  const ir = shock ? 0.055 : kind === "sparkly" ? 0.105 : 0.092, ix = cx + look[0] * 0.8, iy = cy + 0.02 + look[1] * 0.8;
+  const grd = g.createLinearGradient(0, P(iy - ir * 1.3), 0, P(iy + ir * 1.3));
+  grd.addColorStop(0, "#1a1420"); grd.addColorStop(0.45, iris); grd.addColorStop(1, "#ffffff");
+  g.fillStyle = iris; g.beginPath(); g.ellipse(P(ix), P(iy), P(ir), P(ir * 1.28), 0, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 0.55; g.fillStyle = grd; g.beginPath(); g.ellipse(P(ix), P(iy), P(ir), P(ir * 1.28), 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+  g.strokeStyle = "#1a1420"; g.lineWidth = 0.014 * S; g.beginPath(); g.ellipse(P(ix), P(iy), P(ir), P(ir * 1.28), 0, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = "#120e18"; g.beginPath(); g.ellipse(P(ix), P(iy), P(ir * 0.42), P(ir * 0.6), 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(P(ix - ir * 0.42), P(iy - ir * 0.62), P(ir * 0.36), P(ir * 0.42), 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(P(ix + ir * 0.45), P(iy + ir * 0.62), P(ir * (kind === "sparkly" ? 0.3 : 0.17)), 0, Math.PI * 2); g.fill();
+  const sh = g.createLinearGradient(0, P(cy - ry), 0, P(cy - ry * 0.35)); sh.addColorStop(0, "rgba(40,30,60,0.35)"); sh.addColorStop(1, "rgba(40,30,60,0)");
+  g.fillStyle = sh; g.fillRect(P(cx - 0.2), P(cy - ry), P(0.4), P(ry));   // lid shadow on the white
+  g.restore();
+  g.strokeStyle = INK; g.lineCap = "round"; g.lineWidth = 0.034 * S;
+  const top = half ? cy - 0.035 : cy - ry;
+  g.beginPath();
+  if (half) { g.moveTo(P(cx - rx - 0.012), P(top)); g.lineTo(P(cx + rx + 0.012), P(top)); }
+  else { g.moveTo(P(cx - rx - 0.012), P(cy - ry * 0.42)); g.quadraticCurveTo(P(cx), P(top - ry * 0.42), P(cx + rx + 0.012), P(cy - ry * 0.42)); }
+  g.stroke();
+  if (lashes) { g.lineWidth = 0.022 * S; g.beginPath(); g.moveTo(P(cx + side * (rx + 0.005)), P(cy - ry * 0.4)); g.lineTo(P(cx + side * (rx + 0.05)), P(cy - ry * 0.72)); g.stroke(); }
+  g.lineWidth = 0.014 * S; g.beginPath(); g.ellipse(P(cx), P(cy), P(rx), P(ry), 0, Math.PI * 0.2, Math.PI * 0.8); g.stroke();
+};
+const ANIME_EYES: Eyes[] = ["open", "halfLid", "hollow", "sparkly"];
+
 
 /** draw a face on a square canvas of side S (transparent background) */
 export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec, opts: FaceOpts = {}) => {
@@ -82,7 +114,8 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
 
   ex.forEach((cx, i) => {
     const side = i === 0 ? -1 : 1; // -1 = viewer's left eye
-    switch (spec.eyes) {
+    if (opts.iris && ANIME_EYES.includes(spec.eyes)) { animeEye(g, S, cx, ey + 0.025, side, spec.eyes, opts.iris, [lx, ly], !!opts.lashes); g.lineWidth = lw; g.strokeStyle = INK; g.fillStyle = INK; }
+    else switch (spec.eyes) {
       case "open":
         g.fillStyle = "#fff"; g.beginPath(); g.arc(P(cx), P(ey), P(er), 0, Math.PI * 2); g.fill(); g.stroke();
         g.fillStyle = INK; g.beginPath(); g.arc(P(cx + lx), P(ey + ly), P(0.046), 0, Math.PI * 2); g.fill();
@@ -191,7 +224,8 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
     g.lineWidth = lw;
   });
 
-  const mx = 0.5, my = 0.85;
+  if (opts.mustache) { g.fillStyle = opts.mustache; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(P(0.5), P(0.7)); g.quadraticCurveTo(P(0.5 + sx * 0.14), P(0.66), P(0.5 + sx * 0.24), P(0.79)); g.quadraticCurveTo(P(0.5 + sx * 0.12), P(0.76), P(0.5), P(0.77)); g.closePath(); g.fill(); } g.fillStyle = INK; }
+  const mx = 0.5, my = opts.iris ? 0.87 : 0.85;
   const openD = (w: number, h: number) => {
     g.fillStyle = INK; g.beginPath(); g.moveTo(P(mx - w / 2), P(my - h / 2));
     g.lineTo(P(mx + w / 2), P(my - h / 2));
@@ -203,8 +237,8 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
     g.restore(); g.fillStyle = INK;
   };
   switch (spec.mouth) {
-    case "smallD": openD(0.24, 0.14); break;
-    case "bigD": openD(0.38, 0.22); break;
+    case "smallD": opts.iris ? openD(0.15, 0.1) : openD(0.24, 0.14); break;
+    case "bigD": opts.iris ? openD(0.26, 0.17) : openD(0.38, 0.22); break;
     case "frown": g.beginPath(); g.moveTo(P(mx - 0.08), P(my + 0.03)); g.quadraticCurveTo(P(mx), P(my - 0.05), P(mx + 0.08), P(my + 0.03)); g.stroke(); break;
     case "dash": line([[mx - 0.05, my], [mx + 0.05, my]]); break;
     case "wavy": g.beginPath(); g.moveTo(P(mx), P(my)); g.quadraticCurveTo(P(mx + 0.03), P(my - 0.02), P(mx + 0.05), P(my)); g.quadraticCurveTo(P(mx + 0.08), P(my + 0.02), P(mx + 0.1), P(my)); g.stroke(); break;

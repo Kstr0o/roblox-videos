@@ -7,7 +7,7 @@ import type { CharacterDef } from "../../schema/cast";
 import type { Pose } from "../anim/clips";
 import { faceKey, type FaceOpts } from "./faces";
 import { buildHair } from "./hair";
-import { armSide, headTexture, legSide, torsoFront, torsoSide } from "./outfits";
+import { armSide, badgeTexture, headTexture, labelTexture, legSide, torsoFront, torsoSide } from "./outfits";
 
 const HEAD_PROFILE: [number, number][] = [[0, 0], [0.36, 0], [0.52, 0.06], [0.59, 0.18], [0.6, 0.3], [0.6, 0.92], [0.57, 1.06], [0.48, 1.16], [0.32, 1.2], [0, 1.2]];
 let HEAD: THREE.BufferGeometry | null = null;
@@ -19,6 +19,21 @@ export const headGeometry = () => {
   for (let i = 0; i < uv.count; i++) uv.setY(i, pos.getY(i) / 1.2);
   HEAD.computeVertexNormals();
   return HEAD;
+};
+/** anime style (14/12): the same head pulled into a rounded square (superellipse), so the face sits on a flatter front */
+let HEAD_SQ: THREE.BufferGeometry | null = null;
+export const squareHeadGeometry = () => {
+  if (HEAD_SQ) return HEAD_SQ;
+  HEAD_SQ = headGeometry().clone();
+  const pos = HEAD_SQ.getAttribute("position");
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), r = Math.hypot(x, z);
+    if (r < 1e-6) continue;
+    const c = Math.abs(x / r), s = Math.abs(z / r), k = 1 / Math.pow(Math.pow(c, 5) + Math.pow(s, 5), 1 / 5);
+    pos.setX(i, x * k); pos.setZ(i, z * k);
+  }
+  HEAD_SQ.computeVertexNormals();
+  return HEAD_SQ;
 };
 const LIMB = new THREE.BoxGeometry(1, 2, 1);
 const LEG = new THREE.BoxGeometry(0.975, 2, 1); // the two legs touch; a hairline gap reads as the seam
@@ -37,6 +52,10 @@ export class Avatar {
   private headMat: THREE.MeshStandardMaterial;
   private expression = "";
   private hover = 0; // ghosts float
+  private faceOpts: FaceOpts = {};
+  private bandMat: THREE.MeshStandardMaterial | null = null;
+  private bandKey = "";
+  private aura: THREE.PointLight | null = null;
 
   constructor(readonly def: CharacterDef, expression = "neutralTalk") {
     const { skin, outfit } = def;
@@ -69,7 +88,10 @@ export class Avatar {
 
     this.head.position.set(0, 3.96, 0);
     this.headMat = mat({ roughness: 0.7 });
-    this.head.add(shadow(new THREE.Mesh(headGeometry(), this.headMat)));
+    const anime = def.style === "anime";
+    if (anime) { this.faceOpts = { iris: def.eyeColor ?? "#6a4a2a", lashes: def.lashes, mustache: def.mustache }; this.head.scale.set(1.3, 1.2, 1.22); this.headMat.roughness = 0.6; }
+    else if (def.mustache) this.faceOpts = { mustache: def.mustache };
+    this.head.add(shadow(new THREE.Mesh(anime ? squareHeadGeometry() : headGeometry(), this.headMat)));
     this.head.add(buildHair(def.hair.style, def.hair.color));
     this.lean.add(this.head);
     this.addExtras(def, shadow);
@@ -142,10 +164,11 @@ export class Avatar {
 
   /** swap the whole face decal (instant, as in the reference) */
   setExpression(name: string, opts?: FaceOpts) {
-    const key = faceKey(name, opts);
+    const o = this.faceOpts.iris || this.faceOpts.mustache ? { ...this.faceOpts, ...opts } : opts;
+    const key = faceKey(name, o);
     if (key === this.expression) return;
     this.expression = key;
-    this.headMat.map = headTexture(this.def.skin, name, opts);
+    this.headMat.map = headTexture(this.def.skin, name, o);
     this.headMat.needsUpdate = true;
   }
 
@@ -165,6 +188,36 @@ export class Avatar {
     this.head.rotation.set(v("headPitch") * d2r, v("headYaw") * d2r, v("headRoll") * d2r, "YXZ");
     this.lean.rotation.x = v("torsoPitch") * d2r;
     this.lean.position.y = v("rootY") + this.hover;
+  }
+
+  /** glowing wrist band on the left arm with a text (14/12). Call again to change the text */
+  setBand(text: string, color = "#ffd870") {
+    if (!this.bandMat) {
+      const dark = mat({ color: "#14141c", roughness: 0.5 });
+      this.bandMat = new THREE.MeshStandardMaterial({ color: "#000000", roughness: 0.5, emissive: new THREE.Color("#ffffff"), emissiveIntensity: 1.15 });
+      const b = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.5, 1.12), [this.bandMat, dark, dark, dark, this.bandMat, dark]);
+      b.position.set(0.5, -1.5, 0); b.castShadow = true;
+      this.shoulder.L.add(b);
+    }
+    if (text + color === this.bandKey) return;
+    this.bandKey = text + color;
+    this.bandMat.emissiveMap = labelTexture(text, color); this.bandMat.needsUpdate = true;
+  }
+
+  /** round rank badge on the right upper arm, facing front and outward (14/12) */
+  setBadge(text: string, color = "#e8b84a") {
+    const m = new THREE.MeshStandardMaterial({ map: badgeTexture(text, color), transparent: true, alphaTest: 0.4, roughness: 0.5, emissive: new THREE.Color("#ffffff"), emissiveMap: badgeTexture(text, color), emissiveIntensity: 0.35 });
+    const g = new THREE.PlaneGeometry(0.72, 0.72);
+    const f = new THREE.Mesh(g, m); f.position.set(-0.5, -0.55, 0.515); this.shoulder.R.add(f);
+    const o = new THREE.Mesh(g, m); o.position.set(-1.015, -0.55, 0); o.rotation.y = -Math.PI / 2; this.shoulder.R.add(o);
+  }
+
+  /** a coloured light wrapping the character: a power aura (14/12). k = 0 switches it off */
+  setGlow(k: number, color = "#ffd870") {
+    if (!this.aura) { if (k <= 0) return; this.aura = new THREE.PointLight(color, 0, 16, 1.6); this.aura.position.set(0, 3.2, 1.6); this.root.add(this.aura); }
+    this.aura.color.set(color); this.aura.intensity = k * 7;
+    const e = new THREE.Color(color).multiplyScalar(0.02 * k);
+    this.lean.traverse((o) => { const mm = (o as THREE.Mesh).material; for (const q of Array.isArray(mm) ? mm : mm ? [mm] : []) { const s = q as THREE.MeshStandardMaterial; if (s.isMeshStandardMaterial && s !== this.bandMat && !s.emissiveMap) s.emissive.copy(e); } });
   }
 
   /** attachment point at the end of an arm (for held props and hand VFX) */

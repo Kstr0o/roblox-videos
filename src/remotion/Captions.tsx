@@ -27,7 +27,7 @@ export const useCaptionFont = () => {
   return ready;
 };
 
-export const Captions: React.FC<{ captions: Caption[] }> = ({ captions }) => {
+export const Captions: React.FC<{ captions: Caption[]; variant?: "gold" }> = ({ captions, variant }) => {
   const frame = useCurrentFrame();
   const { height, width } = useVideoConfig();
   const ready = useCaptionFont();
@@ -43,8 +43,13 @@ export const Captions: React.FC<{ captions: Caption[] }> = ({ captions }) => {
   const s = CAPTION_TUNE.shadow * k;
   return (
     <>
+      {variant === "gold" ? (
+        // gold variant (14/12): upper case, yellow with a dark violet outline and a soft violet glow; keywords in white
+        <div style={{ ...base, color: key ? "#FFFFFF" : "#FFD83B", textTransform: "uppercase", WebkitTextStroke: `${CAPTION_TUNE.outline * 2.4 * k}px #2a1650`, textShadow: `0 ${3 * k}px 0 #1a0c36, 0 0 ${14 * k}px rgba(140,90,255,0.75)` }}>{word}</div>
+      ) : (<>
       <div style={{ ...base, color: "#000", transform: `translate(${s}px, ${s}px)` }}>{word}</div>
       <div style={{ ...base, color: key ? "#FFD83B" : "#FCFCFC" }}>{word}</div>
+      </>)}
     </>
   );
 };

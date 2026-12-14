@@ -19,6 +19,7 @@ export type TorsoPrint =
   | { kind: "robe"; color: string; trim: string } // witch or wizard: robe with a V neck, rope belt and stars
   | { kind: "robot"; color: string; light: string } // metal plates with rivets and a glowing chest panel
   | { kind: "spacesuit"; color: string; trim: string } // astronaut suit with a chest control box and a flag patch
+  | { kind: "uniform"; color: string; trim: string } // academy uniform (14/12): stand collar, trimmed placket, metal buttons, a star crest
   | { kind: "pirate"; color: string; shirt: string; belt: string }; // open vest over a white shirt, wide belt with a buckle
 
 export type Outfit = {
@@ -89,6 +90,24 @@ export const torsoFront = (p: TorsoPrint) =>
       g.strokeStyle = dark; for (const u of [0.1, 0.68]) g.strokeRect(u * S, 0.76 * S, 0.22 * S, 0.16 * S);                                           // pockets
       g.fillStyle = light; for (const u of [0.1, 0.68]) g.fillRect(u * S, 0.76 * S, 0.22 * S, 0.045 * S);
     }
+    if (p.kind === "uniform") {
+      const P = (u: number) => u * S;
+      g.fillStyle = "rgba(255,255,255,0.06)"; g.fillRect(0, 0, S, P(0.5));                                     // soft sheen on the chest
+      g.fillStyle = "rgba(0,0,0,0.35)"; g.fillRect(P(0.3), 0, P(0.4), P(0.075));                                 // stand collar
+      g.fillStyle = p.trim; g.fillRect(P(0.3), P(0.075), P(0.4), P(0.014)); g.fillRect(P(0.485), 0, P(0.03), P(0.075));
+      g.fillStyle = "rgba(0,0,0,0.3)"; g.fillRect(P(0.55), P(0.09), P(0.012), P(0.91));                          // placket seam
+      g.fillStyle = p.trim; g.fillRect(P(0.435), P(0.09), P(0.012), P(0.91));                                    // placket trim
+      for (const v of [0.19, 0.36, 0.53, 0.7, 0.87]) {                                                           // buttons with a rim and a shine
+        g.fillStyle = "rgba(0,0,0,0.4)"; g.beginPath(); g.arc(P(0.5), P(v + 0.008), P(0.036), 0, Math.PI * 2); g.fill();
+        g.fillStyle = p.trim; g.beginPath(); g.arc(P(0.5), P(v), P(0.034), 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.arc(P(0.49), P(v - 0.01), P(0.012), 0, Math.PI * 2); g.fill();
+      }
+      const cx = 0.24, cy = 0.3;                                                                                 // crest: a ring with a star
+      g.strokeStyle = p.trim; g.lineWidth = P(0.018); g.beginPath(); g.arc(P(cx), P(cy), P(0.085), 0, Math.PI * 2); g.stroke();
+      g.fillStyle = p.trim; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? 0.026 : 0.06; g.lineTo(P(cx + Math.cos(a) * rr), P(cy + Math.sin(a) * rr)); } g.closePath(); g.fill();
+      g.fillStyle = "rgba(0,0,0,0.3)"; g.fillRect(P(0.66), P(0.62), P(0.2), P(0.014));                           // pocket line
+      g.fillStyle = p.trim; g.fillRect(0, P(0.93), S, P(0.014)); g.fillRect(0, P(0.965), S, P(0.014));           // hem
+    }
     libraryFront(g, S, p);
   });
 
@@ -121,6 +140,7 @@ export const torsoSide = (p: TorsoPrint) =>
     body(g, 256, p);
     if (p.kind === "varsity") hem(g, 256, p.trim ?? "#f2efec");
     if (p.kind === "coat") { g.fillStyle = "rgba(0,0,0,0.28)"; g.fillRect(0, 0.6 * 256, 256, 0.085 * 256); }
+    if (p.kind === "uniform") { g.fillStyle = p.trim; g.fillRect(0, 0.93 * 256, 256, 0.014 * 256); g.fillRect(0, 0.965 * 256, 256, 0.014 * 256); }
   });
 
 /** one arm side face (1x2 studs, v = 0 at the shoulder) */
@@ -258,3 +278,22 @@ const monsterFront = (g: CanvasRenderingContext2D, S: number, p: TorsoPrint) => 
     g.fillStyle = "#e8c040"; g.fillRect(P(0.43), P(0.64), P(0.14), P(0.16)); g.fillStyle = p.belt; g.fillRect(P(0.46), P(0.67), P(0.08), P(0.1));
   }
 };
+
+/** glowing text on a dark plate (wrist bands, 14/12) */
+export const labelTexture = (text: string, color: string, w = 256, h = 96) =>
+  tex("lb" + text + color + w + h, w, h, (g) => {
+    g.fillStyle = "#0c0c12"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = color; g.globalAlpha = 0.5; g.lineWidth = h * 0.06; g.strokeRect(h * 0.05, h * 0.05, w - h * 0.1, h - h * 0.1); g.globalAlpha = 1;
+    let fs = h * 0.62; g.font = `bold ${fs}px Poppins, "Arial Black", sans-serif`;
+    const tw = g.measureText(text).width; if (tw > w * 0.86) { fs *= (w * 0.86) / tw; g.font = `bold ${fs}px Poppins, "Arial Black", sans-serif`; }
+    g.textAlign = "center"; g.textBaseline = "middle"; g.shadowColor = color; g.shadowBlur = h * 0.18; g.fillStyle = color; g.fillText(text, w / 2, h * 0.54);
+    g.shadowBlur = 0; g.fillStyle = "#ffffff"; g.globalAlpha = 0.75; g.fillText(text, w / 2, h * 0.54); g.globalAlpha = 1;
+  });
+/** round rank badge: a dark disc with a metal rim and a letter (14/12) */
+export const badgeTexture = (text: string, color: string) =>
+  tex("bd" + text + color, 128, 128, (g) => {
+    g.clearRect(0, 0, 128, 128);
+    g.fillStyle = "#101016"; g.beginPath(); g.arc(64, 64, 60, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = color; g.lineWidth = 9; g.beginPath(); g.arc(64, 64, 54, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = "#ffffff"; g.font = `bold ${text.length > 1 ? 46 : 66}px Poppins, "Arial Black", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 64, 68);
+  });

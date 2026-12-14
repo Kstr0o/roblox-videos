@@ -4,7 +4,9 @@ import { z } from "zod";
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "expected a #rrggbb colour");
 export const HAIR_STYLES = ["sidePart", "bob", "long", "ponytail", "tufts", "bun", "curly", "spikyTop", "bald", "beanie", "rainHat", "cap", "pigtails", "afro", "crown",
   // monsters and costumes (10/12, second batch)
-  "witchHat", "wolfEars", "horns", "antennae", "mummyWrap", "flatTop", "slickBack", "hood", "spaceHelmet", "pirateHat"] as const;
+  "witchHat", "wolfEars", "horns", "antennae", "mummyWrap", "flatTop", "slickBack", "hood", "spaceHelmet", "pirateHat",
+  // anime style (14/12): chunky block hair made for the bigger square head
+  "blockSpiky", "blockLong", "blockSwept"] as const;
 export const EXTRAS = ["cape", "tail", "wings", "ghost"] as const;
 
 const torso = z.discriminatedUnion("kind", [
@@ -24,6 +26,7 @@ const torso = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("robe"), color: hex, trim: hex }).strict(),
   z.object({ kind: z.literal("robot"), color: hex, light: hex }).strict(),
   z.object({ kind: z.literal("spacesuit"), color: hex, trim: hex }).strict(),
+  z.object({ kind: z.literal("uniform"), color: hex, trim: hex }).strict(),
   z.object({ kind: z.literal("pirate"), color: hex, shirt: hex, belt: hex }).strict(),
 ]);
 
@@ -38,6 +41,11 @@ export const characterDef = z.object({
   /** 3D add-ons: cape (behind, colour = extraColor), tail, wings (bat wings), ghost (no legs, floats, sheet hem, see-through) */
   extras: z.array(z.enum(EXTRAS)).optional(),
   extraColor: hex.optional(),
+  /** "anime" (14/12): a bigger rounded-square head with large anime eyes in `eyeColor`; use the block hair styles with it */
+  style: z.enum(["anime"]).optional(),
+  eyeColor: hex.optional(),
+  lashes: z.boolean().optional(),
+  mustache: hex.optional(),
 }).strict();
 
 export const castFile = z.record(z.string().regex(/^[a-z][a-zA-Z0-9_]*$/), characterDef);

@@ -5,12 +5,12 @@ import { AbsoluteFill, Audio, staticFile } from "remotion";
 import { CanvasHost } from "./CanvasHost";
 import { Captions, type Caption } from "./Captions";
 
-export type FinalProps = { shots: Record<string, unknown>; captions: Caption[]; audio?: string; scale?: number };
+export type FinalProps = { shots: Record<string, unknown>; captions: Caption[]; audio?: string; scale?: number; captionStyle?: "gold" };
 
-export const Final: React.FC<FinalProps> = ({ shots, captions, audio, scale }) => (
+export const Final: React.FC<FinalProps> = ({ shots, captions, audio, scale, captionStyle }) => (
   <AbsoluteFill style={{ background: "#000" }}>
     <CanvasHost program="reel" props={shots} scale={scale} />
-    <Captions captions={captions} />
+    <Captions captions={captions} variant={captionStyle} />
     {audio ? <Audio src={staticFile(audio)} /> : null}
   </AbsoluteFill>
 );
