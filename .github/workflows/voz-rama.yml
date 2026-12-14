@@ -28,7 +28,7 @@ jobs:
           .venv/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu qwen-tts || echo "qwen no disponible"
       - run: |
           set +e -x
-          P=projects/bell-zero
+          P=projects/bell-zero; mkdir -p $P/audio
           .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav energia 1.05 > $P/audio/voz.txt 2>&1; echo "salida voz: $?"
           tail -5 $P/audio/voz.txt; ls -la $P/audio
           ffmpeg -v error -y -i $P/audio/narration.wav $P/audio/narration.flac; echo "salida ffmpeg: $?"
