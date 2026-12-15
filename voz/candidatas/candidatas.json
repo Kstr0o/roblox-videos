@@ -1,0 +1,26 @@
+[
+ {
+  "n": 1,
+  "descripcion": "A teenage boy around fifteen, American accent, bright and energetic, medium-high pitch, speaks slightly fast like an excited storyteller, very expressive.",
+  "f0_hz": 238,
+  "seg": 11.7
+ },
+ {
+  "n": 2,
+  "descripcion": "A late-teen American boy, warm and confident, youthful medium-high voice, dramatic storytelling with clear emphasis on key words.",
+  "f0_hz": 170,
+  "seg": 12.7
+ },
+ {
+  "n": 3,
+  "descripcion": "A boyish, upbeat online storyteller voice, American, quick and playful, high-ish pitch, smiles while talking, punchy delivery.",
+  "f0_hz": 175,
+  "seg": 12.2
+ },
+ {
+  "n": 4,
+  "descripcion": "A teenage American boy, starts calm and a little mysterious, then rises to intense and excited, youthful medium-high pitch.",
+  "f0_hz": 214,
+  "seg": 11.7
+ }
+]
