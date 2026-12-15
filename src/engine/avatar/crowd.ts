@@ -42,10 +42,14 @@ export type CrowdSpec = {
   /** studs per frame (walk 0.2, run 0.42) and running pose */
   speed?: number;
   run?: boolean;
+  /** stands (14/12): ground height at the area's front edge (z1) and its back edge (z0), in rows 3 studs deep */
+  slope?: [number, number];
+  /** shirt colours instead of the palette's */
+  shirts?: string[];
 };
 
 export const buildCrowd = (spec: CrowdSpec) => {
-  const n = spec.count, seed = spec.seed ?? 1, r = rng(seed), pal = PALETTES[spec.palette];
+  const n = spec.count, seed = spec.seed ?? 1, r = rng(seed), pal = spec.shirts?.length ? { ...PALETTES[spec.palette], shirts: spec.shirts } : PALETTES[spec.palette];
   const g = new THREE.Group();
   const m = (roughness = 0.85) => new THREE.MeshStandardMaterial({ roughness });
   const mk = (geo: THREE.BufferGeometry, count = n) => {
@@ -127,7 +131,10 @@ export const buildCrowd = (spec: CrowdSpec) => {
         up = (162 + 12 * Math.sin(t)) * (Math.PI / 180); upR = up * 0.93;
         bob = 0.15 * Math.abs(Math.sin(t));
       } else if (hash01(w.i, seed) < 0.25) up = upR = 0.1; // a few hold their arms slightly forward
-      base.makeRotationY(yaw).setPosition(x, bob, z);
+      const rows = Math.max(1, Math.round(D / 3)), row = Math.min(rows - 1, Math.floor(((z1 - z) / D) * rows));
+      const gy = spec.slope ? spec.slope[0] + (spec.slope[1] - spec.slope[0]) * (rows > 1 ? row / (rows - 1) : 0) : 0;
+      if (spec.slope) z = z1 - (row + 0.5) * (D / rows);   // snap to the step
+      base.makeRotationY(yaw).setPosition(x, bob + gy, z);
       if (w.walking && spec.run) base.multiply(tilt.makeRotationX(0.42)); // lean into the run
       put(legL, w.i, 0.5, 2, 0, -swing); put(legR, w.i, -0.5, 2, 0, swing);
       put(torso, w.i, 0, 3, 0); put(hair, w.i, 0, 4.72, 0);

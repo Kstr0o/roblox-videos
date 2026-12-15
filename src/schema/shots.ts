@@ -36,6 +36,15 @@ export const actorSpec = z.object({
   ring: z.boolean().optional(),
   /** false = no idle breathing and sway (default on: nobody stands frozen) */
   idle: z.boolean().optional(),
+  /** glowing wrist band on the left arm showing a text (a rank and a number); the text shown from local frame f on (14/12) */
+  band: z.array(z.object({ f: z.number(), text: z.string() }).strict()).optional(),
+  bandColor: z.string().optional(),
+  /** round badge with a letter on the right upper arm (14/12) */
+  badge: z.string().optional(),
+  badgeColor: z.string().optional(),
+  /** coloured light wrapping the character (a power aura): strength 0..1 from local frame f on (14/12) */
+  glow: z.array(z.object({ f: z.number(), v: z.number() }).strict()).optional(),
+  glowColor: z.string().optional(),
 }).strict();
 
 export const shotSpec = z.object({
@@ -54,6 +63,8 @@ export const shotSpec = z.object({
     palette: z.enum(["fire", "water"]), count: z.number().int().min(1).max(2000), area: z.tuple([z.number(), z.number(), z.number(), z.number()]),
     facing: z.number().optional(), cheer: z.number().min(0).max(1).optional(), spears: z.number().min(0).max(1).optional(), seed: z.number().optional(),
     mood: z.string().optional(), walk: z.number().min(0).max(1).optional(), walkDir: z.number().optional(), bothWays: z.boolean().optional(), speed: z.number().optional(), run: z.boolean().optional(),
+    /** stands (14/12): height of the ground at the area's front edge (z1) and back edge (z0); members stand on the slope */
+    slope: z.tuple([z.number(), z.number()]).optional(), shirts: z.array(z.string()).optional(),
   }).strict()).optional(),
   /** per-shot overrides of the look preset (merged per top-level key: sky, fog, lights, post) */
   lookOverrides: z.record(z.unknown()).optional(),

@@ -38,6 +38,25 @@ lo de este canal:
        (la foto de perfil: moño verde azulado, camiseta amarilla, puños y pantalón azul marino), copiado tal cual en el
        `cast.json` de cada historia, aunque cambie su nombre. Ningún otro personaje lleva camiseta amarilla ni ese moño.
      - Después del 22/12, no antes: probar una "Part 1" cortada en la palabra clave con la parte 2 al día siguiente.
+   - **Estilo academia (15/12, pedido del dueño): variar, nunca calcar la referencia.** Las piezas visuales del
+     catálogo (sección 9: caras anime, uniformes, pulsera con cifra, círculos, rayos, arena) son una caja de
+     herramientas, no una plantilla. `projects/bell-zero` fue solo la prueba y se parece demasiado a la referencia
+     (pulsera, arena e historia casi iguales): no repetirlo. Cada historia lleva su propio escenario, su propia forma
+     de enseñar el poder (no siempre una pulsera con número) y una premisa propia; temas y géneros variados, no todo
+     academia de rangos. Nunca la misma combinación de premisa + objeto que mide el poder + escenario que un vídeo de
+     referencia.
+     - **Escenario y reparto nuevos en cada historia (15/12, pedido del dueño).** Solo el protagonista (`pip`) se
+       repite. Los demás personajes (pelo, ropa, colores, cara) y el escenario se diseñan nuevos para cada historia:
+       nada de reutilizar el `cast.json` ni el decorado de otra historia del canal. Antes de escribir el `cast.json`,
+       mirar los de las historias anteriores y cambiar lo que coincida.
+     - **Nivel visual mínimo = `projects/bell-zero` (15/12, el dueño: "que lo haga de este nivel todo, está redondo").**
+       Escenario hecho a medida de la historia, con detalle (decorado propio, público o extras si la escena los pide,
+       carteles, luz de noche o de hora concreta, efectos en los momentos clave), personajes con el detalle del estilo
+       anime (`style: "anime"`, pelo de bloques, ropa con estampado propio) y subtítulos `gold`. Si ningún set de la
+       biblioteca llega a ese nivel para la historia, se programa uno nuevo como `src/engine/sets/arena.ts`. Solo el
+       nivel es fijo: escenario, reparto y forma de mostrar el poder cambian en cada historia.
+       Para que el render llegue a su hora: sacudidas de cámara largas solo con `motionBlur` en los 5 primeros
+       fotogramas de cada golpe (ver catálogo, sección 9); sin eso un plano tarda 3 o 4 veces más.
 3. **Por cada historia**, en `projects/<nombre>/`: `script.txt` (pasa `scripts/script_check.py` sin ningún CHECK),
    `cast.json`, `story.json` (escrito con un generador como `skill/references/long-story-example.py`) y `meta.json`:
    ```json

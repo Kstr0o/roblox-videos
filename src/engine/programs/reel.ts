@@ -58,6 +58,8 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       hand.add(g);
     }
     else if (a.prop) av.handAnchor("R").add(heldProp(a.prop, a.propColor)); // library props (10/12)
+    if (a.badge) av.setBadge(a.badge, a.badgeColor);
+    if (a.band?.length) av.setBand(a.band[0].text, a.bandColor);
     const blob = contactShadow(3.4, a.contactShadow ?? 0.7);
     blob.position.set(a.pos[0], 0.02, a.pos[1]);
     scene.add(blob);
@@ -121,6 +123,8 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       const period = 78 + Math.floor(hash01(ai * 17 + 3, seed) * 44), off = Math.floor(hash01(ai * 29 + 11, seed) * period);
       const blink = a.blink !== false && ((k + off) % period) < 3;
       av.setPose(pose);
+      if (a.band?.length) av.setBand(evalStep(a.band.map((b) => ({ f: b.f, v: b.text })), k), a.bandColor);
+      if (a.glow?.length) { let g0 = a.glow[0], g1 = a.glow[0]; for (const q of a.glow) { if (q.f <= local) g0 = q; g1 = q; if (q.f > local) break; } av.setGlow(g1.f > g0.f && local > g0.f ? g0.v + (g1.v - g0.v) * Math.min(1, (local - g0.f) / (g1.f - g0.f)) : (local >= g1.f ? g1.v : g0.v), a.glowColor); }
       av.setExpression(a.faces?.length ? evalStep(a.faces, k) : "neutralTalk", mouth || blink || a.look ? { mouth, blink, look: a.look } : undefined);
     });
     evalCamera(camera, spec.camera, local, seed);

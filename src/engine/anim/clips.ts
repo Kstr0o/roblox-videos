@@ -111,3 +111,10 @@ export const evalClip = (id: string, f: number): Pose => {
   for (const [name, keys] of Object.entries(c.tracks)) pose[name] = evalTrack(keys, lf);
   return pose;
 };
+// academy (14/12)
+/** left forearm lifted across the chest so the wrist band faces the camera */
+clips.add("showBand", { tracks: { "L.shoulderPitch": [{ f: 0, v: 0 }, { f: 3, v: 78, ease: "snap" }], "L.shoulderYaw": [{ f: 0, v: 0 }, { f: 3, v: 38, ease: "snap" }], headPitch: [{ f: 0, v: 0 }, { f: 4, v: 10, ease: "snap" }] } });
+/** thrown backwards by a hit: arms fly up, body leans back */
+clips.add("knockback", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 2, v: 120, ease: "snap" }]), ...both("shoulderRoll", [{ f: 0, v: 0 }, { f: 2, v: 35, ease: "snap" }]), torsoPitch: [{ f: 0, v: 0 }, { f: 2, v: -28, ease: "snap" }], "L.hipPitch": [{ f: 0, v: 0 }, { f: 2, v: 35, ease: "snap" }], "R.hipPitch": [{ f: 0, v: 0 }, { f: 2, v: 20, ease: "snap" }], rootY: [{ f: 0, v: 0 }, { f: 3, v: 0.8, ease: "snap" }] } });
+/** hands trembling in front of the body */
+clips.add("shakeHands", { loop: true, period: 4, tracks: { "L.shoulderPitch": [{ f: 0, v: 58 }, { f: 2, v: 63 }, { f: 4, v: 58 }], "R.shoulderPitch": [{ f: 0, v: 62 }, { f: 2, v: 57 }, { f: 4, v: 62 }], "L.shoulderYaw": [{ f: 0, v: 14 }, { f: 4, v: 14 }], "R.shoulderYaw": [{ f: 0, v: 14 }, { f: 4, v: 14 }] } });
