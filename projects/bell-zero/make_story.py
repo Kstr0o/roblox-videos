@@ -135,6 +135,9 @@ def S(id, phrase, actors, camera, vfx=None, crowds=None, lookv=None, set="arena"
         s["sfx"] = sfx
     if punch:
         s["punch"] = punch
+    if blur is None and camera.get("shake"):
+        # a shake blurs every frame it covers (8 renders per frame): keep the smear to the first frames of each hit
+        blur = [[max(0, q["f0"]), max(0, q["f0"]) + 5] for q in camera["shake"]]
     if blur:
         s["motionBlur"] = blur
     shots.append(s)

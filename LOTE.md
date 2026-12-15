@@ -55,6 +55,8 @@ lo de este canal:
        anime (`style: "anime"`, pelo de bloques, ropa con estampado propio) y subtítulos `gold`. Si ningún set de la
        biblioteca llega a ese nivel para la historia, se programa uno nuevo como `src/engine/sets/arena.ts`. Solo el
        nivel es fijo: escenario, reparto y forma de mostrar el poder cambian en cada historia.
+       Para que el render llegue a su hora: sacudidas de cámara largas solo con `motionBlur` en los 5 primeros
+       fotogramas de cada golpe (ver catálogo, sección 9); sin eso un plano tarda 3 o 4 veces más.
 3. **Por cada historia**, en `projects/<nombre>/`: `script.txt` (pasa `scripts/script_check.py` sin ningún CHECK),
    `cast.json`, `story.json` (escrito con un generador como `skill/references/long-story-example.py`) y `meta.json`:
    ```json

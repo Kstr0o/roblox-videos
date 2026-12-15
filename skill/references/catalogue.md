@@ -289,3 +289,5 @@ Nothing here changes existing projects; a character or shot only gets it when it
 | `story.json` | `"captionStyle": "gold"` | one UPPERCASE yellow word with a violet outline; keywords in white |
 
 Story recipe that goes with it (channels that grew with this style): rule and wound in the first sentence, a rival with a huge number, a hidden power the viewer can read as a number that climbs, one family line, the hero can win and does not hit back, pay off every plant, end on the strangest image. Close-ups in this style: target y 4.0 so the face stays above the caption.
+
+Render cost (measured 15/12): a camera `shake` turns on motion blur for every frame it covers, and a blurred frame is drawn 8 times. A 70-frame rumble made one shot 3.5 times slower than the rest of the episode. When a shake lasts more than a few frames, set the shot's `motionBlur` to the first 5 frames of each hit (`[[f0, f0 + 5]]`): the picture still shakes, only the smear goes. `projects/bell-zero/make_story.py` does it in `S()`.
