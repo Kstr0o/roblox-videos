@@ -49,6 +49,12 @@ lo de este canal:
        repite. Los demás personajes (pelo, ropa, colores, cara) y el escenario se diseñan nuevos para cada historia:
        nada de reutilizar el `cast.json` ni el decorado de otra historia del canal. Antes de escribir el `cast.json`,
        mirar los de las historias anteriores y cambiar lo que coincida.
+     - **Nivel visual mínimo = `projects/bell-zero` (15/12, el dueño: "que lo haga de este nivel todo, está redondo").**
+       Escenario hecho a medida de la historia, con detalle (decorado propio, público o extras si la escena los pide,
+       carteles, luz de noche o de hora concreta, efectos en los momentos clave), personajes con el detalle del estilo
+       anime (`style: "anime"`, pelo de bloques, ropa con estampado propio) y subtítulos `gold`. Si ningún set de la
+       biblioteca llega a ese nivel para la historia, se programa uno nuevo como `src/engine/sets/arena.ts`. Solo el
+       nivel es fijo: escenario, reparto y forma de mostrar el poder cambian en cada historia.
 3. **Por cada historia**, en `projects/<nombre>/`: `script.txt` (pasa `scripts/script_check.py` sin ningún CHECK),
    `cast.json`, `story.json` (escrito con un generador como `skill/references/long-story-example.py`) y `meta.json`:
    ```json
