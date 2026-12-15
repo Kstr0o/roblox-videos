@@ -1,0 +1,312 @@
+[
+ {
+  "texto": "In this academy, a giant bell ranks your power.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "In this academy, a giant bell ranks your power.",
+  "wer": 0.0,
+  "pal_s": 2.77,
+  "silencio_max": 0.3,
+  "final": 0
+ },
+ {
+  "texto": "For me, it didn't ring at all.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "For me, it didn't ring at all.",
+  "wer": 0.0,
+  "pal_s": 3.35,
+  "silencio_max": 0.35,
+  "final": 0
+ },
+ {
+  "texto": "On ranking day, every student hits the bell.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "On ranking day, every student hits the bell.",
+  "wer": 0.0,
+  "pal_s": 3.29,
+  "silencio_max": 0.1,
+  "final": 0
+ },
+ {
+  "texto": "The louder it rings, the higher your rank.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "The louder it rings, the higher your rank.",
+  "wer": 0.0,
+  "pal_s": 3.14,
+  "silencio_max": 0.3,
+  "final": 0
+ },
+ {
+  "texto": "Vera hit it with frost.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "Vera hit it with frost.",
+  "wer": 0.0,
+  "pal_s": 3.53,
+  "silencio_max": 0.1,
+  "final": 0
+ },
+ {
+  "texto": "It rang for a whole minute. S rank.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "It rang for a whole minute.  S-rank.",
+  "wer": 0.0,
+  "pal_s": 2.77,
+  "silencio_max": 0.45,
+  "final": 0
+ },
+ {
+  "texto": "Her band said nine hundred thousand. Then me.",
+  "toma": 1,
+  "nota": 1.88,
+  "oido": "Her band said 900,000, then me.",
+  "wer": 0.38,
+  "pal_s": 2.7,
+  "silencio_max": 0.2,
+  "final": 0
+ },
+ {
+  "texto": "I hit it as hard as I could. Nothing. Not a sound. The whole arena laughed. F rank. My band said zero.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "I hit it as hard as I could.  Nothing.  Not a sound.  The whole arena laughed.  F rank.  My band said zero.",
+  "wer": 0.0,
+  "pal_s": 3.04,
+  "silencio_max": 0.45,
+  "final": 0
+ },
+ {
+  "texto": "So that became my name. Zero.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "So that became my name, Zero.",
+  "wer": 0.0,
+  "pal_s": 2.96,
+  "silencio_max": 0.2,
+  "final": 0
+ },
+ {
+  "texto": "Only the old janitor didn't laugh. He just kept sweeping.",
+  "toma": 0,
+  "nota": 0.1,
+  "oido": "Only the old janitor didn't laugh, he just kept sweeping.",
+  "wer": 0.0,
+  "pal_s": 3.01,
+  "silencio_max": 0.4,
+  "final": 0.1
+ },
+ {
+  "texto": "F ranks get one duel.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "F ranks get one duel.",
+  "wer": 0.0,
+  "pal_s": 2.52,
+  "silencio_max": 0.1,
+  "final": 0
+ },
+ {
+  "texto": "Lose, and you go home.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "Lose and you go home.",
+  "wer": 0.0,
+  "pal_s": 3.21,
+  "silencio_max": 0.1,
+  "final": 0
+ },
+ {
+  "texto": "Grandma sold her garden to get me in here. Vera picked me.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "Grandma sold her garden to get me in here.  Vera picked me.",
+  "wer": 0.0,
+  "pal_s": 3.26,
+  "silencio_max": 0.5,
+  "final": 0
+ },
+ {
+  "texto": "\"Don't blink, Zero,\" she said.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "Don't blink, zero, she said.",
+  "wer": 0.0,
+  "pal_s": 2.6,
+  "silencio_max": 0.1,
+  "final": 0
+ },
+ {
+  "texto": "Her first bolt threw me across the arena. It hurt. Then my band ticked. Fifty thousand. Second bolt. Two hundred thousand. Third.",
+  "toma": 0,
+  "nota": 1.14,
+  "oido": "Her first bolt threw me across the arena.  It hurt.  Then my band ticked.  50,000.  Second bolt.  200,000.  Third.",
+  "wer": 0.23,
+  "pal_s": 2.52,
+  "silencio_max": 0.5,
+  "final": 0
+ },
+ {
+  "texto": "Half a million. My power wasn't weak. It was a vault.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "Half a million. My power wasn't weak. It was a vault.",
+  "wer": 0.0,
+  "pal_s": 2.67,
+  "silencio_max": 0.6,
+  "final": 0
+ },
+ {
+  "texto": "Every hit I took, I kept. She saw my number. Her hands started shaking.",
+  "toma": 2,
+  "nota": 0.0,
+  "oido": "Every hit I took, I kept.  She saw my number.  Her hands started shaking.",
+  "wer": 0.0,
+  "pal_s": 2.69,
+  "silencio_max": 0.35,
+  "final": 0
+ },
+ {
+  "texto": "She threw everything into one giant spear of frost.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "She threw everything into one giant spear of frost.",
+  "wer": 0.0,
+  "pal_s": 2.77,
+  "silencio_max": 0.25,
+  "final": 0
+ },
+ {
+  "texto": "The whole arena went white.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "The whole arena went white.",
+  "wer": 0.0,
+  "pal_s": 2.87,
+  "silencio_max": 0.15,
+  "final": 0
+ },
+ {
+  "texto": "When it cleared, I was still standing.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "When it cleared, I was still standing.",
+  "wer": 0.0,
+  "pal_s": 3.46,
+  "silencio_max": 0.1,
+  "final": 0
+ },
+ {
+  "texto": "My band said two million.",
+  "toma": 2,
+  "nota": 0.0,
+  "oido": "My band said two million.",
+  "wer": 0.0,
+  "pal_s": 2.86,
+  "silencio_max": 0.05,
+  "final": 0
+ },
+ {
+  "texto": "Hers said nine hundred thousand. I raised my hand.",
+  "toma": 0,
+  "nota": 1.67,
+  "oido": "Hers said 900,000.  I raised my hand.",
+  "wer": 0.33,
+  "pal_s": 2.94,
+  "silencio_max": 0.25,
+  "final": 0
+ },
+ {
+  "texto": "Gold light filled the arena. Vera closed her eyes.",
+  "toma": 1,
+  "nota": 0.0,
+  "oido": "Gold light filled the arena, Vera closed her eyes.",
+  "wer": 0.0,
+  "pal_s": 2.85,
+  "silencio_max": 0.35,
+  "final": 0
+ },
+ {
+  "texto": "I threw it all at the bell.",
+  "toma": 0,
+  "nota": 0.58,
+  "oido": "I threw it all at the bell.",
+  "wer": 0.0,
+  "pal_s": 4.18,
+  "silencio_max": 0.1,
+  "final": 0
+ },
+ {
+  "texto": "It rang so loud the whole arena shook.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "It rang so loud the whole arena shook.",
+  "wer": 0.0,
+  "pal_s": 3.26,
+  "silencio_max": 0.2,
+  "final": 0
+ },
+ {
+  "texto": "For the first time, it rang for an F.",
+  "toma": 1,
+  "nota": 0.0,
+  "oido": "For the first time, it rang for an F.",
+  "wer": 0.0,
+  "pal_s": 3.38,
+  "silencio_max": 0.25,
+  "final": 0
+ },
+ {
+  "texto": "Then the bell split in half.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "Then the bell split in half.",
+  "wer": 0.0,
+  "pal_s": 3.42,
+  "silencio_max": 0.1,
+  "final": 0
+ },
+ {
+  "texto": "Inside, a name was carved. Not the headmaster's. The janitor's.",
+  "toma": 0,
+  "nota": 1.0,
+  "oido": "Inside, a name was carved, not the headmasters, the janitors.",
+  "wer": 0.2,
+  "pal_s": 2.33,
+  "silencio_max": 0.25,
+  "final": 0
+ },
+ {
+  "texto": "He put down his broom. \"Sixty years,\" he said.",
+  "toma": 0,
+  "nota": 0.56,
+  "oido": "He put down his broom, 60 years, he said.",
+  "wer": 0.11,
+  "pal_s": 2.96,
+  "silencio_max": 0.5,
+  "final": 0
+ },
+ {
+  "texto": "\"I was waiting for one who wouldn't hit back.\"\n\nThen his band lit up.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "I was waiting for one who wouldn't hit back.  Then his band lit up.",
+  "wer": 0.0,
+  "pal_s": 3.51,
+  "silencio_max": 0.55,
+  "final": 0
+ },
+ {
+  "texto": "It had more digits than mine.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "It had more digits than mine.",
+  "wer": 0.0,
+  "pal_s": 3.55,
+  "silencio_max": 0.1,
+  "final": 0
+ }
+]
