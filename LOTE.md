@@ -38,6 +38,13 @@ lo de este canal:
        (la foto de perfil: moño verde azulado, camiseta amarilla, puños y pantalón azul marino), copiado tal cual en el
        `cast.json` de cada historia, aunque cambie su nombre. Ningún otro personaje lleva camiseta amarilla ni ese moño.
      - Después del 22/12, no antes: probar una "Part 1" cortada en la palabra clave con la parte 2 al día siguiente.
+   - **Estilo academia (15/12, pedido del dueño): variar, nunca calcar la referencia.** Las piezas visuales del
+     catálogo (sección 9: caras anime, uniformes, pulsera con cifra, círculos, rayos, arena) son una caja de
+     herramientas, no una plantilla. `projects/bell-zero` fue solo la prueba y se parece demasiado a la referencia
+     (pulsera, arena e historia casi iguales): no repetirlo. Cada historia lleva su propio escenario, su propia forma
+     de enseñar el poder (no siempre una pulsera con número) y una premisa propia; temas y géneros variados, no todo
+     academia de rangos. Nunca la misma combinación de premisa + objeto que mide el poder + escenario que un vídeo de
+     referencia.
 3. **Por cada historia**, en `projects/<nombre>/`: `script.txt` (pasa `scripts/script_check.py` sin ningún CHECK),
    `cast.json`, `story.json` (escrito con un generador como `skill/references/long-story-example.py`) y `meta.json`:
    ```json
