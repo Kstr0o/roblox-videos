@@ -20,7 +20,7 @@ jobs:
       - run: |
           git clone -q --depth 1 https://github.com/ACE-Step/ACE-Step-1.5.git /tmp/ace
           pip install -q torch==2.10.0 torchaudio==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
-          grep -v -E "^--extra-index-url|^torch(audio|vision)?==|^mlx|gradio|torchcodec" /tmp/ace/requirements.txt > /tmp/req.txt
+          grep -v -E "^--extra-index-url|^torch(audio|vision)?==|^mlx|gradio|torchcodec|flash-attn|triton" /tmp/ace/requirements.txt > /tmp/req.txt
           pip install -q -r /tmp/req.txt
       - run: python scripts/musica_ace.py /tmp/ace ${{ matrix.n }} musica/candidatas
       - run: |
