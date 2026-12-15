@@ -1,0 +1,24 @@
+# Músicas de fondo de las historias
+
+Todas son propias: hechas con ACE-Step 1.5 (licencia MIT, uso comercial, entrenado con material libre) y elegidas por
+el dueño de oído. Nada con derechos de otros ("Numbers" de TEMPOREX, la típica de estos vídeos, NO se puede usar).
+
+| archivo | para qué | nota del dueño |
+|---|---|---|
+| `misterio_pulso.mp3` | base de fondo (misterio, suspense) | "si acaso es la que más me puede llegar a convencer" |
+| `tension_b03.mp3` | **momento**: giros de tensión, no de fondo todo el rato | le gustan los primeros 17 s; bucle de 3 min |
+
+Cómo se usan (en `meta.json` de cada historia, lo lee `scripts/mix_audio.py`):
+
+```json
+"musica": "misterio_pulso",
+"momento": {"musica": "tension_b03", "desde": "primera frase del giro", "hasta": "última frase del giro"},
+"silencio": "frase del remate final"
+```
+
+- `musica`: la base de toda la historia. Sin ella el lote pone el pad sintético de siempre (evitarlo).
+- `momento`: sustituye a la base desde el principio de una frase hasta el final de otra (fundidos de 1 s). Solo en un giro.
+- `silencio`: la música se va justo antes de esa frase y no vuelve (una vez por vídeo, para el golpe final).
+- Variar la base entre historias seguidas. Añadir aquí solo músicas que el dueño haya aprobado de oído.
+- La mezcla baja la música mientras se habla, sobre todo entre 300 Hz y 4 kHz, e imprime cuántos dB queda la voz por
+  encima (mínimo 10). Reglas sacadas de la skill "video-sound" de vargHQ (MIT).
