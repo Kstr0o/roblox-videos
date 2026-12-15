@@ -37,6 +37,9 @@ lo de este canal:
        transcripción igual al guion, ritmo, sin huecos, entonación del final) y deja `audio/narration_escucha.json`.
        NORMA del dueño: toda narración se comprueba así antes de enseñarla o subirla; si un trozo sale dudoso, rehacerlo.
        En el guion, las frases muy cortas de remate ("The janitor's.") van justo después de la que las prepara.
+     - Música: cada historia lleva `"musica"` (base) en `meta.json`, y si tiene giro de tensión un `"momento"` y un
+       `"silencio"` antes del remate; lista y formato en `musica/LEEME.md`. Nunca el pad sintético por defecto ni la
+       misma base en dos historias seguidas si hay más de una aprobada.
      - Protagonista fijo del canal: el narrador lleva SIEMPRE el aspecto de `pip` de `projects/marca-perfil/cast.json`
        (la foto de perfil: moño verde azulado, camiseta amarilla, puños y pantalón azul marino), copiado tal cual en el
        `cast.json` de cada historia, aunque cambie su nombre. Ningún otro personaje lleva camiseta amarilla ni ese moño.
