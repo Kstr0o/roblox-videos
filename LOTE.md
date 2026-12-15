@@ -31,9 +31,12 @@ lo de este canal:
      - Un cartel o pantalla con texto dentro del mundo en los momentos clave (la regla, una cuenta atrás, un aviso).
      - La historia se cierra; la última frase es corta. Si encaja con la regla, se puede añadir una línea para comentar
        ("Who do you think it was?"), nunca en lugar del final.
-     - Voz más rápida (el dueño lo pidió ya el 10/12): en `meta.json` poner `"velocidad": 1.38` en las de humor, crush y
-       poderes (unas 4 palabras/s, como los virales) y `"velocidad": 1.05` en las de misterio y emoción (unas 3). Con
-       velocidad 1 la voz sale a unas 2,9 palabras/s (volcano-sneeze: 433 palabras a 1.07 dieron unos 2:20).
+     - Voz del narrador (elegida por el dueño el 15/12): la "voz 2" (`voz/narrador.wav`, diseñada con Qwen VoiceDesign)
+       acelerada x1,38 (unas 3,8 palabras/s, como los virales). El lote la pone por defecto: NO poner `"velocidad"` en
+       `meta.json` salvo que el dueño pida otra. La voz se "escucha" sola (`scripts/narrador.py`: hasta 4 tomas por trozo,
+       transcripción igual al guion, ritmo, sin huecos, entonación del final) y deja `audio/narration_escucha.json`.
+       NORMA del dueño: toda narración se comprueba así antes de enseñarla o subirla; si un trozo sale dudoso, rehacerlo.
+       En el guion, las frases muy cortas de remate ("The janitor's.") van justo después de la que las prepara.
      - Protagonista fijo del canal: el narrador lleva SIEMPRE el aspecto de `pip` de `projects/marca-perfil/cast.json`
        (la foto de perfil: moño verde azulado, camiseta amarilla, puños y pantalón azul marino), copiado tal cual en el
        `cast.json` de cada historia, aunque cambie su nombre. Ningún otro personaje lleva camiseta amarilla ni ese moño.
