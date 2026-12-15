@@ -1,8 +1,9 @@
-"""Narración con las voces del canal (las de shorts-auto): Qwen3-TTS clonando la referencia del tono y, si falla,
-Supertonic M5. Nunca la voz de prueba de la skill.
+"""Narración: la voz del narrador del canal (scripts/narrador.py, elegida el 15/12, escucha cada trozo y se queda con
+la mejor toma). Si falla, las voces de shorts-auto: Qwen3-TTS clonando la referencia del tono y, si no, Supertonic M5.
+Nunca la voz de prueba de la skill.
 uso: python voz_propia.py <carpeta de shorts-auto> <script.txt> <narration.wav> [tono] [velocidad]
 tono: energia (por defecto), misterio, humor, drama. Las referencias están en shorts-auto/voz/qwen/.
-velocidad: 1 (historias de 2 min); 1.35 para la plantilla corta "My sister can..." (más rápida y un poco más aguda)."""
+velocidad: 1.38 es la del canal desde el 15/12 (la "acelerada" que eligió el dueño, unas 3,8 palabras/s); el lote la pone por defecto."""
 import os
 import re
 import sys
@@ -16,16 +17,21 @@ texto = open(guion, encoding='utf-8').read().strip()
 # una frase por tramo, como en los canales: el ritmo de la skill es un plano por frase
 frases = [f.strip() for f in re.split(r'(?<=[.!?…])\s+', texto) if f.strip()]
 os.makedirs(os.path.dirname(os.path.abspath(salida)), exist_ok=True)
-for motor in ('qwen', 'supertonic'):
+for motor in ('narrador', 'qwen', 'supertonic'):
     try:
+        if motor == 'narrador':
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import narrador  # noqa: E402
+            dur, _ = narrador.narrar(texto, salida)
+            break
         if motor == 'qwen':
             dur, _ = voz.sintetizar_qwen(frases, 'en', salida, tono=tono)
         else:
             dur, _ = voz.sintetizar_supertonic(frases, 'en', salida)
         print(f'voz: {motor} ({tono if motor == "qwen" else "M5"}), {dur:.1f} s, {len(frases)} frases')
         break
-    except voz.VozFallo as e:
-        print(f'voz: {motor} falló: {e}')
+    except Exception as e:
+        print(f'voz: {motor} falló: {e!r}')
 else:
     sys.exit('voz: ningún motor funcionó')
 vel = float(sys.argv[5]) if len(sys.argv) > 5 else 1.0
@@ -36,7 +42,7 @@ if abs(vel - 1) > 0.01:
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', salida, '-af', f'asetrate=44100*1.04,aresample=44100,atempo={vel / 1.04:.4f}', '-ac', '1', '-ar', '44100', tmp], check=True)
     os.replace(tmp, salida)
     print(f'voz: acelerada x{vel}')
-for extra in ('_q.wav', '_s.wav'):
+for extra in ('_q.wav', '_s.wav', '_n.wav'):
     p = salida.replace('.wav', extra)
     if os.path.exists(p):
         os.remove(p)

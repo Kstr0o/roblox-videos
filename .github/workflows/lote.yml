@@ -34,7 +34,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.hay == '1'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -62,7 +62,7 @@ jobs:
           .venv/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu qwen-tts || echo "qwen no disponible: voz de reserva"
       - name: Voz del canal
         run: |
-          M=$P/meta.json; .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav "$(python3 -c "import json;print(json.load(open('$M')).get('tono','energia'))")" "$(python3 -c "import json;m=json.load(open('$M'));print(m.get('velocidad', 1.35 if m.get('formato')=='corto' else 1))")"
+          M=$P/meta.json; .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav "$(python3 -c "import json;print(json.load(open('$M')).get('tono','energia'))")" "$(python3 -c "import json;m=json.load(open('$M'));print(m.get('velocidad', 1.38))")"
           .venv/bin/python scripts/align.py $P/audio/narration.wav $P/script.txt $P/words.json
           if [ -f $P/make_story.py ]; then python3 $P/make_story.py; fi
           .venv/bin/python scripts/voice_check.py $P/audio/narration.wav $P/words.json || true
