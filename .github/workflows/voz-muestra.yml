@@ -1,0 +1,26 @@
+name: voz-muestra (temporal)
+on:
+  push:
+    branches: [claude/voz-narrador-179733222412255]
+    paths: [scripts/voz_muestra.py, .github/workflows/voz-muestra.yml]
+permissions:
+  contents: write
+jobs:
+  muestra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox > /dev/null
+      - run: pip install -q soundfile numpy && pip install -q --extra-index-url https://download.pytorch.org/whl/cpu qwen-tts
+      - run: |
+          ffmpeg -v error -y -i voz/candidatas/02.mp3 -ac 1 -ar 24000 /tmp/ref.wav
+          python scripts/voz_muestra.py /tmp/ref.wav voz/candidatas/muestra.txt projects/bell-zero/script.txt /tmp/cap.wav
+          ffmpeg -v error -y -i /tmp/cap.wav -ac 1 -ar 44100 -b:a 128k voz/candidatas/capitulo-voz2-normal.mp3
+          ffmpeg -v error -y -i /tmp/cap.wav -af "asetrate=24000*1.04,aresample=44100,atempo=$(python3 -c 'print(round(1.38/1.04,4))')" -ac 1 -b:a 128k voz/candidatas/capitulo-voz2-rapida.mp3
+      - run: |
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add voz/candidatas && git commit -m "muestra de capitulo con la voz 2 (temporal)"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep $((i*7)); done
