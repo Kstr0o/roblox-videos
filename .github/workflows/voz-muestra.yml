@@ -6,21 +6,43 @@ on:
 permissions:
   contents: write
 jobs:
-  muestra:
+  trozos:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: {parte: [0, 1, 2, 3, 4, 5]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox > /dev/null
-      - run: pip install -q soundfile numpy && pip install -q --extra-index-url https://download.pytorch.org/whl/cpu qwen-tts
+      - run: pip install -q soundfile numpy librosa faster-whisper && pip install -q --extra-index-url https://download.pytorch.org/whl/cpu qwen-tts
       - run: |
           ffmpeg -v error -y -i voz/candidatas/02.mp3 -ac 1 -ar 24000 /tmp/ref.wav
-          python scripts/voz_muestra.py /tmp/ref.wav voz/candidatas/muestra.txt projects/bell-zero/script.txt /tmp/cap.wav
-          ffmpeg -v error -y -i /tmp/cap.wav -ac 1 -ar 44100 -b:a 128k voz/candidatas/capitulo-voz2-normal.mp3
-          ffmpeg -v error -y -i /tmp/cap.wav -af "asetrate=24000*1.04,aresample=44100,atempo=$(python3 -c 'print(round(1.38/1.04,4))')" -ac 1 -b:a 128k voz/candidatas/capitulo-voz2-rapida.mp3
+          python scripts/voz_muestra.py /tmp/ref.wav voz/candidatas/muestra.txt projects/bell-zero/script.txt voz/trozos ${{ matrix.parte }} 6
       - run: |
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
-          git add voz/candidatas && git commit -m "muestra de capitulo con la voz 2 (temporal)"
-          for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep $((i*7)); done
+          git add voz/trozos && git commit -m "trozos de voz ${{ matrix.parte }} (temporal)"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase && git push && break; sleep $((i*7)); done
+  juntar:
+    needs: trozos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: claude/voz-narrador-179733222412255}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q soundfile numpy
+      - run: |
+          python - <<'PY'
+          import glob, json, numpy as np, soundfile as sf
+          tr, inf = [], []
+          for f in sorted(glob.glob('voz/trozos/[0-9]*.wav')):
+              y, sr = sf.read(f, dtype='float32'); tr += [y, np.zeros(int(sr * 0.18), 'float32')]
+              inf.append(json.load(open(f[:-4] + '.json')))
+          sf.write('/tmp/cap.wav', np.concatenate(tr), sr)
+          json.dump(inf, open('voz/candidatas/capitulo-voz2-informe.json', 'w'), indent=1, ensure_ascii=False)
+          PY
+          ffmpeg -v error -y -i /tmp/cap.wav -ac 1 -ar 44100 -b:a 128k voz/candidatas/capitulo-voz2-normal.mp3
+          ffmpeg -v error -y -i /tmp/cap.wav -af "asetrate=24000*1.04,aresample=44100,atempo=1.3269" -ac 1 -b:a 128k voz/candidatas/capitulo-voz2-rapida.mp3
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add voz/candidatas && git commit -m "capitulo voz 2 escuchado (temporal)" && git push
