@@ -1,0 +1,125 @@
+"""Shared helpers for the make_story.py of the academy-style stories (15/12), taken from projects/bell-zero/make_story.py.
+Cues are found by phrase in script.txt, so the script can be re-voiced without counting words.
+Use: from historia_kit import *; init(__file__) ... S(...) ... finish("name", names=[...], keys=[...])"""
+import json, math, os, re
+
+norm = lambda s: re.sub(r"[^a-z0-9']", "", s.lower().replace("’", "'"))
+HERE, TOK, WORDS, shots = None, [], None, []
+
+
+def init(make_story_file):
+    global HERE, TOK, WORDS
+    HERE = os.path.dirname(os.path.abspath(make_story_file))
+    TOK = [norm(w) for w in open(os.path.join(HERE, "script.txt"), encoding="utf-8").read().split() if norm(w)]
+    wp = os.path.join(HERE, "words.json")
+    WORDS = json.load(open(wp, encoding="utf-8"))["words"] if os.path.exists(wp) else None
+    shots.clear()
+
+
+def W(phrase, nth=0, after=0):
+    """index of the first word of `phrase` (its nth occurrence at or after word `after`)"""
+    q = [norm(w) for w in phrase.split() if norm(w)]
+    hits = [i for i in range(after, len(TOK) - len(q) + 1) if TOK[i:i + len(q)] == q]
+    if len(hits) <= nth:
+        raise SystemExit(f"phrase not found: {phrase!r} (nth={nth})")
+    return hits[nth]
+
+
+def fr(word, cue):
+    """local frame of a word inside the shot that starts on word `cue`"""
+    if not WORDS:
+        return (word - cue) * 9
+    return round(WORDS[word]["t"] * 30) - round(WORDS[cue]["t"] * 30)
+
+
+def look(key=(0.35, 0.7, 0.8), sky=("#0b0a1e", "#3a2a5e"), hemi=1.5, keyI=2.2, bloom=0.45, tint=(1, 0.98, 1.05), fog="#2a2244", hemiSky="#b8b0e0",
+         keyColor="#fff0dc", density=0.0035, haze="#5a3a7a", ground="#4a4058"):
+    return {"sky": {"top": sky[0], "horizon": sky[1], "gradientHeight": 0.5, "haze": haze, "hazeHeight": 0.04, "cloudLight": "#4a3a6e", "cloudDark": "#15102a", "cloudCover": 0.1, "cloudScale": 1, "cloudSeed": 4},
+            "fog": {"color": fog, "density": density},
+            "lights": {"hemi": {"sky": hemiSky, "ground": ground, "intensity": hemi}, "key": {"color": keyColor, "intensity": keyI, "from": list(key), "shadow": True}},
+            "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": bloom, "radius": 0.7, "threshold": 0.95}, "ao": {"radius": 1.5, "intensity": 1},
+                     "grade": {"saturation": 1.08, "contrast": 1.03, "lift": [0, 0, 0], "gain": list(tint), "gamma": 1, "vignette": 0}}}
+
+
+def A(ch, x, z, yaw=0, face="neutralTalk", faces=None, clips=None, **kw):
+    """faces: [(word, expression)], clips: [(name, word or negative frame)]"""
+    a = {"character": ch, "pos": [x, z], "yaw": yaw, "faces": [{"f": 0, "v": face}]}
+    for w, v in faces or []:
+        a["faces"].append({"word": w, "v": v})
+    if clips:
+        a["clips"] = [{"clip": c, **({"at": w} if w < 0 else {"word": w})} for c, w in clips]
+    if yaw is None:
+        a.pop("yaw")
+    a.update(kw)
+    return a
+
+
+def cam(p0, t0, p1=None, t1=None, fov=47, shake=None, ease="linear"):
+    keys = [{"u": 0, "pos": list(p0), "target": list(t0)}, {"u": 1, "pos": list(p1 or p0), "target": list(t1 or t0), "ease": ease}]
+    c = {"fov": fov, "keys": keys}
+    if shake:
+        c["shake"] = shake
+    return c
+
+
+def close(x, z, side=1.0, push=0.06, y=4.0, dist=8.6, fov=38, shake=None, face=0):
+    """close-up of someone at (x, z); `face` = the way the camera looks from (degrees, 0 = from +Z)"""
+    r = math.radians(face)
+    dx, dz = math.sin(r), math.cos(r)
+    sx, sz = math.cos(r), -math.sin(r)
+    p0 = (x + dx * dist + sx * side, y + 0.25, z + dz * dist + sz * side)
+    p1 = (x + dx * dist * (1 - push) + sx * side * 0.8, y + 0.25, z + dz * dist * (1 - push) + sz * side * 0.8)
+    return cam(p0, (x, y, z), p1, (x, y, z), fov, shake)
+
+
+def med(x, z, side=0.0, push=0.15, y=3.9, dist=13.5, fov=44, shake=None, face=0):
+    r = math.radians(face)
+    dx, dz = math.sin(r), math.cos(r)
+    sx, sz = math.cos(r), -math.sin(r)
+    p0 = (x + dx * dist + sx * side, y + 0.8, z + dz * dist + sz * side)
+    p1 = (x + dx * dist * (1 - push) + sx * side * 0.7, y + 0.8, z + dz * dist * (1 - push) + sz * side * 0.7)
+    return cam(p0, (x, y, z), p1, (x, y, z), fov, shake)
+
+
+SHAKE_HIT = lambda f: [{"f0": f, "f1": f + 14, "ampDeg": [0.5, 0.9], "mode": "alt", "decay": 0.74}]
+RUMBLE = lambda f, n=50: [{"f0": f, "f1": f + n, "ampDeg": [0.3, 0.6], "mode": "alt", "bursts": 3}]
+
+
+def S(id, phrase, actors, camera, set, look_=None, lookName="NIGHT_BLUE", vfx=None, crowds=None, sound=None, sfx=None, punch=None, nth=0,
+      setParams=None, shadow=None, blur=None):
+    """one shot; `look_` (a look() dict) replaces the named look's groups"""
+    cue = phrase if isinstance(phrase, int) else W(phrase, nth)
+    s = {"id": id, "cue": cue, "set": set, "look": lookName, "actors": actors, "camera": camera,
+         "shadow": shadow or {"focus": [0, 0, -4], "extent": 40}}
+    if look_:
+        s["lookOverrides"] = look_
+    for k, v in (("setParams", setParams), ("vfx", vfx), ("crowds", crowds), ("sound", sound), ("sfx", sfx), ("punch", punch)):
+        if v:
+            s[k] = v
+    if blur is None and camera.get("shake"):
+        # a shake blurs every frame it covers (8 renders per frame): keep the smear to the first frames of each hit
+        blur = [[max(0, q["f0"]), max(0, q["f0"]) + 5] for q in camera["shake"]]
+    if blur:
+        s["motionBlur"] = blur
+    shots.append(s)
+    return cue
+
+
+circle = lambda x, z, color, r=3.6, **kw: {"type": "magicCircle", "pos": [x, 0.12, z], "radius": r, "color": color, **kw}
+aura = lambda x, z, color, **kw: {"type": "aura", "pos": [x, z], "color": color, **kw}
+box = lambda pos, size, color, **kw: {"shape": "box", "pos": list(pos), "size": list(size), "color": color, **kw}
+cyl = lambda pos, size, color, **kw: {"shape": "cyl", "pos": list(pos), "size": list(size), "color": color, **kw}
+props = lambda *items, **kw: {"type": "props", "items": [i for i in items], **kw}
+embers = lambda centre, box_, color=("#fff3b4", "#ffd060"), count=200, size=0.18: {"type": "embers", "count": count, "box": list(box_), "centre": list(centre), "size": size, "gain": 1.3, "hot": color[0], "cool": color[1]}
+
+
+def finish(name, names=(), keys=(), endHold=40):
+    """writes story.json: `keys` are phrases whose words show in white (the power, the numbers, the twist)"""
+    K = []
+    for ph in keys:
+        i = W(ph)
+        K += list(range(i, i + len(ph.split())))
+    story = {"audio": f"audio/{name}.wav", "width": 720, "height": 1280, "captionStyle": "gold", "names": list(names), "sfx": [],
+             "keywords": sorted(set(K)), "endHoldFrames": endHold, "shots": shots}
+    json.dump(story, open(os.path.join(HERE, "story.json"), "w", encoding="utf-8"), indent=1)
+    print(len(shots), "shots,", len(TOK), "words")

@@ -15,6 +15,7 @@ import * as IN from "./interiors";
 import * as EX from "./exteriors";
 import * as WO from "./worlds";
 import { buildArena } from "./arena";
+import { buildChapel } from "./chapel";
 
 /** a set may return effects it placed itself (e.g. flames on its fire bowls); the shot updates them every frame */
 export type SetBuilder = (scene: THREE.Scene, params: Record<string, unknown>, seed: number) => void | Vfx[];
@@ -86,3 +87,6 @@ sets.add("throneRoom", (scene, p, seed) => WO.buildThroneRoom(scene, p, seed));
 
 // academy arena (14/12): stands for crowds with `slope`, a duel circle, banners, a tower and floodlights
 sets.add("arena", (scene, p, seed) => buildArena(scene, p, seed));
+
+// the old chapel of candles (15/12, story "candle-wall")
+sets.add("chapel", (scene, p) => buildChapel(scene, p));
