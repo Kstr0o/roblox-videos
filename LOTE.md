@@ -45,6 +45,10 @@ lo de este canal:
      de enseñar el poder (no siempre una pulsera con número) y una premisa propia; temas y géneros variados, no todo
      academia de rangos. Nunca la misma combinación de premisa + objeto que mide el poder + escenario que un vídeo de
      referencia.
+     - **Escenario y reparto nuevos en cada historia (15/12, pedido del dueño).** Solo el protagonista (`pip`) se
+       repite. Los demás personajes (pelo, ropa, colores, cara) y el escenario se diseñan nuevos para cada historia:
+       nada de reutilizar el `cast.json` ni el decorado de otra historia del canal. Antes de escribir el `cast.json`,
+       mirar los de las historias anteriores y cambiar lo que coincida.
 3. **Por cada historia**, en `projects/<nombre>/`: `script.txt` (pasa `scripts/script_check.py` sin ningún CHECK),
    `cast.json`, `story.json` (escrito con un generador como `skill/references/long-story-example.py`) y `meta.json`:
    ```json
