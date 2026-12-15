@@ -1,0 +1,31 @@
+name: musica-ace (temporal)
+on:
+  push:
+    branches: [claude/voz-narrador-179733222412255]
+    paths: [scripts/musica_ace.py, .github/workflows/musica-ace.yml]
+permissions:
+  contents: write
+jobs:
+  pista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: {n: [0, 1, 2, 3, 4, 5]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: |
+          git clone -q --depth 1 https://github.com/ACE-Step/ACE-Step-1.5.git /tmp/ace
+          pip install -q torch==2.10.0 torchaudio==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
+          grep -v -E "^--extra-index-url|^torch(audio|vision)?==|^mlx|gradio|torchcodec" /tmp/ace/requirements.txt > /tmp/req.txt
+          pip install -q -r /tmp/req.txt
+      - run: python scripts/musica_ace.py /tmp/ace ${{ matrix.n }} musica/candidatas
+      - run: |
+          cd musica/candidatas && for f in *.wav; do ffmpeg -v error -y -i $f -b:a 160k ${f%.wav}.mp3 && rm $f; done
+      - run: |
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add musica/candidatas && git commit -m "musica candidata ${{ matrix.n }} (temporal)"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep $((i*7)); done
