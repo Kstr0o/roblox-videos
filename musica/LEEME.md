@@ -5,8 +5,16 @@ el dueño de oído. Nada con derechos de otros ("Numbers" de TEMPOREX, la típic
 
 | archivo | para qué | nota del dueño |
 |---|---|---|
-| `misterio_pulso.mp3` | base de fondo (misterio, suspense) | "si acaso es la que más me puede llegar a convencer" |
+| `fondo_tictac_oscuro.mp3` | base: misterio, academia, poderes, "regla rara" | aprobada 15/12 |
+| `fondo_pad_oscuro.mp3` | base: misterio tranquilo, noche, terror suave | aprobada 15/12 |
+| `fondo_campanas.mp3` | base: misterio cálido, magia, fantasía, mundos raros | aprobada 15/12 |
+| `fondo_emocion_piano.mp3` | base: familia, "tu crush", emoción, finales tiernos | aprobada 15/12 |
+| `misterio_pulso.mp3` | base o momento: suspense con pulso | "si acaso es la que más me puede llegar a convencer" |
 | `tension_b03.mp3` | **momento**: giros de tensión, no de fondo todo el rato | le gustan los primeros 17 s; bucle de 3 min |
+
+Elegir según la historia y el momento (pedido del dueño 15/12). Descartadas por el dueño: humor con pizzicato y
+tensión con latido (c04, c06), y todas las que sonaban a base de canción. Para humor aún no hay base aprobada: usar
+`fondo_campanas` o la que mejor encaje.
 
 Cómo se usan (en `meta.json` de cada historia, lo lee `scripts/mix_audio.py`):
 
