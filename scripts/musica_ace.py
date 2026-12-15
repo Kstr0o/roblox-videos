@@ -23,10 +23,10 @@ dit = AceStepHandler()
 msg, ok = dit.initialize_service(project_root=ace, config_path="acestep-v15-turbo", device="cpu", offload_to_cpu=False)
 print('dit', ok, msg, flush=True)
 from acestep.model_downloader import ensure_lm_model
-print(ensure_lm_model("acestep-5Hz-lm-1.7B", os.path.join(ace, "checkpoints")), flush=True)
+print(ensure_lm_model("acestep-5Hz-lm-0.6B", os.path.join(ace, "checkpoints")), flush=True)
 llm = LLMHandler()
 try:
-    msg, ok = llm.initialize(checkpoint_dir=os.path.join(ace, "checkpoints"), lm_model_path="acestep-5Hz-lm-1.7B",
+    msg, ok = llm.initialize(checkpoint_dir=os.path.join(ace, "checkpoints"), lm_model_path="acestep-5Hz-lm-0.6B",
                              backend="pt", device="cpu", offload_to_cpu=False, dtype=None)
     print('lm', ok, msg, flush=True)
 except Exception as e:
