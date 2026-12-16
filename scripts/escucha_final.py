@@ -33,8 +33,10 @@ esc = os.path.join(proj, "audio", "narration_escucha.json")
 if os.path.exists(esc):
     for x in json.load(open(esc, encoding="utf-8")):
         # un nombre que whisper oye mal ("Achoo" -> "a chew") sube la nota sin que suene mal: solo para si hay un fallo
-        # de entonación (avisos de frase, final que sube) o faltan palabras de verdad
-        if x["nota"] >= 1 and (x.get("avisos") or x.get("final", 0) > 0.3 or x.get("wer", 0) > 0.25):
+        # de entonación (avisos de frase, final que sube) o faltan palabras de verdad (letras oídas muy distintas)
+        letras = lambda t: re.sub(r"[^a-z]", "", t.lower())
+        parecido = difflib.SequenceMatcher(None, letras(x["texto"]), letras(x.get("oido", ""))).ratio()
+        if x["nota"] >= 1 and (x.get("avisos") or x.get("final", 0) > 0.3 or (x.get("wer", 0) > 0.25 and parecido < 0.9)):
             problemas.append(f'trozo {x["trozo"]} dudoso ({x["nota"]}): "{x["texto"][:50]}" {x.get("avisos", [])}')
 # (cada trozo dudoso que no para el vídeo sale igual en el informe de narration_escucha.json)
 # la mezcla: ¿se oye cada palabra por encima de la música y los efectos?
