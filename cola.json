@@ -14,38 +14,52 @@
  "videos": [
   {
    "proyecto": "volcano-sneeze",
-   "estado": "listo",
-   "nota": "Mj 10/12: 7/10; versión 2 con gancho, pistas y voz más rápida"
+   "estado": "subido",
+   "nota": "Mj 10/12: 7/10; versión 2 con gancho, pistas y voz más rápida",
+   "id": "KSsz1kWlSxg",
+   "publicar": "2026-12-17T16:00:00Z"
   },
   {
    "proyecto": "glow-hands",
-   "estado": "listo",
-   "nota": "lote 15/12, formato academia/anime nuevo"
+   "estado": "subido",
+   "nota": "lote 15/12, formato academia/anime nuevo",
+   "id": "uyK9qQtw25A",
+   "publicar": "2026-12-18T16:00:00Z"
   },
   {
    "proyecto": "candle-wall",
-   "estado": "listo",
-   "nota": "lote 15/12, formato academia/anime nuevo"
+   "estado": "subido",
+   "nota": "lote 15/12, formato academia/anime nuevo",
+   "id": "zfactTdroWs",
+   "publicar": "2026-12-19T16:00:00Z"
   },
   {
    "proyecto": "rock-egg",
-   "estado": "listo",
-   "nota": "lote 15/12, formato academia/anime nuevo"
+   "estado": "subido",
+   "nota": "lote 15/12, formato academia/anime nuevo",
+   "id": "Y9U7HZWpE1s",
+   "publicar": "2026-12-20T16:00:00Z"
   },
   {
    "proyecto": "dim-star",
-   "estado": "listo",
-   "nota": "lote 15/12, formato academia/anime nuevo"
+   "estado": "subido",
+   "nota": "lote 15/12, formato academia/anime nuevo",
+   "id": "uyM9Xn20b1w",
+   "publicar": "2026-12-21T16:00:00Z"
   },
   {
    "proyecto": "cat-shadow",
-   "estado": "listo",
-   "nota": "lote 15/12, formato academia/anime nuevo"
+   "estado": "subido",
+   "nota": "lote 15/12, formato academia/anime nuevo",
+   "id": "xdjZx234Rco",
+   "publicar": "2026-12-22T16:00:00Z"
   },
   {
    "proyecto": "extra-boat",
-   "estado": "listo",
-   "nota": "lote 15/12, formato academia/anime nuevo"
+   "estado": "subido",
+   "nota": "lote 15/12, formato academia/anime nuevo",
+   "id": "PxfhNlsXuhY",
+   "publicar": "2026-12-16T18:25:00Z"
   },
   {
    "proyecto": "warm-snowman",
