@@ -114,7 +114,7 @@ def _frases_oidas(texto, pal, y, sr):
     for i in range(len(guion) - 1):
         if t[i] is None or t[i + 1] is None: continue
         hueco = pausa_real(y, sr, t[i][1], t[i + 1][0])
-        if fin_frase[i] and hueco < 0.08:
+        if fin_frase[i] and hueco < 0.1:  # antes de acelerar: tras x1,3 quedan unos 0,075 s
             pen += 0.6; avisos.append(f'frases pegadas: "{guion[i]} | {guion[i + 1]}"')
         elif not fin_frase[i] and not re.search(r'[,;:—–-]$', frases_texto[i]) and hueco > 0.35:
             pen += 0.6; avisos.append(f'corte en mitad de frase: "{guion[i]} ... {guion[i + 1]}" ({hueco:.2f} s)')
@@ -142,6 +142,8 @@ def _nota(w, y, sr, texto):
         for j in range(1, len(b) + 1):
             d[i, j] = min(d[i - 1, j] + 1, d[i, j - 1] + 1, d[i - 1, j - 1] + (a[i - 1] != b[j - 1]))
     wer = d[-1, -1] / max(1, len(a))
+    if ''.join(a) == ''.join(b):
+        wer = 0.0  # "streetlights" / "street lights": mismas letras, solo cambia dónde corta whisper
     pps = len(a) / (len(y) / sr)
     ritmo = max(0, 2.2 - pps) + max(0, pps - 3.6)
     e = [np.sqrt(np.mean(y[i:i + int(sr * 0.05)] ** 2)) for i in range(0, len(y), int(sr * 0.05))]
@@ -168,20 +170,37 @@ def narrar(texto, salida):
     prompt = m.create_voice_clone_prompt(ref_audio=ref + '.wav', ref_text=open(ref + '.txt', encoding='utf-8').read().strip())
     w = WhisperModel('small.en', device='cpu', compute_type='int8')
     partes, informe, sr = [], [], None
-    for i, (t, parrafo) in enumerate(trozos_de(texto, con_parrafo=True)):
+    def toma(t, k):
+        torch.manual_seed(7 + 101 * k)
+        wavs, sr_ = m.generate_voice_clone(text=t, language='English', voice_clone_prompt=prompt)
+        y = np.asarray(wavs[0], dtype=np.float32).squeeze()
+        nz = np.where(np.abs(y) > 0.01)[0]
+        if len(nz):
+            y = y[max(0, nz[0] - int(sr_ * 0.06)):nz[-1] + int(sr_ * 0.06)]
+        return y, sr_
+
+    def mejor_de(t, tomas):
         mejor = None
-        for k in range(TOMAS):
-            torch.manual_seed(7 + 101 * k)
-            wavs, sr = m.generate_voice_clone(text=t, language='English', voice_clone_prompt=prompt)
-            y = np.asarray(wavs[0], dtype=np.float32).squeeze()
-            nz = np.where(np.abs(y) > 0.01)[0]
-            if len(nz):
-                y = y[max(0, nz[0] - int(sr * 0.06)):nz[-1] + int(sr * 0.06)]
-            nota, info = _nota(w, y, sr, t)
+        for k in range(tomas):
+            y, sr_ = toma(t, k)
+            nota, info = _nota(w, y, sr_, t)
             if mejor is None or nota < mejor[0]:
                 mejor = (nota, k, info, y)
             if nota < BUENA:
                 break
+        return mejor, sr_
+
+    for i, (t, parrafo) in enumerate(trozos_de(texto, con_parrafo=True)):
+        mejor, sr = mejor_de(t, TOMAS)
+        frases = frases_de(t)
+        if mejor[0] >= 1 and len(frases) > 1:
+            # 16/12: frases muy cortas juntas ("Theo. Just one.", "Clouds. Blue.") salen pegadas en todas las tomas:
+            # se dice cada frase por separado y se juntan con su pausa
+            sueltas = [mejor_de(f, 3)[0][3] for f in frases]
+            y = np.concatenate([x for f in sueltas for x in (f, np.zeros(int(sr * PAUSA), dtype=np.float32))][:-1])
+            nota, info = _nota(w, y, sr, t)
+            if nota < mejor[0]:
+                mejor = (nota, 'por frases', info, y)
         informe.append({'trozo': i, 'texto': t, 'toma': mejor[1], 'nota': round(mejor[0], 2), **mejor[2]})
         print(f"  escucha {i}: toma {mejor[1]} nota {mejor[0]:.2f} oído: {mejor[2]['oido'][:70]}", flush=True)
         if i: partes.append(np.zeros(int(sr * (PAUSA_PARRAFO if parrafo else PAUSA)), dtype=np.float32))
