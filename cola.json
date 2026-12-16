@@ -31,14 +31,16 @@
    "estado": "listo",
    "nota": "lote 15/12, formato academia/anime nuevo",
    "id": "zfactTdroWs",
-   "publicar": "2026-12-19T16:00:00Z"
+   "publicar": "2026-12-19T16:00:00Z",
+   "ultimo_error": "faltan trozos: 0 de 3019 fotogramas"
   },
   {
    "proyecto": "rock-egg",
    "estado": "listo",
    "nota": "lote 15/12, formato academia/anime nuevo",
    "id": "Y9U7HZWpE1s",
-   "publicar": "2026-12-20T16:00:00Z"
+   "publicar": "2026-12-20T16:00:00Z",
+   "ultimo_error": "faltan trozos: 0 de 2956 fotogramas"
   },
   {
    "proyecto": "dim-star",
@@ -59,7 +61,8 @@
    "estado": "listo",
    "nota": "lote 15/12, formato academia/anime nuevo",
    "id": "PxfhNlsXuhY",
-   "publicar": "2026-12-16T18:25:00Z"
+   "publicar": "2026-12-16T18:25:00Z",
+   "ultimo_error": "faltan trozos: 0 de 2885 fotogramas"
   },
   {
    "proyecto": "warm-snowman",
