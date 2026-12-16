@@ -5,9 +5,9 @@ export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bu
   | "blockSpiky" | "blockLong" | "blockSwept"
   | "witchHat" | "wolfEars" | "horns" | "antennae" | "mummyWrap" | "flatTop" | "slickBack" | "hood" | "spaceHelmet" | "pirateHat";
 
-const cap = (r: number, h: number, seg = 9) => {
+const capGeo = (r: number, h: number, seg = 9, rows = 4) => {
   // faceted dome covering the top of the head
-  const g = new THREE.SphereGeometry(r, seg, 4, 0, Math.PI * 2, 0, Math.PI / 2);
+  const g = new THREE.SphereGeometry(r, seg, rows, 0, Math.PI * 2, 0, Math.PI / 2);
   g.scale(1, h / r, 1);
   return g;
 };
@@ -19,9 +19,21 @@ const add = (grp: THREE.Group, geo: THREE.BufferGeometry, mat: THREE.Material, p
   return m;
 };
 
-export const buildHair = (style: HairStyle, color: string) => {
+/** pulls points round the head's axis onto a rounded square (superellipse): the anime head is built this way */
+export const squareXZ = (pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) => {
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), r = Math.hypot(x, z);
+    if (r < 1e-6) continue;
+    const c = Math.abs(x / r), s = Math.abs(z / r), k = 1 / Math.pow(Math.pow(c, 5) + Math.pow(s, 5), 1 / 5);
+    pos.setX(i, x * k); pos.setZ(i, z * k);
+  }
+};
+
+export const buildHair = (style: HairStyle, color: string, anime = false) => {
   const grp = new THREE.Group();
   if (style === "bald") return grp;
+  // anime heads are squared below: a dome with few faces would sag between its corners there, so give it more faces
+  const cap = anime ? (r: number, h: number, _seg?: number) => capGeo(r, h, 32, 10) : capGeo;
   const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75, flatShading: true });
   const R = 0.66;
   const spike = new THREE.ConeGeometry(0.16, 0.42, 4);
@@ -218,6 +230,18 @@ export const buildHair = (style: HairStyle, color: string) => {
       }
       add(grp, new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshStandardMaterial({ color: "#f4f2ee", roughness: 0.6 }), [0, 1.36, 0.76]);
       break;
+    }
+  }
+  // 16/12: the round hairs (bun, cap, beanie, crown...) were made for the round head; on the square anime head its corners
+  // poked through as skin-coloured patches. Square them the same way, a little wider, so they cover it (block* are already square).
+  if (anime && !style.startsWith("block")) {
+    grp.updateMatrixWorld(true);
+    for (const m of grp.children as THREE.Mesh[]) {
+      const g = m.geometry.clone().applyMatrix4(m.matrix);
+      g.scale(1.04, 1, 1.04);
+      squareXZ(g.getAttribute("position"));
+      g.computeVertexNormals();
+      m.geometry = g; m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
     }
   }
   return grp;

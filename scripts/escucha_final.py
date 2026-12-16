@@ -1,0 +1,52 @@
+"""Última escucha antes de pintar (16/12, el dueño oyó fallos de entonación en un vídeo ya subido). Si encuentra algo,
+termina con error y el vídeo NO se sube: se arregla y se vuelve a lanzar.
+usage: python escucha_final.py projects/<nombre> <audio mezclado.wav>
+Mira, con los tiempos de palabra de words.json (voz ya acelerada):
+  - ritmo entre 3,3 y 4,2 palabras/s,
+  - frases pegadas (menos de 0,09 s entre el final de una frase y la siguiente),
+  - cortes en mitad de frase (más de 0,35 s de hueco donde el guion no tiene coma ni punto),
+  - trozos que el narrador dejó como dudosos (audio/narration_escucha.json),
+y vuelve a transcribir la MEZCLA (voz + música + efectos, lo que oye la gente) para ver que se oye cada palabra."""
+import sys, os, re, json, difflib, subprocess
+import numpy as np, imageio_ffmpeg
+
+proj, mezcla = sys.argv[1:3]
+norm = lambda s: re.sub(r"[^a-z0-9']", "", s.lower().replace("’", "'"))
+d = json.load(open(os.path.join(proj, "words.json"), encoding="utf-8")); W = d["words"]
+problemas = []
+dur = d["speech_end"] - W[0]["t"]; pps = len(W) / dur
+if not 3.3 <= pps <= 4.2:
+    problemas.append(f"ritmo {pps:.2f} palabras/s (entre 3,3 y 4,2)")
+fin = lambda w: bool(re.search(r"[.!?…][\"”')]*$", w))
+coma = lambda w: bool(re.search(r"[,;:—–-][\"”')]*$", w))
+for a, b in zip(W, W[1:]):
+    hueco = b["t"] - a["end"]
+    if fin(a["w"]) and hueco < 0.09 and not re.match(r"(Mr|Mrs|Ms|Dr|St)\.$", a["w"]):
+        problemas.append(f'frases pegadas: "{a["w"]} {b["w"]}" ({hueco:.2f} s)')
+    elif not fin(a["w"]) and not coma(a["w"]) and hueco > 0.35:
+        problemas.append(f'corte en mitad de frase: "{a["w"]} ... {b["w"]}" ({hueco:.2f} s)')
+esc = os.path.join(proj, "audio", "narration_escucha.json")
+if os.path.exists(esc):
+    for x in json.load(open(esc, encoding="utf-8")):
+        if x["nota"] >= 1:
+            problemas.append(f'trozo {x["trozo"]} dudoso ({x["nota"]}): "{x["texto"][:50]}" {x.get("avisos", [])}')
+# la mezcla: ¿se oye cada palabra por encima de la música y los efectos?
+from faster_whisper import WhisperModel
+raw = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", mezcla, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+audio = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
+segs, _ = WhisperModel("small.en", device="cpu", compute_type="int8").transcribe(audio, language="en", beam_size=5)
+oido = [norm(w) for s in segs for w in s.text.split() if norm(w)]
+guion = [norm(w["w"]) for w in W]
+perdidas = []
+for tag, i0, i1, j0, j1 in difflib.SequenceMatcher(None, guion, oido, autojunk=False).get_opcodes():
+    if tag == "delete" or (tag == "replace" and i1 - i0 > j1 - j0):
+        perdidas += [W[i]["w"] for i in range(i0, i1)]
+# las cifras se oyen como dígitos ("eleven" -> "11"): no cuentan como perdidas
+perdidas = [p for p in perdidas if not re.match(r"(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|\w+ty|hundred|thousand|million)\W*$", p.lower())]
+if len(perdidas) > max(2, 0.02 * len(W)):
+    problemas.append(f"en la mezcla no se entienden {len(perdidas)} palabras: {perdidas[:12]}")
+json.dump({"palabras_s": round(pps, 2), "perdidas_en_mezcla": perdidas, "problemas": problemas}, open(os.path.join(proj, "escucha_final.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+print(f"escucha final: {pps:.2f} palabras/s, {len(perdidas)} palabras tapadas en la mezcla")
+for p in problemas: print("  PROBLEMA", p)
+print("RESULTADO:", "bien" if not problemas else f"{len(problemas)} problemas: el vídeo no se sube")
+sys.exit(1 if problemas else 0)
