@@ -3,8 +3,8 @@ termina con error y el vídeo NO se sube: se arregla y se vuelve a lanzar.
 usage: python escucha_final.py projects/<nombre> <audio mezclado.wav>
 Mira, con los tiempos de palabra de words.json (voz ya acelerada):
   - ritmo entre 3,3 y 4,2 palabras/s,
-  - frases pegadas (menos de 0,09 s entre el final de una frase y la siguiente),
-  - cortes en mitad de frase (más de 0,35 s de hueco donde el guion no tiene coma ni punto),
+  - frases pegadas (menos de 0,06 s de silencio en el audio entre una frase y la siguiente),
+  - cortes en mitad de frase (más de 0,35 s de silencio donde el guion no tiene coma ni punto),
   - trozos que el narrador dejó como dudosos (audio/narration_escucha.json),
 y vuelve a transcribir la MEZCLA (voz + música + efectos, lo que oye la gente) para ver que se oye cada palabra."""
 import sys, os, re, json, difflib, subprocess
@@ -19,17 +19,24 @@ if not 3.3 <= pps <= 4.2:
     problemas.append(f"ritmo {pps:.2f} palabras/s (entre 3,3 y 4,2)")
 fin = lambda w: bool(re.search(r"[.!?…][\"”')]*$", w))
 coma = lambda w: bool(re.search(r"[,;:—–-][\"”')]*$", w))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from narrador import pausa_real  # noqa: E402  (la pausa se mide en el audio: los tiempos de whisper no dejan hueco)
+raw = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", os.path.join(proj, "audio", "narration.wav"), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+voz = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
 for a, b in zip(W, W[1:]):
-    hueco = b["t"] - a["end"]
-    if fin(a["w"]) and hueco < 0.09 and not re.match(r"(Mr|Mrs|Ms|Dr|St)\.$", a["w"]):
+    hueco = pausa_real(voz, 16000, a["end"], b["t"])
+    if fin(a["w"]) and hueco < 0.06 and not re.match(r"(Mr|Mrs|Ms|Dr|St)\.$", a["w"]):
         problemas.append(f'frases pegadas: "{a["w"]} {b["w"]}" ({hueco:.2f} s)')
     elif not fin(a["w"]) and not coma(a["w"]) and hueco > 0.35:
         problemas.append(f'corte en mitad de frase: "{a["w"]} ... {b["w"]}" ({hueco:.2f} s)')
 esc = os.path.join(proj, "audio", "narration_escucha.json")
 if os.path.exists(esc):
     for x in json.load(open(esc, encoding="utf-8")):
-        if x["nota"] >= 1:
+        # un nombre que whisper oye mal ("Achoo" -> "a chew") sube la nota sin que suene mal: solo para si hay un fallo
+        # de entonación (avisos de frase, final que sube) o faltan palabras de verdad
+        if x["nota"] >= 1 and (x.get("avisos") or x.get("final", 0) > 0.3 or x.get("wer", 0) > 0.25):
             problemas.append(f'trozo {x["trozo"]} dudoso ({x["nota"]}): "{x["texto"][:50]}" {x.get("avisos", [])}')
+# (cada trozo dudoso que no para el vídeo sale igual en el informe de narration_escucha.json)
 # la mezcla: ¿se oye cada palabra por encima de la música y los efectos?
 from faster_whisper import WhisperModel
 raw = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", mezcla, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout

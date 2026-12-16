@@ -80,14 +80,30 @@ def _f0(y, sr):
     return np.array(v)
 
 
+def pausa_real(y, sr, a, b):
+    """Silencio más largo (s) entre el final aproximado de una palabra (a) y el inicio de la siguiente (b), medido en el
+    audio: whisper alarga cada palabra hasta la siguiente y sus tiempos casi nunca dejan hueco aunque se oiga la pausa."""
+    i0, i1 = max(0, int((a - 0.3) * sr)), min(len(y), int((b + 0.3) * sr))
+    v = y[i0:i1]; w = int(sr * 0.02)
+    if len(v) < w * 2: return 0.0
+    e = np.sqrt(np.mean(v[:len(v) // w * w].reshape(-1, w) ** 2, axis=1))
+    voz = np.percentile(np.abs(y), 99) + 1e-6
+    largo = mx = 0
+    for x in e:
+        largo = largo + 1 if x < voz * 0.03 else 0; mx = max(mx, largo)
+    return mx * 0.02
+
+
 def _frases_oidas(texto, pal, y, sr):
     """Mira cada frase del trozo con los tiempos de palabra de whisper. Devuelve (penalización, avisos)."""
     import difflib
     frases = frases_de(texto)
-    guion, fin_frase = [], []
+    guion, fin_frase, frases_texto = [], [], []
     for f in frases:
         ws = _palabras(f)
         guion += ws; fin_frase += [False] * (len(ws) - 1) + [True]
+        crudas = [x for x in f.split() if _palabras(x)]
+        frases_texto += crudas if len(crudas) == len(ws) else [''] * len(ws)
     oidas = [(_palabras(p.word), p.start, p.end) for p in pal]
     plano = [(w, a, b) for ws, a, b in oidas for w in ws]
     t = [None] * len(guion)
@@ -97,10 +113,10 @@ def _frases_oidas(texto, pal, y, sr):
     pen, avisos = 0.0, []
     for i in range(len(guion) - 1):
         if t[i] is None or t[i + 1] is None: continue
-        hueco = t[i + 1][0] - t[i][1]
-        if fin_frase[i] and hueco < 0.12:
+        hueco = pausa_real(y, sr, t[i][1], t[i + 1][0])
+        if fin_frase[i] and hueco < 0.08:
             pen += 0.6; avisos.append(f'frases pegadas: "{guion[i]} | {guion[i + 1]}"')
-        elif not fin_frase[i] and hueco > 0.45:
+        elif not fin_frase[i] and not re.search(r'[,;:—–-]$', frases_texto[i]) and hueco > 0.35:
             pen += 0.6; avisos.append(f'corte en mitad de frase: "{guion[i]} ... {guion[i + 1]}" ({hueco:.2f} s)')
     # final de cada afirmación: el tono de su última palabra no debe subir sobre el de la frase
     p = _f0(y, sr); ini = 0
