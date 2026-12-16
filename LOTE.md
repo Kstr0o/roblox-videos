@@ -1,6 +1,6 @@
 # Lote semanal de 4NQ1n Games (lo hace la sesión de guiones del martes)
 
-El miércoles a las 06:00 de Madrid, `.github/workflows/lote.yml` renderiza y programa en YouTube todo lo que esté en
+Al acabar la sesión del martes (paso 6), `.github/workflows/lote.yml` renderiza y programa en YouTube todo lo que esté en
 `cola.json` con `"estado": "listo"`. El martes, en la misma sesión que escribe los guiones de shorts-auto, se prepara
 lo de este canal:
 
@@ -78,6 +78,11 @@ lo de este canal:
    nadie tapado. Corregir `story.json` hasta que estén bien.
 5. **Apuntar** en `cola.json` → `videos`: `{"proyecto": "<nombre>", "estado": "listo"}`. El lote pone la hora de
    publicación y, al subir, cambia el estado a `subido` con el id del vídeo.
+
+6. **Arrancar el lote (decisión del dueño 16/12):** como último paso, con todo lo de arriba ya en main, escribir la fecha del martes
+   (`AAAA-MM-DD`) en `disparo.txt`, commit y push a main. Ese push arranca `lote.yml` al momento (el cron del miércoles 06:00 llegó a
+   retrasarse casi 11 h y queda solo de reserva: si el disparo es de los últimos 3 días, no hace nada). Una sola vez: cada cambio de
+   ese archivo lanza el lote entero. Así el primer vídeo de la semana sale el miércoles a las 17:00.
 
 El render es lento (sin tarjeta gráfica): `config.trozos` reparte cada vídeo entre varias máquinas. Las máquinas
 gratis son 20 a la vez para toda la cuenta, compartidas con shorts-auto.

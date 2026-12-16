@@ -5,6 +5,11 @@
 name: Lote semanal
 
 on:
+  # Arranque normal: la sesion del martes, al acabar, escribe la fecha en disparo.txt y lo sube (pedido del dueno 16/12: el cron de
+  # GitHub llego a retrasarse casi 11 h). El cron del miercoles queda de reserva y no hace nada si ya hubo disparo esta semana.
+  push:
+    branches: [main]
+    paths: ['disparo.txt']
   schedule:
     - cron: '0 5 * * 3'
   workflow_dispatch:
@@ -27,8 +32,13 @@ jobs:
       trozos: ${{ steps.p.outputs.trozos }}
     steps:
       - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref_name }}'}  # la cola de ahora, no la del commit que disparo (si espero a otro lote)
       - id: p
-        run: python3 scripts/plan_lote.py cola.json | tee -a $GITHUB_STEP_SUMMARY
+        run: |
+          D=$(cat disparo.txt 2>/dev/null || echo 2000-01-01)
+          if [ "${{ github.event_name }}" = schedule ] && [ $(( $(date +%s) - $(date -d "$D" +%s) )) -lt 259200 ]; then
+            echo "Ya lo lanzo la sesion del $D: el cron de reserva no hace nada" | tee -a $GITHUB_STEP_SUMMARY; echo hay=0 >> "$GITHUB_OUTPUT"
+          else python3 scripts/plan_lote.py cola.json | tee -a $GITHUB_STEP_SUMMARY; fi
 
   preparar:
     needs: plan
