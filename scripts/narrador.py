@@ -5,24 +5,44 @@ se generan hasta TOMAS versiones y se queda la mejor según
   - ritmo normal (2,2-3,6 palabras/s antes de acelerar),
   - sin huecos largos dentro,
   - final que cae en afirmaciones y sube en preguntas.
-Las frases muy cortas ("The janitor's.") van en el mismo trozo que la anterior para que la entonación tenga contexto.
+Las frases muy cortas ("The janitor's.") van en el mismo trozo que la anterior para que la entonación tenga contexto,
+pero nunca se juntan frases de párrafos distintos ni se corta en abreviaturas ("Mrs. Pell").
+16/12 (el dueño oyó fallos de entonación en el lote): además se escucha CADA FRASE del trozo con los tiempos de palabra:
+  - frases pegadas (sin respiro entre una y otra: "We would have in the morning"),
+  - cortes en mitad de frase ("the sea keeps its... count"),
+  - afirmaciones que suben al final aunque estén en mitad del trozo.
 Deja un informe <salida>_escucha.json con lo que se oyó en cada trozo."""
 import json, os, re
 import numpy as np, soundfile as sf
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOMAS, BUENA = 4, 0.15
+TOMAS, BUENA = 6, 0.15
+PAUSA, PAUSA_PARRAFO = 0.24, 0.36  # segundos entre trozos (antes de acelerar)
+_ABREV = re.compile(r'\b(Mr|Mrs|Ms|Dr|St|Mt|Jr|Sr|vs)\.$')
 
 
-def trozos_de(texto):
-    frases = [f.strip() for f in re.split(r'(?<=[.!?…])\s+', texto.strip()) if f.strip()]
-    tr = []
-    for f in frases:
-        if tr and (len(f.split()) <= 4 or len(tr[-1].split()) <= 4) and len((tr[-1] + ' ' + f).split()) <= 22:
-            tr[-1] += ' ' + f
-        else:
-            tr.append(f)
-    return tr
+def frases_de(parrafo):
+    frases = []
+    for f in re.split(r'(?<=[.!?…])\s+', parrafo.strip()):
+        if frases and _ABREV.search(frases[-1]):
+            frases[-1] += ' ' + f            # "Mrs." no acaba la frase
+        elif f.strip():
+            frases.append(f.strip())
+    return frases
+
+
+def trozos_de(texto, con_parrafo=False):
+    """Trozos de voz. Con con_parrafo=True devuelve también si cada trozo empieza párrafo (pausa más larga)."""
+    tr, nuevo = [], []
+    for parrafo in re.split(r'\n\s*\n', texto.strip()):
+        primero = True
+        for f in frases_de(parrafo):
+            if not primero and (len(f.split()) <= 4 or len(tr[-1].split()) <= 4) and len((tr[-1] + ' ' + f).split()) <= 22:
+                tr[-1] += ' ' + f
+            else:
+                tr.append(f); nuevo.append(primero)
+            primero = False
+    return list(zip(tr, nuevo)) if con_parrafo else tr
 
 
 _U = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
@@ -60,9 +80,46 @@ def _f0(y, sr):
     return np.array(v)
 
 
+def _frases_oidas(texto, pal, y, sr):
+    """Mira cada frase del trozo con los tiempos de palabra de whisper. Devuelve (penalización, avisos)."""
+    import difflib
+    frases = frases_de(texto)
+    guion, fin_frase = [], []
+    for f in frases:
+        ws = _palabras(f)
+        guion += ws; fin_frase += [False] * (len(ws) - 1) + [True]
+    oidas = [(_palabras(p.word), p.start, p.end) for p in pal]
+    plano = [(w, a, b) for ws, a, b in oidas for w in ws]
+    t = [None] * len(guion)
+    for tag, i0, i1, j0, j1 in difflib.SequenceMatcher(None, guion, [w for w, _, _ in plano], autojunk=False).get_opcodes():
+        if tag == 'equal':
+            for k in range(i1 - i0): t[i0 + k] = plano[j0 + k][1:]
+    pen, avisos = 0.0, []
+    for i in range(len(guion) - 1):
+        if t[i] is None or t[i + 1] is None: continue
+        hueco = t[i + 1][0] - t[i][1]
+        if fin_frase[i] and hueco < 0.12:
+            pen += 0.6; avisos.append(f'frases pegadas: "{guion[i]} | {guion[i + 1]}"')
+        elif not fin_frase[i] and hueco > 0.45:
+            pen += 0.6; avisos.append(f'corte en mitad de frase: "{guion[i]} ... {guion[i + 1]}" ({hueco:.2f} s)')
+    # final de cada afirmación: el tono de su última palabra no debe subir sobre el de la frase
+    p = _f0(y, sr); ini = 0
+    for f in frases:
+        n = len(_palabras(f)); idx = [k for k in range(ini, ini + n) if t[k] is not None]; ini += n
+        if not idx or f.rstrip().endswith('?'): continue
+        a, b = t[idx[0]][0], t[idx[-1]][1]; ua = t[idx[-1]][0]
+        fr = lambda x: int(x / 0.01)
+        todo, ult = p[fr(a):fr(b)], p[fr(ua):fr(b)]
+        todo, ult = todo[todo > 0], ult[ult > 0]
+        if len(todo) > 20 and len(ult) > 4 and np.median(ult) / np.median(todo) > 1.12:
+            pen += 0.5; avisos.append(f'afirmación que sube al final: "{f[-40:]}"')
+    return pen, avisos
+
+
 def _nota(w, y, sr, texto):
     y16 = np.interp(np.arange(0, len(y), sr / 16000), np.arange(len(y)), y).astype(np.float32)
-    oido = ' '.join(s.text for s in w.transcribe(y16, language='en', beam_size=5)[0])
+    segs = list(w.transcribe(y16, language='en', beam_size=5, word_timestamps=True)[0])
+    oido = ' '.join(s.text for s in segs)
     a, b = _palabras(texto), _palabras(oido)
     d = np.zeros((len(a) + 1, len(b) + 1)); d[:, 0] = range(len(a) + 1); d[0, :] = range(len(b) + 1)
     for i in range(1, len(a) + 1):
@@ -79,8 +136,9 @@ def _nota(w, y, sr, texto):
     if len(vo) > 20:
         sube = np.median(p[vo[-int(len(vo) * 0.15):]]) / np.median(p[vo])
         final = max(0, sube - 1.05) * 4 if not texto.rstrip().endswith('?') else max(0, 1.0 - sube) * 2
-    nota = wer * 5 + ritmo + max(0, mx * 0.05 - 0.6) + final
-    return nota, {'oido': oido.strip(), 'wer': round(wer, 2), 'pal_s': round(pps, 2), 'hueco_max': round(mx * 0.05, 2), 'final': round(final, 2)}
+    frases, avisos = _frases_oidas(texto, [p for s in segs for p in (s.words or [])], y, sr)
+    nota = wer * 5 + ritmo + max(0, mx * 0.05 - 0.6) + final + frases
+    return nota, {'oido': oido.strip(), 'wer': round(wer, 2), 'pal_s': round(pps, 2), 'hueco_max': round(mx * 0.05, 2), 'final': round(final, 2), 'avisos': avisos}
 
 
 def narrar(texto, salida):
@@ -94,7 +152,7 @@ def narrar(texto, salida):
     prompt = m.create_voice_clone_prompt(ref_audio=ref + '.wav', ref_text=open(ref + '.txt', encoding='utf-8').read().strip())
     w = WhisperModel('small.en', device='cpu', compute_type='int8')
     partes, informe, sr = [], [], None
-    for i, t in enumerate(trozos_de(texto)):
+    for i, (t, parrafo) in enumerate(trozos_de(texto, con_parrafo=True)):
         mejor = None
         for k in range(TOMAS):
             torch.manual_seed(7 + 101 * k)
@@ -110,7 +168,8 @@ def narrar(texto, salida):
                 break
         informe.append({'trozo': i, 'texto': t, 'toma': mejor[1], 'nota': round(mejor[0], 2), **mejor[2]})
         print(f"  escucha {i}: toma {mejor[1]} nota {mejor[0]:.2f} oído: {mejor[2]['oido'][:70]}", flush=True)
-        partes += [mejor[3], np.zeros(int(sr * 0.18), dtype=np.float32)]
+        if i: partes.append(np.zeros(int(sr * (PAUSA_PARRAFO if parrafo else PAUSA)), dtype=np.float32))
+        partes.append(mejor[3])
     tmp = salida.replace('.wav', '_n.wav')
     sf.write(tmp, np.concatenate(partes), sr)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-ac', '1', '-ar', '44100', salida], check=True)

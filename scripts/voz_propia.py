@@ -3,7 +3,9 @@ la mejor toma). Si falla, las voces de shorts-auto: Qwen3-TTS clonando la refere
 Nunca la voz de prueba de la skill.
 uso: python voz_propia.py <carpeta de shorts-auto> <script.txt> <narration.wav> [tono] [velocidad]
 tono: energia (por defecto), misterio, humor, drama. Las referencias están en shorts-auto/voz/qwen/.
-velocidad: 1.38 es la del canal desde el 15/12 (la "acelerada" que eligió el dueño, unas 3,8 palabras/s); el lote la pone por defecto."""
+velocidad: 1.38 es la del canal desde el 15/12 (la "acelerada" que eligió el dueño, unas 3,8 palabras/s); el lote la pone por defecto.
+16/12: la velocidad es un RITMO objetivo (2,75 palabras/s por cada 1,0: 1.38 = 3,8 pal/s), no un multiplicador fijo: la toma
+del narrador ya sale a 2,6-3,3 pal/s y x1,38 la dejaba a 4,3 pal/s, más rápida de lo elegido y con la entonación atropellada."""
 import os
 import re
 import sys
@@ -36,12 +38,15 @@ else:
     sys.exit('voz: ningún motor funcionó')
 vel = float(sys.argv[5]) if len(sys.argv) > 5 else 1.0
 if abs(vel - 1) > 0.01:
+    import soundfile as sf
+    base = len(texto.split()) / sf.info(salida).duration
+    vel = min(1.6, max(0.9, 2.75 * vel / base))
     # más rápida sin cambiar el tono (atempo) y luego un 4 % más aguda (asetrate), como en los Shorts cortos de referencia
     import subprocess
     tmp = salida.replace('.wav', '_v.wav')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', salida, '-af', f'asetrate=44100*1.04,aresample=44100,atempo={vel / 1.04:.4f}', '-ac', '1', '-ar', '44100', tmp], check=True)
     os.replace(tmp, salida)
-    print(f'voz: acelerada x{vel}')
+    print(f'voz: acelerada x{vel:.2f} (de {base:.2f} a {base * vel:.2f} palabras/s)')
 for extra in ('_q.wav', '_s.wav', '_n.wav'):
     p = salida.replace('.wav', extra)
     if os.path.exists(p):

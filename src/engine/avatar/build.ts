@@ -6,7 +6,7 @@ import * as THREE from "three";
 import type { CharacterDef } from "../../schema/cast";
 import type { Pose } from "../anim/clips";
 import { faceKey, type FaceOpts } from "./faces";
-import { buildHair } from "./hair";
+import { buildHair, squareXZ } from "./hair";
 import { armSide, badgeTexture, headTexture, labelTexture, legSide, torsoFront, torsoSide } from "./outfits";
 
 const HEAD_PROFILE: [number, number][] = [[0, 0], [0.36, 0], [0.52, 0.06], [0.59, 0.18], [0.6, 0.3], [0.6, 0.92], [0.57, 1.06], [0.48, 1.16], [0.32, 1.2], [0, 1.2]];
@@ -25,13 +25,7 @@ let HEAD_SQ: THREE.BufferGeometry | null = null;
 export const squareHeadGeometry = () => {
   if (HEAD_SQ) return HEAD_SQ;
   HEAD_SQ = headGeometry().clone();
-  const pos = HEAD_SQ.getAttribute("position");
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i), r = Math.hypot(x, z);
-    if (r < 1e-6) continue;
-    const c = Math.abs(x / r), s = Math.abs(z / r), k = 1 / Math.pow(Math.pow(c, 5) + Math.pow(s, 5), 1 / 5);
-    pos.setX(i, x * k); pos.setZ(i, z * k);
-  }
+  squareXZ(HEAD_SQ.getAttribute("position"));
   HEAD_SQ.computeVertexNormals();
   return HEAD_SQ;
 };
@@ -92,7 +86,7 @@ export class Avatar {
     if (anime) { this.faceOpts = { iris: def.eyeColor ?? "#6a4a2a", lashes: def.lashes, mustache: def.mustache }; this.head.scale.set(1.3, 1.2, 1.22); this.headMat.roughness = 0.6; }
     else if (def.mustache) this.faceOpts = { mustache: def.mustache };
     this.head.add(shadow(new THREE.Mesh(anime ? squareHeadGeometry() : headGeometry(), this.headMat)));
-    this.head.add(buildHair(def.hair.style, def.hair.color));
+    this.head.add(buildHair(def.hair.style, def.hair.color, anime));
     this.lean.add(this.head);
     this.addExtras(def, shadow);
     this.setExpression(expression);

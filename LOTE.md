@@ -76,6 +76,10 @@ lo de este canal:
    por plano con sus palabras) y, si hace falta, `fotos=` con fotogramas sueltos. Por cada plano: ¿sale la persona de la
    que se habla?, ¿alguien atraviesa una mesa u otro objeto?, ¿hay luz suficiente en las caras? Además: caras arriba y libres del subtítulo, tejados y decorados bien,
    nadie tapado. Corregir `story.json` hasta que estén bien.
+   **Pelo y voz (16/12, tras salir extra-boat con la cabeza asomando por el moño y la gorra y con fallos de entonación):**
+   mirar también a cada personaje DE ESPALDAS y desde arriba (`CastSheet`, fotograma 15) y pasar `npx tsx scripts/pelo_check.ts
+   projects/<nombre>`. El lote lo repite y además escucha la voz frase a frase (`scripts/escucha_final.py`: frases pegadas,
+   cortes en mitad de frase, afirmaciones que suben, palabras tapadas por la música); si algo falla, ese vídeo NO se sube.
 5. **Apuntar** en `cola.json` → `videos`: `{"proyecto": "<nombre>", "estado": "listo"}`. El lote pone la hora de
    publicación y, al subir, cambia el estado a `subido` con el id del vídeo.
 
