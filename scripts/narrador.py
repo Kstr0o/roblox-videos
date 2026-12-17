@@ -312,7 +312,7 @@ def narrar(texto, salida):
         nota, info = _nota(w, y, sr, t)
         mejor = (nota, mejor[1], info, y)
         informe.append({'trozo': i, 'texto': t, 'toma': mejor[1], 'nota': round(mejor[0], 2), **mejor[2]})
-        print(f"  escucha {i}: toma {mejor[1]} nota {mejor[0]:.2f} oído: {mejor[2]['oido'][:70]}", flush=True)
+        print(f"  escucha {i}: toma {mejor[1]} nota {mejor[0]:.2f} oído: {mejor[2]['oido'][:70]} | wer {mejor[2]['wer']} pal/s {mejor[2]['pal_s']} hueco {mejor[2]['hueco_max']} final {mejor[2]['final']} {mejor[2]['avisos']}", flush=True)
         if i: partes.append(np.zeros(int(sr * (PAUSA_PARRAFO if parrafo else PAUSA)), dtype=np.float32))
         partes.append(mejor[3])
     tmp = salida.replace('.wav', '_n.wav')
