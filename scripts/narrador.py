@@ -182,6 +182,12 @@ def pulir(w, y, sr, texto, rehacer=None):
     # cortes entre frases (solo donde whisper oyó las dos palabras de alrededor)
     cortes, i0 = [], 0
     limites = [i for i in range(len(guion) - 1) if fin[i]]
+    if rehacer and len(frases) > 1 and any(t[i] is None or t[i + 1] is None for i in limites):
+        # whisper no oyó bien dónde acaba una frase ("Clouds. Blue." -> "Cloud's blue"): no se puede cortar por ahí,
+        # así que el trozo se dice frase a frase y se junta con su pausa
+        sueltas = [rehacer(f) for f in frases]
+        if all(x is not None for x in sueltas):
+            return np.concatenate([x for f, o in zip(frases, sueltas) for x in (pulir(w, o[3], sr, f), np.zeros(int(sr * PAUSA_FRASE), dtype=np.float32))][:-1])
     for nf, i in enumerate(limites):
         if t[i] is None or t[i + 1] is None:
             continue
