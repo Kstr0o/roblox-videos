@@ -1,0 +1,41 @@
+name: sustituir programados (TEMPORAL)
+on:
+  push:
+    branches: [claude/rerender-b]
+    paths: [.github/workflows/sustituir.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        v:
+          - { p: glow-hands, t: "2026-12-18T16:02:00Z", r: "49953074553" }
+          - { p: rock-egg, t: "2026-12-20T16:01:00Z", r: "49996910626" }
+          - { p: dim-star, t: "2026-12-21T16:01:00Z", r: "50048492549" }
+          - { p: cat-shadow, t: "2026-12-22T16:01:00Z", r: "49953074553" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: claude/rerender-b }
+      - uses: actions/checkout@v4
+        with: { repository: Kstr0o/shorts-auto, path: sa, sparse-checkout: motor }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/download-artifact@v4
+        with:
+          name: video_${{ matrix.v.p }}
+          path: art
+          run-id: ${{ matrix.v.r }}
+          github-token: ${{ github.token }}
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_TOKEN_4NQ1N: ${{ secrets.YT_TOKEN_4NQ1N }}
+        run: |
+          pip install -q google-api-python-client google-auth
+          N=${{ matrix.v.p }}; ls -la art/out
+          python -c "import sys,json;sys.path.insert(0,'sa/motor');import subir;i=subir.subir(sys.argv[1],sys.argv[2],'4NQ1N',sys.argv[3]);print('SUBIDO',sys.argv[4],i,sys.argv[3])" art/out/$N.mp4 projects/$N/meta.json "${{ matrix.v.t }}" $N | tee -a $GITHUB_STEP_SUMMARY
