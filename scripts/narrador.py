@@ -306,6 +306,9 @@ def narrar(texto, salida):
             if nota < mejor[0]:
                 mejor = (nota, 'por frases', info, y)
         y = pulir(w, mejor[3], sr, t, lambda f: mejor_de(f, 3)[0])
+        if not t.rstrip().endswith('?') and _sube(y, sr) > 1.1:
+            # el final del trozo sube frente al tono de todo el trozo (lo que mide la escucha), aunque la frase sola no
+            y = bajar_final(y, sr)
         nota, info = _nota(w, y, sr, t)
         mejor = (nota, mejor[1], info, y)
         informe.append({'trozo': i, 'texto': t, 'toma': mejor[1], 'nota': round(mejor[0], 2), **mejor[2]})
