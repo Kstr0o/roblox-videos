@@ -172,6 +172,23 @@ def _oir(w, y, sr):
     return [p for s in w.transcribe(y16, language='en', beam_size=5, word_timestamps=True)[0] for p in (s.words or [])]
 
 
+def bajar_final(z, sr):
+    """17/12 ("Nothing left." y "Not even round." salían como pregunta en todas las tomas): la última palabra se dice
+    más grave y un poco más lenta, como cae una afirmación. Se remuestrea desde el último respiro (o los últimos 0,35 s):
+    baja el tono en la misma proporción que lo alarga, sin cambiar nada más."""
+    r = min(1.2, _sube(z, sr))
+    fr = int(sr * 0.01); e = np.array([np.sqrt(np.mean(z[k:k + fr] ** 2)) for k in range(0, len(z) - fr, fr)])
+    voz = np.percentile(e, 90) + 1e-6
+    ini = len(z) - int(sr * 0.35)
+    for k in range(len(e) - 1, max(0, len(e) - 80), -1):   # último hueco de 40 ms en los 0,8 s finales
+        if k >= 4 and (e[k - 4:k] < voz * 0.05).all() and k * fr < len(z) - int(sr * 0.1):
+            ini = k * fr; break
+    cola = z[ini:]
+    n = int(len(cola) * r)
+    nueva = np.interp(np.linspace(0, len(cola) - 1, n), np.arange(len(cola)), cola).astype(np.float32)
+    return np.concatenate([z[:ini], nueva])
+
+
 def pulir(w, y, sr, texto, rehacer=None):
     """17/12 (el dueño oyó en los vídeos rehechos finales que suben, "Dad went as... pale" y "Clouds. Blue." pegado):
     se parte la toma elegida en frases por el punto más callado entre una y otra y se vuelve a montar:
@@ -213,6 +230,8 @@ def pulir(w, y, sr, texto, rehacer=None):
             otra = rehacer(txt)
             if otra is not None and otra[2]['wer'] <= 0.1 and _sube(otra[3], sr) < _sube(z, sr):
                 z = pulir(w, otra[3], sr, txt)
+        if not txt.rstrip().endswith('?') and _sube(z, sr) > 1.12:
+            z = bajar_final(z, sr)
         piezas.append(z)
     return np.concatenate([x for p in piezas for x in (p, np.zeros(int(sr * PAUSA_FRASE), dtype=np.float32))][:-1])
 
