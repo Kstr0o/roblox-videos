@@ -80,6 +80,10 @@ lo de este canal:
    mirar también a cada personaje DE ESPALDAS y desde arriba (`CastSheet`, fotograma 15) y pasar `npx tsx scripts/pelo_check.ts
    projects/<nombre>`. El lote lo repite y además escucha la voz frase a frase (`scripts/escucha_final.py`: frases pegadas,
    cortes en mitad de frase, afirmaciones que suben, palabras tapadas por la música); si algo falla, ese vídeo NO se sube.
+   **Voz y cámara (17/12):** el narrador monta cada trozo frase a frase (siempre una pausa entre frases, sin huecos a mitad de
+   frase, y la afirmación que sube se dice sola otra vez). `python3 scripts/camara_check.py projects/<nombre>` tiene que dar OK:
+   ni cámara dentro de nadie, ni cuerpo sin cabeza, ni la mano levantada (`handUpQuick`) entre la cámara y la cara (el de la
+   izquierda usa `handUpQuickL`), ni el que habla de perfil o de espaldas. El lote no pinta el vídeo si falla.
 5. **Apuntar** en `cola.json` → `videos`: `{"proyecto": "<nombre>", "estado": "listo"}`. El lote pone la hora de
    publicación y, al subir, cambia el estado a `subido` con el id del vídeo.
 

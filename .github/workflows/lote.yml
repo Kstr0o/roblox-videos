@@ -79,6 +79,7 @@ jobs:
       - name: Montaje y sonido
         run: |
           npx tsx scripts/pelo_check.ts $P   # 16/12: si a alguien se le ve la cabeza a través del pelo o el gorro, no se pinta
+          python3 scripts/camara_check.py $P   # 17/12: cámara dentro de alguien, sin cabeza, mano que tapa la cara o el que habla de espaldas: no se pinta
           npx tsx scripts/build-video.ts $P
           python3 -c "import json,sys;c=json.load(open('cola.json'))['config'];p=sys.argv[1];d=json.load(open(p));d['scale']=float(c.get('escala',2));d['shots'].update({k:c[k] for k in ('width','height') if k in c});json.dump(d,open(p,'w'))" $P/final.json
           mkdir -p public/audio

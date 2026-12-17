@@ -98,11 +98,11 @@ S("20_lights", c, [A("pip", 0, 4, 180, "starStruck", faces=[(W("lights"), "bigHa
 c = W("A sign by the door")
 S("21_sign", c, [], cam((-8, 6.6, -9), (-12, 7.2, -19), (-9, 6.8, -11), (-12, 7.3, -19), 42), vfx=[LIGHTS, SIGN], crowds=dancers(), punch=[W("own risk")], sfx=[{"type": "pop_soft", "word": W("High five")}], **GYM)
 c = W("Nova first")
-S("22_nova_first", c, [A("pip", -2.2, 0, 60, "angryTalk", clips=[("handUpQuick", W("raised"))], talk=True), A("nova", 2.2, 0, -60, "bigHappy", badge="*", badgeColor="#ffd870")],
+S("22_nova_first", c, [A("pip", -2.2, 0, 60, "angryTalk", clips=[("handUpQuickL", W("raised"))], talk=True), A("nova", 2.2, 0, -60, "bigHappy", badge="*", badgeColor="#ffd870")],
   med(0, 0, side=1, dist=12), vfx=[LIGHTS], crowds=dancers(), sound="hit", **GYM)
 c = W("She slapped it")
 f = fr(W("slapped"), c)
-S("23_slap", c, [A("pip", -1.6, 0, 40, "nervous", faces=[(W("Nothing"), "deadpan")], clips=[("handUpQuick", -10)]), A("nova", 1.6, 0, -40, "laugh", clips=[("handUpQuick", W("slapped"))], badge="*", badgeColor="#ffd870")],
+S("23_slap", c, [A("pip", -1.6, 0, 40, "nervous", faces=[(W("Nothing"), "deadpan")], clips=[("handUpQuickL", -10)]), A("nova", 1.6, 0, -40, "laugh", clips=[("handUpQuick", W("slapped"))], badge="*", badgeColor="#ffd870")],
   med(0, 0, dist=11, y=4.2, shake=SHAKE_HIT(f)), vfx=[LIGHTS, {"type": "burst", "pos": [0, 6.0, 0.4], "color": "#ffffff", "at": f, "count": 8, "core": 1, "ringSize": 1.2, "light": 2}],
   crowds=dancers(), sfx=[{"type": "pop_b", "at": f}], punch=[W("Nothing")], **GYM)
 c = W("She just laughed")
@@ -116,7 +116,7 @@ S("25_they_lit", c, [A("nova", -1.2, 0, 60, "inLove", clips=[("reachForward", -6
   crowds=dancers(), sfx=[{"type": "bell_pop", "at": f}], punch=[W("lit up")], **GYM)
 c = W("Ash next")
 f = fr(W("Slap"), c)
-S("26_ash", c, [A("pip", -1.6, 0, 40, "angryFrown", faces=[(W("Nothing", 1), "deadpan")], clips=[("handUpQuick", W("Slap"))]), A("ash", 1.6, 0, -40, "deadpan", clips=[("handUpQuick", W("Slap"))])],
+S("26_ash", c, [A("pip", -1.6, 0, 40, "angryFrown", faces=[(W("Nothing", 1), "deadpan")], clips=[("handUpQuickL", W("Slap"))]), A("ash", 1.6, 0, -40, "deadpan", clips=[("handUpQuick", W("Slap"))])],
   med(0, 0, dist=11, y=4.2, shake=SHAKE_HIT(f)), vfx=[LIGHTS, {"type": "burst", "pos": [0, 6.0, 0.4], "color": "#ffffff", "at": f, "count": 8, "core": 1, "ringSize": 1.2, "light": 2}],
   crowds=dancers(), sound="hit", sfx=[{"type": "pop_b", "at": f}], **GYM)
 c = W("He looked relieved")
@@ -134,7 +134,7 @@ S("30_pockets", c, [A("theo", 11, -5, -50, "worried", clips=[("shyBehind", -10)]
   vfx=[LIGHTS, SNACKS], crowds=dancers("calm", 0.2), **GYM)
 TX, PXX = 2.0, -2.0     # the talk by the snack table
 c = W("High five", 1)
-S("31_high_five", c, [A("pip", PXX, 0, 30, "smug", clips=[("handUpQuick", -4)], talk=True)], close(PXX, 0, -1.0), vfx=[LIGHTS], **GYM)
+S("31_high_five", c, [A("pip", PXX, 0, 30, "smug", clips=[("handUpQuickL", -4)], talk=True)], close(PXX, 0, -1.0), vfx=[LIGHTS], **GYM)
 c = W("No he said")
 S("32_no", c, [A("theo", TX, 0, -30, "angryFrown", clips=[("shyBehind", -10)], talk=[W("No he said"), W("No he said")])], close(TX, 0, 1.0), vfx=[LIGHTS], sound="hit", punch=[W("No he said")], **GYM)
 c = W("Theo. Just one")
