@@ -35,14 +35,14 @@
   },
   {
    "proyecto": "rock-egg",
-   "estado": "subido",
+   "estado": "listo",
    "nota": "lote 15/12, formato academia/anime nuevo",
    "id": "Y9U7HZWpE1s",
    "publicar": "2026-12-20T16:00:00Z"
   },
   {
    "proyecto": "dim-star",
-   "estado": "subido",
+   "estado": "listo",
    "nota": "lote 15/12, formato academia/anime nuevo",
    "id": "uyM9Xn20b1w",
    "publicar": "2026-12-21T16:00:00Z"
@@ -63,7 +63,7 @@
   },
   {
    "proyecto": "warm-snowman",
-   "estado": "listo",
+   "estado": "espera",
    "nota": "lote 15/12, formato academia/anime nuevo"
   }
  ]
