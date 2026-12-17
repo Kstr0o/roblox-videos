@@ -96,6 +96,8 @@ jobs:
 
   pintar:
     needs: [plan, preparar]
+    # 16/12: aunque la escucha pare un vídeo, los demás se pintan (sin esto, un preparar fallido dejaba sin pintar todo el lote)
+    if: always() && needs.plan.outputs.hay == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
