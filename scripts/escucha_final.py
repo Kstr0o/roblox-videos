@@ -37,7 +37,7 @@ if os.path.exists(esc):
         letras = lambda t: re.sub(r"[^a-z]", "", t.lower())
         parecido = difflib.SequenceMatcher(None, letras(x["texto"]), letras(x.get("oido", ""))).ratio()
         if x["nota"] >= 1 and (x.get("avisos") or x.get("final", 0) > 0.3 or (x.get("wer", 0) > 0.25 and parecido < 0.9)):
-            problemas.append(f'trozo {x["trozo"]} dudoso ({x["nota"]}): "{x["texto"][:50]}" {x.get("avisos", [])}')
+            problemas.append(f'trozo {x["trozo"]} dudoso ({x["nota"]}): "{x["texto"][:50]}" wer {x.get("wer")} pal/s {x.get("pal_s")} hueco {x.get("hueco_max")} final {x.get("final")} {x.get("avisos", [])}')
 # (cada trozo dudoso que no para el vídeo sale igual en el informe de narration_escucha.json)
 # la mezcla: ¿se oye cada palabra por encima de la música y los efectos?
 from faster_whisper import WhisperModel

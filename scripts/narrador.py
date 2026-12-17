@@ -172,6 +172,25 @@ def _oir(w, y, sr):
     return [p for s in w.transcribe(y16, language='en', beam_size=5, word_timestamps=True)[0] for p in (s.words or [])]
 
 
+def bajar_final(z, sr):
+    """17/12 ("Nothing left." y "Not even round." salían como pregunta en todas las tomas): la última palabra se dice
+    más grave y un poco más lenta, como cae una afirmación. Se remuestrea el tramo final:
+    baja el tono en la misma proporción que lo alarga, sin cambiar nada más."""
+    r = min(1.4, _sube(z, sr))
+    # desde donde empieza lo que mide _sube (el último 15 % de tramos con voz), en el punto más callado de los 0,15 s
+    # de antes; no desde el último respiro, que en "left" es el cierre de la "t" y solo bajaba la "t" (17/12)
+    p = _f0(z, sr); vo = np.where(p > 0)[0]
+    if len(vo) <= 20:
+        return z
+    hop = int(0.01 * sr); a = vo[-max(1, int(len(vo) * 0.15))] * hop
+    e = [np.sqrt(np.mean(z[k:k + hop] ** 2)) for k in range(max(0, a - int(0.15 * sr)), a + 1, hop)]
+    ini = max(0, a - int(0.15 * sr)) + int(np.argmin(e)) * hop
+    cola = z[ini:]
+    n = int(len(cola) * r)
+    nueva = np.interp(np.linspace(0, len(cola) - 1, n), np.arange(len(cola)), cola).astype(np.float32)
+    return np.concatenate([z[:ini], nueva])
+
+
 def pulir(w, y, sr, texto, rehacer=None):
     """17/12 (el dueño oyó en los vídeos rehechos finales que suben, "Dad went as... pale" y "Clouds. Blue." pegado):
     se parte la toma elegida en frases por el punto más callado entre una y otra y se vuelve a montar:
@@ -213,6 +232,8 @@ def pulir(w, y, sr, texto, rehacer=None):
             otra = rehacer(txt)
             if otra is not None and otra[2]['wer'] <= 0.1 and _sube(otra[3], sr) < _sube(z, sr):
                 z = pulir(w, otra[3], sr, txt)
+        if not txt.rstrip().endswith('?') and _sube(z, sr) > 1.12:
+            z = bajar_final(z, sr)
         piezas.append(z)
     return np.concatenate([x for p in piezas for x in (p, np.zeros(int(sr * PAUSA_FRASE), dtype=np.float32))][:-1])
 
@@ -287,10 +308,13 @@ def narrar(texto, salida):
             if nota < mejor[0]:
                 mejor = (nota, 'por frases', info, y)
         y = pulir(w, mejor[3], sr, t, lambda f: mejor_de(f, 3)[0])
+        if not t.rstrip().endswith('?') and _sube(y, sr) > 1.1:
+            # el final del trozo sube frente al tono de todo el trozo (lo que mide la escucha), aunque la frase sola no
+            y = bajar_final(y, sr)
         nota, info = _nota(w, y, sr, t)
         mejor = (nota, mejor[1], info, y)
         informe.append({'trozo': i, 'texto': t, 'toma': mejor[1], 'nota': round(mejor[0], 2), **mejor[2]})
-        print(f"  escucha {i}: toma {mejor[1]} nota {mejor[0]:.2f} oído: {mejor[2]['oido'][:70]}", flush=True)
+        print(f"  escucha {i}: toma {mejor[1]} nota {mejor[0]:.2f} oído: {mejor[2]['oido'][:70]} | wer {mejor[2]['wer']} pal/s {mejor[2]['pal_s']} hueco {mejor[2]['hueco_max']} final {mejor[2]['final']} {mejor[2]['avisos']}", flush=True)
         if i: partes.append(np.zeros(int(sr * (PAUSA_PARRAFO if parrafo else PAUSA)), dtype=np.float32))
         partes.append(mejor[3])
     tmp = salida.replace('.wav', '_n.wav')
