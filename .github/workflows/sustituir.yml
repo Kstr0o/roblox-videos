@@ -39,3 +39,4 @@ jobs:
           pip install -q google-api-python-client google-auth
           N=${{ matrix.v.p }}; ls -la art/out
           python -c "import sys,json;sys.path.insert(0,'sa/motor');import subir;i=subir.subir(sys.argv[1],sys.argv[2],'4NQ1N',sys.argv[3]);print('SUBIDO',sys.argv[4],i,sys.argv[3])" art/out/$N.mp4 projects/$N/meta.json "${{ matrix.v.t }}" $N | tee -a $GITHUB_STEP_SUMMARY
+# reintento 19:45
