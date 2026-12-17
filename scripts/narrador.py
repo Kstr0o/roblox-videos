@@ -174,15 +174,17 @@ def _oir(w, y, sr):
 
 def bajar_final(z, sr):
     """17/12 ("Nothing left." y "Not even round." salían como pregunta en todas las tomas): la última palabra se dice
-    más grave y un poco más lenta, como cae una afirmación. Se remuestrea desde el último respiro (o los últimos 0,35 s):
+    más grave y un poco más lenta, como cae una afirmación. Se remuestrea el tramo final:
     baja el tono en la misma proporción que lo alarga, sin cambiar nada más."""
-    r = min(1.2, _sube(z, sr))
-    fr = int(sr * 0.01); e = np.array([np.sqrt(np.mean(z[k:k + fr] ** 2)) for k in range(0, len(z) - fr, fr)])
-    voz = np.percentile(e, 90) + 1e-6
-    ini = len(z) - int(sr * 0.35)
-    for k in range(len(e) - 1, max(0, len(e) - 80), -1):   # último hueco de 40 ms en los 0,8 s finales
-        if k >= 4 and (e[k - 4:k] < voz * 0.05).all() and k * fr < len(z) - int(sr * 0.1):
-            ini = k * fr; break
+    r = min(1.4, _sube(z, sr))
+    # desde donde empieza lo que mide _sube (el último 15 % de tramos con voz), en el punto más callado de los 0,15 s
+    # de antes; no desde el último respiro, que en "left" es el cierre de la "t" y solo bajaba la "t" (17/12)
+    p = _f0(z, sr); vo = np.where(p > 0)[0]
+    if len(vo) <= 20:
+        return z
+    hop = int(0.01 * sr); a = vo[-max(1, int(len(vo) * 0.15))] * hop
+    e = [np.sqrt(np.mean(z[k:k + hop] ** 2)) for k in range(max(0, a - int(0.15 * sr)), a + 1, hop)]
+    ini = max(0, a - int(0.15 * sr)) + int(np.argmin(e)) * hop
     cola = z[ini:]
     n = int(len(cola) * r)
     nueva = np.interp(np.linspace(0, len(cola) - 1, n), np.arange(len(cola)), cola).astype(np.float32)
