@@ -68,7 +68,7 @@ S("09_polish", c, [A("mom", -1.5, -4.4, 20, "happyArcs", clips=[("reachForward",
 c = W("Rocks are just eggs")
 S("10_patience", c, [A("mom", -1.5, -4.4, 30, "dotSmile", talk=[W("Rocks are"), W("patience")])], close(-1.5, -4.4, 1.0), vfx=HEARTH, punch=[W("patience")], **HOME)
 c = W("Two strange things")
-S("11_warm", c, [A("pip", 1.6, -5.4, -70, "blank", faces=[(W("always warm"), "starStruck")], clips=[("reachForward", -6)])], cam((3.0, 4.4, 3.4), (-0.2, 2.8, -5.6), (2.4, 4.2, 2.4), (-0.2, 2.8, -5.6), 40),
+S("11_warm", c, [A("pip", 1.6, -5.4, -70, "blank", faces=[(W("always warm"), "starStruck")], clips=[("reachForward", -6)])], cam((-4.6, 4.4, -0.8), (0.4, 3.0, -5.6), (-4.0, 4.2, -1.4), (0.4, 3.0, -5.6), 42),
   vfx=HEARTH[:1] + [rock(-0.6, -6, y=1.45, glow=0.25), {"type": "steam", "pos": [-0.6, 3.4, -6], "count": 6, "spread": 0.8, "rise": 0.03, "size": 0.6, "color": "#ffe0c0", "opacity": 0.25}],
   punch=[W("warm")], **HOME)
 c = W("And every time I picked")
@@ -114,7 +114,7 @@ c = W("I could have thrown")
 S("26_didnt", c, [A("pip", 0, 3.2, 180, "angryFrown", faces=[(W("I didn't"), "deadpan")])], close(0, 3.2, -1.0, face=180), vfx=[rock(0.6, 1.8, glow=0.7)], **HALL)
 c = W("I just knocked on it")
 f1 = fr(W("Three times"), c)
-S("27_knock", c, [A("pip", 0, 3.4, 180, "neutralTalk", clips=[("reachForward", W("knocked"))])], cam((3.4, 3.4, -1.4), (0.3, 1.6, 2.6), (3.0, 3.2, -2.0), (0.3, 1.6, 2.6), 40),
+S("27_knock", c, [A("pip", 0, 3.4, 180, "neutralTalk", clips=[("reachForward", W("knocked"))])], cam((4.6, 4.2, -4.4), (0.3, 2.6, 2.4), (4.0, 4.0, -3.8), (0.3, 2.6, 2.4), 44),
   vfx=[rock(0.6, 1.8, glow=0.7)], sfx=[{"type": "pop_b", "word": W("knocked")}, {"type": "pop_b", "word": W("Three times")}, {"type": "pop_b", "word": W("Like a door")}], punch=[W("Three times")], **HALL)
 c = W("The cups on every table")
 f = fr(W("crown"), c)

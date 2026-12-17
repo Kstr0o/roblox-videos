@@ -68,7 +68,7 @@ c = W("Everyone laughed")
 S("08_laughed", c, [A("dax", -2.6, 4, 60, "laugh", clips=[("pointSide", -4)]), A("pia", 5, 2, -40, "laugh")], med(1, 4, dist=14, y=4.0), vfx=[cat_shadow(1.5, 6)], crowds=[{"palette": "water", "count": 16, "area": [-14, -2, 14, 0], "facing": 0, "cheer": 0.6, "mood": "cheer", "seed": 3}],
   sound="hit", sfx=[{"type": "crowd_cheer", "dur": "shot", "gain": -8}], **SCHOOL)
 c = W("Dax put his foot")
-S("09_tail", c, [A("dax", 3.6, 7.2, -60, "evilGrin", faces=[(W("Here, kitty"), "smug")], talk=[W("Here, kitty"), W("kitty")])], cam((7, 4.4, 15), (2.4, 2.4, 7.2), (6.4, 4.2, 14), (2.4, 2.4, 7.2), 44),
+S("09_tail", c, [A("dax", 3.6, 7.2, -60, "evilGrin", faces=[(W("Here, kitty"), "smug")], talk=[W("Here, kitty"), W("kitty")])], cam((-3.6, 4.6, 12.4), (2.6, 2.8, 6.4), (-3.0, 4.4, 11.6), (2.6, 2.8, 6.4), 46),
   vfx=[cat_shadow(1.5, 6)], sfx=[{"type": "pop_b", "word": W("foot")}], punch=[W("Here, kitty")], **SCHOOL)
 c = W("At home, Mom")
 S("10_mom", c, [A("mom", 0, -3, 10, "dotSmile", clips=[("shrugOut", W("shrugged"))])], cam((2, 4.8, 9), (0, 3.8, -3), (1.6, 4.8, 7.8), (0, 3.8, -3), 42), set="livingRoom", lookName="GOLDEN_HOUR",
@@ -131,7 +131,7 @@ S("33_back", c, [], cam((0, 6, 8), (0, 8, -40), (0, 6, 6), (0, 8, -40), 50), vfx
 c = W("The lights came back")
 S("34_lights", c, [A("pip", 0, -6, 10, "dotSmile", faces=[(W("like nothing happened"), "smug")])], med(0, -6, dist=11, y=4.0), vfx=[LAMPS(), cat_shadow(0.8, -6)], sound="hit", sfx=[{"type": "bell_pop", "at": 2}], **WOODS)
 c = W("Dax didn't say")
-S("35_foot_off", c, [A("dax", 3.6, 7.2, -60, "awkward", faces=[(W("For good"), "blushing")])], cam((7, 4.4, 15), (2.4, 2.4, 7.2), (6.4, 4.2, 14), (2.4, 2.4, 7.2), 44), vfx=[cat_shadow(1.5, 6), LAMPS()], punch=[W("For good")], **WOODS)
+S("35_foot_off", c, [A("dax", 3.6, 7.2, -60, "awkward", faces=[(W("For good"), "blushing")])], cam((-3.6, 4.6, 12.4), (2.6, 2.8, 6.4), (-3.0, 4.4, 11.6), (2.6, 2.8, 6.4), 46), vfx=[cat_shadow(1.5, 6), LAMPS()], punch=[W("For good")], **WOODS)
 c = W("Now my cat sleeps")
 S("36_now", c, [A("pip", 0, -4, 20, "dotSmile", clips=[("sit", -10)])], cam((3, 4.2, 4), (0, 2.4, -5), (2.6, 4.0, 3.2), (0, 2.2, -5), 42), set="bedroom", lookName="NIGHT_BLUE",
   vfx=[props(box((1.8, 0.3, -3.6), (1.0, 0.6, 1.6), K), box((1.8, 0.7, -2.7), (0.9, 0.7, 0.7), K)), {"type": "eyes", "count": 1, "box": [0.1, 0.1, 0.1], "centre": [1.8, 0.8, -2.3], "color": GLOW}],

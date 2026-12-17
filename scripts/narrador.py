@@ -18,6 +18,7 @@ import numpy as np, soundfile as sf
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOMAS, BUENA = 6, 0.15
 PAUSA, PAUSA_PARRAFO = 0.24, 0.36  # segundos entre trozos (antes de acelerar)
+PAUSA_FRASE = 0.3  # entre frases dentro de un trozo (17/12: tras acelerar quedan ~0,2 s)
 _ABREV = re.compile(r'\b(Mr|Mrs|Ms|Dr|St|Mt|Jr|Sr|vs)\.$')
 
 
@@ -94,8 +95,8 @@ def pausa_real(y, sr, a, b):
     return mx * 0.02
 
 
-def _frases_oidas(texto, pal, y, sr):
-    """Mira cada frase del trozo con los tiempos de palabra de whisper. Devuelve (penalización, avisos)."""
+def _tiempos(texto, pal):
+    """Tiempos (inicio, fin) de cada palabra del guion según whisper (None si no se oyó), si acaba frase y si lleva coma."""
     import difflib
     frases = frases_de(texto)
     guion, fin_frase, frases_texto = [], [], []
@@ -110,13 +111,25 @@ def _frases_oidas(texto, pal, y, sr):
     for tag, i0, i1, j0, j1 in difflib.SequenceMatcher(None, guion, [w for w, _, _ in plano], autojunk=False).get_opcodes():
         if tag == 'equal':
             for k in range(i1 - i0): t[i0 + k] = plano[j0 + k][1:]
+    return frases, guion, t, fin_frase, [bool(re.search(r'[,;:—–-]$', x)) for x in frases_texto]
+
+
+def _sube(y, sr):
+    """Cuánto sube el tono al final (últimos 15 % de tramos con voz frente a la mediana)."""
+    p = _f0(y, sr); vo = np.where(p > 0)[0]
+    return float(np.median(p[vo[-max(1, int(len(vo) * 0.15)):]]) / np.median(p[vo])) if len(vo) > 20 else 1.0
+
+
+def _frases_oidas(texto, pal, y, sr):
+    """Mira cada frase del trozo con los tiempos de palabra de whisper. Devuelve (penalización, avisos)."""
+    frases, guion, t, fin_frase, coma = _tiempos(texto, pal)
     pen, avisos = 0.0, []
     for i in range(len(guion) - 1):
         if t[i] is None or t[i + 1] is None: continue
         hueco = pausa_real(y, sr, t[i][1], t[i + 1][0])
         if fin_frase[i] and hueco < 0.1:  # antes de acelerar: tras x1,3 quedan unos 0,075 s
             pen += 0.6; avisos.append(f'frases pegadas: "{guion[i]} | {guion[i + 1]}"')
-        elif not fin_frase[i] and not re.search(r'[,;:—–-]$', frases_texto[i]) and hueco > 0.35:
+        elif not fin_frase[i] and not coma[i] and hueco > 0.35:
             pen += 0.6; avisos.append(f'corte en mitad de frase: "{guion[i]} ... {guion[i + 1]}" ({hueco:.2f} s)')
     # final de cada afirmación: el tono de su última palabra no debe subir sobre el de la frase
     p = _f0(y, sr); ini = 0
@@ -130,6 +143,72 @@ def _frases_oidas(texto, pal, y, sr):
         if len(todo) > 20 and len(ult) > 4 and np.median(ult) / np.median(todo) > 1.12:
             pen += 0.5; avisos.append(f'afirmación que sube al final: "{f[-40:]}"')
     return pen, avisos
+
+
+def _silencio(y, sr, a, b):
+    """(inicio, fin) en muestras del silencio más largo entre a-0,3 s y b+0,3 s (mismo criterio que pausa_real)."""
+    i0, i1 = max(0, int((a - 0.3) * sr)), min(len(y), int((b + 0.3) * sr))
+    w = int(sr * 0.02); n = (i1 - i0) // w
+    if n < 2: return i0, i0
+    e = np.sqrt(np.mean(y[i0:i0 + n * w].reshape(-1, w) ** 2, axis=1))
+    voz = np.percentile(np.abs(y), 99) + 1e-6
+    mejor, ini = (0, 0), None
+    for k, x in enumerate(list(e) + [1e9]):
+        if x < voz * 0.03:
+            ini = k if ini is None else ini
+        elif ini is not None:
+            if k - ini > mejor[1] - mejor[0]: mejor = (ini, k)
+            ini = None
+    return i0 + mejor[0] * w, i0 + mejor[1] * w
+
+
+def _recortar(y, sr):
+    nz = np.where(np.abs(y) > 0.01)[0]
+    return y[max(0, nz[0] - int(sr * 0.06)):nz[-1] + int(sr * 0.06)] if len(nz) else y
+
+
+def _oir(w, y, sr):
+    y16 = np.interp(np.arange(0, len(y), sr / 16000), np.arange(len(y)), y).astype(np.float32)
+    return [p for s in w.transcribe(y16, language='en', beam_size=5, word_timestamps=True)[0] for p in (s.words or [])]
+
+
+def pulir(w, y, sr, texto, rehacer=None):
+    """17/12 (el dueño oyó en los vídeos rehechos finales que suben, "Dad went as... pale" y "Clouds. Blue." pegado):
+    se parte la toma elegida en frases por el punto más callado entre una y otra y se vuelve a montar:
+      - cada frase separada de la siguiente por PAUSA_FRASE de silencio (nunca pegadas),
+      - los silencios de más de 0,12 s en mitad de frase (sin coma) se quedan en 0,06 s,
+      - si una afirmación sube al final, se dice esa frase sola (rehacer) y se usa la toma que no sube."""
+    frases, guion, t, fin, coma = _tiempos(texto, _oir(w, y, sr))
+    # cortes entre frases (solo donde whisper oyó las dos palabras de alrededor)
+    cortes, i0 = [], 0
+    limites = [i for i in range(len(guion) - 1) if fin[i]]
+    for nf, i in enumerate(limites):
+        if t[i] is None or t[i + 1] is None:
+            continue
+        a, b = int((t[i][1] - 0.1) * sr), int((t[i + 1][0] + 0.1) * sr)
+        fr = int(sr * 0.01); e = [np.sqrt(np.mean(y[k:k + fr] ** 2)) for k in range(max(0, a), max(a + fr, b), fr)]
+        cortes.append((max(0, a) + int(np.argmin(e)) * fr, nf + 1, i + 1))
+    trozos, ini_s, ini_f, ini_w = [], 0, 0, 0
+    for c, nf, iw in cortes + [(len(y), len(frases), len(guion))]:
+        trozos.append([y[ini_s:c], ini_s, ' '.join(frases[ini_f:nf]), list(range(ini_w, iw))])
+        ini_s, ini_f, ini_w = c, nf, iw
+    piezas = []
+    for z, off, txt, ws in trozos:
+        # silencios largos en mitad de frase, de atrás adelante para no mover los tiempos que quedan por mirar
+        for i in reversed(ws[:-1]):
+            if fin[i] or coma[i] or t[i] is None or t[i + 1] is None:
+                continue
+            s0, s1 = _silencio(z, sr, t[i][1] - off / sr, t[i + 1][0] - off / sr)
+            if s1 - s0 > 0.12 * sr:
+                quita = s1 - s0 - int(0.06 * sr); m = s0 + int(0.03 * sr)
+                z = np.concatenate([z[:m], z[m + quita:]])
+        z = _recortar(z, sr)
+        if rehacer and len(frases_de(txt)) == 1 and not txt.rstrip().endswith('?') and _sube(z, sr) > 1.12:
+            otra = rehacer(txt)
+            if otra is not None and otra[2]['wer'] <= 0.1 and _sube(otra[3], sr) < _sube(z, sr):
+                z = pulir(w, otra[3], sr, txt)
+        piezas.append(z)
+    return np.concatenate([x for p in piezas for x in (p, np.zeros(int(sr * PAUSA_FRASE), dtype=np.float32))][:-1])
 
 
 def _nota(w, y, sr, texto):
@@ -201,6 +280,9 @@ def narrar(texto, salida):
             nota, info = _nota(w, y, sr, t)
             if nota < mejor[0]:
                 mejor = (nota, 'por frases', info, y)
+        y = pulir(w, mejor[3], sr, t, lambda f: mejor_de(f, 3)[0])
+        nota, info = _nota(w, y, sr, t)
+        mejor = (nota, mejor[1], info, y)
         informe.append({'trozo': i, 'texto': t, 'toma': mejor[1], 'nota': round(mejor[0], 2), **mejor[2]})
         print(f"  escucha {i}: toma {mejor[1]} nota {mejor[0]:.2f} oído: {mejor[2]['oido'][:70]}", flush=True)
         if i: partes.append(np.zeros(int(sr * (PAUSA_PARRAFO if parrafo else PAUSA)), dtype=np.float32))
