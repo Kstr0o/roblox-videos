@@ -29,7 +29,7 @@ export const squareXZ = (pos: THREE.BufferAttribute | THREE.InterleavedBufferAtt
   }
 };
 
-export const buildHair = (style: HairStyle, color: string, anime = false) => {
+export const buildHair = (style: HairStyle, color: string, anime = false, streaks?: string) => {
   const grp = new THREE.Group();
   if (style === "bald") return grp;
   // anime heads are squared below: a dome with few faces would sag between its corners there, so give it more faces
@@ -69,7 +69,7 @@ export const buildHair = (style: HairStyle, color: string, anime = false) => {
     // anime style (14/12): chunky tilted blocks around the bigger rounded-square head (half-width 0.62). The face stays clear below y 0.86
     case "blockSpiky": case "blockSwept": case "blockLong": {
       const m2 = new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
-      const dark = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(0.72), roughness: 0.7 });
+      const dark = new THREE.MeshStandardMaterial({ color: streaks ? new THREE.Color(streaks) : new THREE.Color(color).multiplyScalar(0.72), roughness: 0.7 }); // shaded blocks, or streaks
       add(grp, box, m2, [0, 1.06, -0.04], [0, 0, 0], [1.36, 0.36, 1.36]);                          // skull cap
       add(grp, box, m2, [0, 0.62, -0.5], [0, 0, 0], [1.34, 0.9, 0.4]);                             // back of the head
       for (const sx of [-1, 1]) add(grp, box, m2, [sx * 0.64, 0.74, -0.12], [0, 0, 0], [0.14, 0.62, 0.86]); // sides

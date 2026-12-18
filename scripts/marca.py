@@ -17,7 +17,7 @@ def texto(im, xy, s, size, fill, anchor="mm", sombra=10):
 
 b = Image.open(banner).convert("RGBA").resize((2560, 1440), Image.LANCZOS)
 # YouTube enseña en todos los aparatos solo la franja central 1546x423 (x 507..2053, y 508..931)
-x = 930
+x = 895  # 18/12: la cabeza anime de pip es mas ancha, el titulo se aparta un poco
 texto(b, (x, 690), nombre, 92, (255, 255, 255, 255))
 texto(b, (x, 790), frase, 40, (255, 216, 59, 255))
 b.convert("RGB").save(f"{out}/banner.jpg", quality=92)
