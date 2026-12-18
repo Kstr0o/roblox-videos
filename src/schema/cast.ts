@@ -32,7 +32,7 @@ const torso = z.discriminatedUnion("kind", [
 
 export const characterDef = z.object({
   skin: hex,
-  hair: z.object({ style: z.enum(HAIR_STYLES), color: hex }).strict(),
+  hair: z.object({ style: z.enum(HAIR_STYLES), color: hex, /** block styles only: colour of the streaks (the shaded blocks) */ streaks: hex.optional() }).strict(),
   outfit: z.object({
     torso,
     sleeves: z.object({ color: hex, length: z.number().min(0).max(1).optional(), cuff: hex.optional() }).strict().optional(),

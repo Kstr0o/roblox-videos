@@ -41,8 +41,10 @@ lo de este canal:
        `"silencio"` antes del remate; lista y formato en `musica/LEEME.md`. Nunca el pad sintético por defecto ni la
        misma base en dos historias seguidas si hay más de una aprobada.
      - Protagonista fijo del canal: el narrador lleva SIEMPRE el aspecto de `pip` de `projects/marca-perfil/cast.json`
-       (la foto de perfil: moño verde azulado, camiseta amarilla, puños y pantalón azul marino), copiado tal cual en el
-       `cast.json` de cada historia, aunque cambie su nombre. Ningún otro personaje lleva camiseta amarilla ni ese moño.
+       (la foto de perfil: chico, pelo corto de punta rojo con mechas naranjas "de fuego" -`blockSpiky` con `streaks`-,
+       camiseta amarilla, puños y pantalón azul marino), copiado tal cual en el `cast.json` de cada historia, aunque
+       cambie su nombre. Pip es un CHICO (18/12, pedido del dueño): en los guiones, si alguien habla de él, "he/him/boy".
+       Ningún otro personaje lleva camiseta amarilla ni pelo rojo con mechas naranjas.
      - Después del 22/12, no antes: probar una "Part 1" cortada en la palabra clave con la parte 2 al día siguiente.
    - **Estilo academia (15/12, pedido del dueño): variar, nunca calcar la referencia.** Las piezas visuales del
      catálogo (sección 9: caras anime, uniformes, pulsera con cifra, círculos, rayos, arena) son una caja de

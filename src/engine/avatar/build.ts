@@ -86,7 +86,7 @@ export class Avatar {
     if (anime) { this.faceOpts = { iris: def.eyeColor ?? "#6a4a2a", lashes: def.lashes, mustache: def.mustache }; this.head.scale.set(1.3, 1.2, 1.22); this.headMat.roughness = 0.6; }
     else if (def.mustache) this.faceOpts = { mustache: def.mustache };
     this.head.add(shadow(new THREE.Mesh(anime ? squareHeadGeometry() : headGeometry(), this.headMat)));
-    this.head.add(buildHair(def.hair.style, def.hair.color, anime));
+    this.head.add(buildHair(def.hair.style, def.hair.color, anime, def.hair.streaks));
     this.lean.add(this.head);
     this.addExtras(def, shadow);
     this.setExpression(expression);

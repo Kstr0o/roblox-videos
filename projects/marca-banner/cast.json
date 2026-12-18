@@ -1,5 +1,5 @@
 {
-  "pip":    { "skin": "#d9a27a", "hair": { "style": "bun", "color": "#2a6f6a" },
+  "pip":    { "style": "anime", "eyeColor": "#d9962a", "skin": "#d9a27a", "hair": { "style": "blockSpiky", "color": "#c8241c", "streaks": "#ff8c1a" },
               "outfit": { "torso": { "kind": "plain", "color": "#f2c230" },
                           "sleeves": { "color": "#f2c230", "cuff": "#2b3a67" }, "legs": { "color": "#2b3a67", "shoes": "#141826" } } },
   "nana":   { "skin": "#b98562", "hair": { "style": "tufts", "color": "#e6e2da" },
