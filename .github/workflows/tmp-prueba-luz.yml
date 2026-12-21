@@ -1,0 +1,78 @@
+# TEMPORAL (21/12): pinta projects/prueba-luz con la voz del canal y deja el MP4 en esta rama. Se borra antes del PR.
+name: TMP prueba luz
+on:
+  push:
+    branches: [claude/project-thread-11r2ld]
+    paths: ['.github/workflows/tmp-prueba-luz.yml']
+permissions:
+  contents: write
+env: { P: projects/prueba-luz, N: prueba-luz }
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: Kstr0o/shorts-auto, path: sa, sparse-checkout: "motor\nvoz\nassets/voz" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Dependencias
+        run: |
+          for k in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break; sleep 20; done
+          npm install --no-audit --no-fund && npm rebuild esbuild
+          python -m venv .venv && .venv/bin/pip install -q -r requirements.txt supertonic==1.3.1 soundfile
+          .venv/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu qwen-tts || echo "qwen no disponible"
+      - name: Voz, montaje, escucha
+        run: |
+          .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav energia 1.38
+          .venv/bin/python scripts/align.py $P/audio/narration.wav $P/script.txt $P/words.json
+          python3 $P/make_story.py
+          python3 scripts/camara_check.py $P
+          python3 scripts/luz_check.py $P
+          npx tsx scripts/build-video.ts $P
+          python3 -c "import json;p='$P/final.json';d=json.load(open(p));d['scale']=1;json.dump(d,open(p,'w'))"
+          mkdir -p public/audio
+          .venv/bin/python scripts/mix_audio.py $P/audio/narration.wav $P/words.json public/audio/$N.wav --sounds $P/sounds.json --sfx-dir sfx --meta $P/meta.json
+          .venv/bin/python scripts/escucha_final.py $P public/audio/$N.wav | tee -a $GITHUB_STEP_SUMMARY || true
+          npx remotion compositions src/index.ts --props=$P/final.json --gl=swangle | grep -E '^\s*Final\s' | grep -oE '[0-9]+x[0-9]+\s+[0-9]+' | awk '{print $2}' | head -1 > $P/frames.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: prep, retention-days: 2, path: "projects/prueba-luz\npublic/audio/prueba-luz.wav" }
+  pintar:
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      matrix: { i: [0, 1, 2, 3, 4, 5] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/download-artifact@v4
+        with: { name: prep }
+      - run: |
+          npm install --no-audit --no-fund && npm rebuild esbuild
+          F=$(cat $P/frames.txt); S=$(( (F + 5) / 6 )); A=$(( ${{ matrix.i }} * S )); B=$(( A + S - 1 )); [ $B -ge $F ] && B=$(( F - 1 ))
+          mkdir -p out
+          npx remotion render src/index.ts Final out/trozo_${{ matrix.i }}.mp4 --props=$P/final.json --frames=$A-$B --muted --gl=swangle --crf=16 --concurrency=2 --timeout=300000
+      - uses: actions/upload-artifact@v4
+        with: { name: "trozo_${{ matrix.i }}", retention-days: 2, path: "out/trozo_*.mp4" }
+  juntar:
+    needs: pintar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: prep }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "trozo_*", path: out, merge-multiple: true }
+      - run: |
+          for k in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break; sleep 20; done
+          ls out/trozo_*.mp4 | sort -t_ -k2 -n | sed "s#^#file '$PWD/#; s#\$#'#" > lista.txt
+          mkdir -p tmp-prueba
+          ffmpeg -v error -f concat -safe 0 -i lista.txt -i public/audio/$N.wav -map 0:v -map 1:a -c:v libx264 -crf 22 -preset medium -af apad -c:a aac -b:a 160k -shortest tmp-prueba/$N.mp4
+          cp $P/audio/narration_escucha.json $P/escucha_final.json $P/words.json tmp-prueba/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tmp-prueba && git commit -m "TMP: prueba-luz pintada" && git push

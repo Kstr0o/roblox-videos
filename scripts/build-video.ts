@@ -115,7 +115,7 @@ const castPath = path.join(dir, "cast.json");
 const cast = fs.existsSync(castPath) ? JSON.parse(fs.readFileSync(castPath, "utf8")) : undefined;
 const file = shotsFile.parse({ fps: FPS, width: story.width ?? 720, height: story.height ?? 960, shots, cast });
 for (const s of file.shots) for (const a of s.actors) if (cast && !cast[a.character]) throw new Error(`shot ${s.id}: character "${a.character}" is not in cast.json (${Object.keys(cast).join(", ")})`);
-fs.writeFileSync(path.join(dir, "final.json"), JSON.stringify({ shots: file, captions, audio: story.audio, ...(story.captionStyle ? { captionStyle: story.captionStyle } : {}) }, null, 1));
+fs.writeFileSync(path.join(dir, "final.json"), JSON.stringify({ shots: file, captions, audio: story.audio, ...(story.captionStyle ? { captionStyle: story.captionStyle } : {}), ...(story.hud?.length ? { hud: story.hud.map((h: any) => ({ f: frameOf(h.word), dur: Math.round((h.seconds ?? 1.6) * FPS), title: h.title, value: h.value, ...Object.fromEntries(['color', 'value2', 'color2', 'valueColor'].filter((k) => h[k]).map((k) => [k, h[k]])) })) } : {}) }, null, 1));
 sounds.sort((a, b) => a.t - b.t);
 fs.writeFileSync(path.join(dir, "sounds.json"), JSON.stringify(sounds, null, 1));
 const lens = shots.map((s: any) => s.frames / FPS);

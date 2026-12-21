@@ -4,7 +4,7 @@ Use: from historia_kit import *; init(__file__) ... S(...) ... finish("name", na
 import json, math, os, re
 
 norm = lambda s: re.sub(r"[^a-z0-9']", "", s.lower().replace("’", "'"))
-HERE, TOK, WORDS, shots = None, [], None, []
+HERE, TOK, WORDS, shots, huds = None, [], None, [], []
 
 
 def init(make_story_file):
@@ -14,6 +14,7 @@ def init(make_story_file):
     wp = os.path.join(HERE, "words.json")
     WORDS = json.load(open(wp, encoding="utf-8"))["words"] if os.path.exists(wp) else None
     shots.clear()
+    huds.clear()
 
 
 def W(phrase, nth=0, after=0):
@@ -81,6 +82,30 @@ def med(x, z, side=0.0, push=0.15, y=3.9, dist=13.5, fov=44, shake=None, face=0)
     return cam(p0, (x, y, z), p1, (x, y, z), fov, shake)
 
 
+def drone(x, z, face=0, high=70, back=90, land=42, dist=13.5, y=3.9, fov=50, ahead=40):
+    """plano 0 aereo (21/12): starts high over the whole set looking at the world beyond the hero, and dives onto a
+    medium shot of the hero at (x, z) by frame `land` (42 = 1.4 s, so the hero is big and clear before 1.5 s)"""
+    r = math.radians(face)
+    dx, dz = math.sin(r), math.cos(r)
+    keys = [{"f": 0, "pos": [x + dx * back, high, z + dz * back], "target": [x - dx * ahead, 0, z - dz * ahead]},
+            {"f": land, "pos": [x + dx * dist, y + 0.8, z + dz * dist], "target": [x, y, z], "ease": "easeInOutSine"},
+            {"u": 1, "pos": [x + dx * dist * 0.88, y + 0.8, z + dz * dist * 0.88], "target": [x, y, z]}]
+    return {"fov": fov, "keys": keys}
+
+
+HUD_OK, HUD_DANGER, HUD_MAGIC, HUD_INFO = "#5CFF8A", "#FF4A3A", "#C07AFF", "#FFD83B"
+
+
+def hud(phrase, title, value, color=None, seconds=1.6, nth=0, value2=None, color2=None, valueColor=None):
+    """game-style card over the picture (21/12) from the first word of `phrase`: small title, big value, optional second
+    line. The colour says what is happening: HUD_OK good, HUD_DANGER danger, HUD_MAGIC magic, HUD_INFO (default) info"""
+    h = {"word": W(phrase, nth), "title": title, "value": value, "seconds": seconds}
+    for k, v in (("color", color), ("value2", value2), ("color2", color2), ("valueColor", valueColor)):
+        if v:
+            h[k] = v
+    huds.append(h)
+
+
 SHAKE_HIT = lambda f: [{"f0": f, "f1": f + 14, "ampDeg": [0.5, 0.9], "mode": "alt", "decay": 0.74}]
 RUMBLE = lambda f, n=50: [{"f0": f, "f1": f + n, "ampDeg": [0.3, 0.6], "mode": "alt", "bursts": 3}]
 
@@ -121,5 +146,7 @@ def finish(name, names=(), keys=(), endHold=40):
         K += list(range(i, i + len(ph.split())))
     story = {"audio": f"audio/{name}.wav", "width": 720, "height": 1280, "captionStyle": "gold", "names": list(names), "sfx": [],
              "keywords": sorted(set(K)), "endHoldFrames": endHold, "shots": shots}
+    if huds:
+        story["hud"] = huds
     json.dump(story, open(os.path.join(HERE, "story.json"), "w", encoding="utf-8"), indent=1)
     print(len(shots), "shots,", len(TOK), "words")

@@ -4,12 +4,14 @@ import React from "react";
 import { AbsoluteFill, Audio, staticFile } from "remotion";
 import { CanvasHost } from "./CanvasHost";
 import { Captions, type Caption } from "./Captions";
+import { HudCards, type HudCard } from "./HudCards";
 
-export type FinalProps = { shots: Record<string, unknown>; captions: Caption[]; audio?: string; scale?: number; captionStyle?: "gold" };
+export type FinalProps = { shots: Record<string, unknown>; captions: Caption[]; audio?: string; scale?: number; captionStyle?: "gold"; hud?: HudCard[] };
 
-export const Final: React.FC<FinalProps> = ({ shots, captions, audio, scale, captionStyle }) => (
+export const Final: React.FC<FinalProps> = ({ shots, captions, audio, scale, captionStyle, hud }) => (
   <AbsoluteFill style={{ background: "#000" }}>
     <CanvasHost program="reel" props={shots} scale={scale} />
+    {hud?.length ? <HudCards cards={hud} /> : null}
     <Captions captions={captions} variant={captionStyle} />
     {audio ? <Audio src={staticFile(audio)} /> : null}
   </AbsoluteFill>
