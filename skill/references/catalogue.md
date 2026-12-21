@@ -257,7 +257,7 @@ The hit and whoosh are synthesised. Recordings come from `scripts/sfx_fetch.py` 
 
 ## 8. Camera recipes
 
-- **Aerial opening (21/12):** `drone(x, z)` in `historia_kit.py`: from 70 up and 90 back, looking over the set, it dives onto a medium shot of the hero by frame 42 (1.4 s), then creeps in.
+- **Aerial opening (21/12):** `drone(x, z)` in `historia_kit.py`: from 38 up and 50 back, looking over the set (higher only on big sets such as `aerialKingdoms`: the small sets end in a fog band), it dives onto a medium shot of the hero by frame 42 (1.4 s), then creeps in.
 Every recipe is two or three keys. `H` = the subject's head position, about [x, 4.3, z] for a standing avatar.
 
 | Move | Keys | Use for |

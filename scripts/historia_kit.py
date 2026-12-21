@@ -82,7 +82,7 @@ def med(x, z, side=0.0, push=0.15, y=3.9, dist=13.5, fov=44, shake=None, face=0)
     return cam(p0, (x, y, z), p1, (x, y, z), fov, shake)
 
 
-def drone(x, z, face=0, high=70, back=90, land=42, dist=13.5, y=3.9, fov=50, ahead=40):
+def drone(x, z, face=0, high=38, back=50, land=42, dist=13.5, y=3.9, fov=50, ahead=25):
     """plano 0 aereo (21/12): starts high over the whole set looking at the world beyond the hero, and dives onto a
     medium shot of the hero at (x, z) by frame `land` (42 = 1.4 s, so the hero is big and clear before 1.5 s)"""
     r = math.radians(face)
