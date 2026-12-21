@@ -88,6 +88,20 @@ lo de este canal:
        nivel es fijo: escenario, reparto y forma de mostrar el poder cambian en cada historia.
        Para que el render llegue a su hora: sacudidas de cámara largas solo con `motionBlur` en los 5 primeros
        fotogramas de cada golpe (ver catálogo, sección 9); sin eso un plano tarda 3 o 4 veces más.
+   - **Luz, plano 0 y tarjetas (21/12, OK del dueño; 9 historias de referencia medidas segundo a segundo).** Nota en el vault:
+     `Juegos/Referencias Roblox/2026-12-21 - calidad visual historias (tanda 8 videos).md`.
+     - **Día por defecto:** fuera, `DAY_BLUE` (cielo azul con nubes, sol duro, calima azul a lo lejos); dentro,
+       `INTERIOR_BRIGHT`. La noche y los `look()` oscuros, solo donde la historia da miedo o es de noche de verdad.
+     - **La luz cuenta la historia:** el giro cambia la luz (`SKY_RED` cuando el mundo entero se vuelve contra pip,
+       `BLACKOUT_RED` si se apaga todo, `NIGHT_BLUE` si se queda fuera de noche, `PAST_GRAY` para un recuerdo o una leyenda).
+     - **Plano 0 aéreo** en la mayoría: `drone(x, z)` de `historia_kit` enseña el sitio entero desde arriba y cae sobre pip
+       antes de 1,5 s (la regla de pip grande y claro sigue valiendo). Mejor en sets grandes de exterior.
+     - **Tarjetas de videojuego** para cifras, rangos, avisos y objetivos: `hud(frase, título, valor)` (dura 1,6 s, se
+       pinta en el tercio de arriba). El color dice qué pasa: `HUD_INFO` (dorado), `HUD_OK` (verde, algo bueno),
+       `HUD_DANGER` (rojo: castigo, límite, aviso), `HUD_MAGIC` (violeta); `value2` añade una segunda línea de otro color
+       ("LEVEL 28,821" en verde y "LIMIT: 10,000" en rojo). Como mucho una cada ~10 s; no sustituye a los carteles del mundo.
+     - `python3 scripts/luz_check.py projects/<nombre>` tiene que dar OK (30 % de planos de día como mínimo y una luz nueva
+       en el último 40 %). Con el vídeo pintado, `--video` mide el brillo: media 100-150 y el 10 % más claro por encima de 130.
 3. **Por cada historia**, en `projects/<nombre>/`: `script.txt` (pasa `scripts/script_check.py` sin ningún CHECK),
    `cast.json`, `story.json` (escrito con un generador como `skill/references/long-story-example.py`) y `meta.json`:
    ```json
@@ -109,6 +123,7 @@ lo de este canal:
    frase, y la afirmación que sube se dice sola otra vez). `python3 scripts/camara_check.py projects/<nombre>` tiene que dar OK:
    ni cámara dentro de nadie, ni cuerpo sin cabeza, ni la mano levantada (`handUpQuick`) entre la cámara y la cara (el de la
    izquierda usa `handUpQuickL`), ni el que habla de perfil o de espaldas. El lote no pinta el vídeo si falla.
+   **Luz (21/12):** `python3 scripts/luz_check.py projects/<nombre>` sin ningún CHECK.
 5. **Apuntar** en `cola.json` → `videos`: `{"proyecto": "<nombre>", "estado": "listo"}`. El lote pone la hora de
    publicación y, al subir, cambia el estado a `subido` con el id del vídeo.
 

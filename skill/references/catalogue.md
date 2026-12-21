@@ -187,8 +187,14 @@ Useful `setParams`:
 | `GOLDEN_HOUR` | low warm sun from the side, peach sky (10/12) | checked on `beach` only |
 | `INTERIOR_NEUTRAL` | indoor daylight | starting values; too dark as is. Use this override: `"lookOverrides": { "lights": { "hemi": { "sky": "#e6ddd2", "ground": "#8a7a6a", "intensity": 1.9 }, "key": { "color": "#fff0dc", "intensity": 1.8, "from": [0.5, 0.8, 0.7], "shadow": true } } }` |
 
-The arc that suits this style: bright day for the set-up, dusk for the turn, night for the big event.
+| `DAY_BLUE` | saturated blue sky, white clouds, hard warm sun, pale blue haze far away (21/12): the default outdoor look | checked on `suburbStreet`, `beach`, `schoolFront`, `park` |
+| `PAST_GRAY` | a memory or a legend: almost no colour, soft vignette (21/12) | checked on `classroom` |
+| `SKY_RED` | blood-red sky with heavy clouds for the climax, the set still readable (21/12) | checked on `suburbStreet` |
+| `BLACKOUT_RED` | the lights go out: near black with red light low from the front (21/12) | checked on `suburbStreet` close-ups |
+The arc that suits this style: bright day for the set-up, dusk for the turn, night for the big event. The 21/12 references add: most of the video by day (`DAY_BLUE`), and the twist changes the light (`SKY_RED`, `BLACKOUT_RED`, `PAST_GRAY`). `scripts/luz_check.py` checks it.
 A `lookOverrides` group replaces the whole group. `lights` = `{ hemi: {sky, ground, intensity}, key: {color, intensity, from: [x, y, z], shadow} }` where `from` is the direction the light comes from; put it on the camera's side or faces go dark. `fog` = `{color, density}`. `post.bloom` = `{strength, radius, threshold}`.
+
+Game-style cards over the picture (21/12): `"hud": [{ "word": i, "title": "system", "value": "level 28,821", "color": "#5CFF8A", "value2": "limit: 10,000", "color2": "#FF4A3A", "seconds": 1.6 }]` at the top level of story.json (`hud()` in `historia_kit.py`). Drawn above the picture in the upper third, like the captions never shaken.
 
 ## 6. Effects (`vfx`)
 All positions are in studs.
@@ -250,6 +256,8 @@ How to film a giant: put the camera low (y 3 to 6) and look up at its chest (tar
 The hit and whoosh are synthesised. Recordings come from `scripts/sfx_fetch.py` (public-domain clips found through the Openverse API; each one is listed in `sfx/credits.json`). The library in `sfx/` is shared by all videos in the studio, so fetch a sound once. Useful set: `pop`, `drip`, `splash`, `thunder`, `hiss`, `rain_light`, `rain_heavy`, `fire`, `crowd_panic`, `crowd_cheer`. Default levels: events peak a little under the voice; layers sit 16 dB under it; `gain` shifts that in dB. Everything stops with the voice at the last spoken word.
 
 ## 8. Camera recipes
+
+- **Aerial opening (21/12):** `drone(x, z)` in `historia_kit.py`: from 70 up and 90 back, looking over the set, it dives onto a medium shot of the hero by frame 42 (1.4 s), then creeps in.
 Every recipe is two or three keys. `H` = the subject's head position, about [x, 4.3, z] for a standing avatar.
 
 | Move | Keys | Use for |
