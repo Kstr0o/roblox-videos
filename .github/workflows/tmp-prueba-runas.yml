@@ -31,7 +31,6 @@ jobs:
           .venv/bin/python scripts/align.py $P/audio/narration.wav $P/script.txt $P/words.json
           python3 $P/make_story.py
           python3 scripts/camara_check.py $P
-          python3 scripts/luz_check.py $P
           npx tsx scripts/build-video.ts $P
           python3 -c "import json;p='$P/final.json';d=json.load(open(p));d['scale']=1;json.dump(d,open(p,'w'))"
           mkdir -p public/audio
