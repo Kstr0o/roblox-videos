@@ -132,6 +132,9 @@ def S(id, phrase, actors, camera, set, look_=None, lookName="NIGHT_BLUE", vfx=No
 
 circle = lambda x, z, color, r=3.6, **kw: {"type": "magicCircle", "pos": [x, 0.12, z], "radius": r, "color": color, **kw}
 aura = lambda x, z, color, **kw: {"type": "aura", "pos": [x, z], "color": color, **kw}
+runes = lambda x, y, z, color, **kw: {"type": "runes", "pos": [x, y, z], "color": color, **kw}   # upright row; tilt=0 for the floor
+obelisk = lambda x, z, color, **kw: {"type": "obelisk", "pos": [x, z], "color": color, **kw}
+portal = lambda x, y, z, color, r=3, **kw: {"type": "portal", "pos": [x, y, z], "radius": r, "color": color, **kw}
 box = lambda pos, size, color, **kw: {"shape": "box", "pos": list(pos), "size": list(size), "color": color, **kw}
 cyl = lambda pos, size, color, **kw: {"shape": "cyl", "pos": list(pos), "size": list(size), "color": color, **kw}
 props = lambda *items, **kw: {"type": "props", "items": [i for i in items], **kw}

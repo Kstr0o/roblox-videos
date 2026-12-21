@@ -15,7 +15,7 @@ const disc = () => (DISC ??= softDiscTexture(128, 0.05));
 
 const circleTextures = new Map<number, THREE.Texture>();
 /** a rune circle drawn in white on transparent: rings, ticks, a star polygon and small glyphs */
-const circleTexture = (variant: number) => {
+export const circleTexture = (variant: number) => {
   let t = circleTextures.get(variant);
   if (t) return t;
   const S = 1024, c = document.createElement("canvas"); c.width = c.height = S;

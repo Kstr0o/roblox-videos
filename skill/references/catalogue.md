@@ -293,6 +293,7 @@ Nothing here changes existing projects; a character or shot only gets it when it
 | shot crowd | `"slope": [yFront, yBack]`, `"shirts": [...]` | crowd seated on a stand; fixed shirt colours |
 | set | `arena` | night duel arena: sand, circle, stands, banners, tower, floodlights |
 | vfx | `magicCircle`, `bolt`, `aura`, `burst`, `flash`, `bell` | rune circle (flat or upright), lightning, light pillars with sparks, impact burst, white screen flash, the ranking bell (rings and splits). Options are listed above each one in `src/engine/vfx/academy.ts` |
+| vfx (21/12) | `runes`, `obelisk`, `portal` | a block of runes on a wall (or the floor with `tilt: 0`) carved dark that wake one by one (`wake`, `order: "random"`); a carved stone needle whose runes climb to a glowing tip; an upright portal: carved stone ring whose runes light from the bottom up, a rune circle, then a swirl that opens (`open`, `grow`) with sparks pulled in. Options above each one in `src/engine/vfx/runes.ts`; helpers `runes()`, `obelisk()`, `portal()` in `scripts/historia_kit.py` |
 | clips | `showBand`, `knockback`, `shakeHands` | raise the wrist band, get thrown back, trembling hands |
 | `story.json` | `"captionStyle": "gold"` | one UPPERCASE yellow word with a violet outline; keywords in white |
 

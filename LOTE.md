@@ -102,6 +102,11 @@ lo de este canal:
        ("LEVEL 28,821" en verde y "LIMIT: 10,000" en rojo). Como mucho una cada ~10 s; no sustituye a los carteles del mundo.
      - `python3 scripts/luz_check.py projects/<nombre>` tiene que dar OK (30 % de planos de día como mínimo y una luz nueva
        en el último 40 %). Con el vídeo pintado, `--video` mide el brillo: media 100-150 y el 10 % más claro por encima de 130.
+     - **Runas y portal (21/12, OK del dueño):** cuando hay magia antigua, maldición o un mundo que despierta:
+       `runes(x, y, z, color)` (fila de runas en una pared que se encienden una a una; `tilt=0` las pone en el suelo),
+       `obelisk(x, z, color)` (piedra con runas que suben hasta la punta) y `portal(x, y, z, color)` (anillo de piedras con
+       runas, círculo y remolino que se abre). Se plantan apagadas (grabadas en oscuro) y se encienden en la frase del giro.
+       Como el resto de la caja de herramientas: no en todas las historias, y el color dice qué es (como las tarjetas).
 3. **Por cada historia**, en `projects/<nombre>/`: `script.txt` (pasa `scripts/script_check.py` sin ningún CHECK),
    `cast.json`, `story.json` (escrito con un generador como `skill/references/long-story-example.py`) y `meta.json`:
    ```json
