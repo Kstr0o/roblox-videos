@@ -1,5 +1,11 @@
 # Title and script style (measured on the 10 samples)
 
+> **Owner's changes of 21/12 win over this page where they differ** (full list in `LOTE.md`, section "21/12"):
+> at most 1 story in 3 opens "In this town/world,"; the 2nd sentence shows the rule working (never "You see,");
+> the odd detail is said in passing in the first 25 % and explained at 70-85 %; the last line echoes the first;
+> no ask at the end (comment, subscribe, part 2); at most one of the samples' house phrases; something new every ~15 s;
+> titles that don't all start the same way.
+
 The user supplied 10 titles and scripts from videos with 3.5 to 26 million views. This page is the analysis of them.
 New titles and scripts must fit these shapes and numbers while using a world, people and wording of their own.
 `scripts/script_check.py` tests a draft against the numbers and against copied wording.
