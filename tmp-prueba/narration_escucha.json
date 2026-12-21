@@ -1,0 +1,62 @@
+[
+ {
+  "trozo": 0,
+  "texto": "The wall had always been blank.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "The wall had always been blank.",
+  "wer": 0.0,
+  "pal_s": 3.1,
+  "hueco_max": 0.15,
+  "final": 0,
+  "avisos": []
+ },
+ {
+  "trozo": 1,
+  "texto": "Then I touched it, and the old marks woke up one by one, all the way to the end.",
+  "toma": 3,
+  "nota": 0.31,
+  "oido": "Then I touched it, and the old marks woke up one by one, all the way to the end.",
+  "wer": 0.0,
+  "pal_s": 3.91,
+  "hueco_max": 0.45,
+  "final": 0,
+  "avisos": []
+ },
+ {
+  "trozo": 2,
+  "texto": "Out in the field, the four stones answered.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "Out in the field, the four stones answered.",
+  "wer": 0.0,
+  "pal_s": 3.6,
+  "hueco_max": 0.1,
+  "final": 0,
+  "avisos": []
+ },
+ {
+  "trozo": 3,
+  "texto": "Every rune climbed to the top, and the ground lit under my feet.",
+  "toma": 0,
+  "nota": 0.0,
+  "oido": "Every rune climbed to the top and the ground lit under my feet.",
+  "wer": 0.0,
+  "pal_s": 3.58,
+  "hueco_max": 0.1,
+  "final": 0,
+  "avisos": []
+ },
+ {
+  "trozo": 4,
+  "texto": "And behind me, the air tore open, and something on the other side was already looking back.",
+  "toma": 1,
+  "nota": 0.0,
+  "oido": "And behind me, the air tore open and something on the other side was already looking back.",
+  "wer": 0.0,
+  "pal_s": 3.39,
+  "hueco_max": 0.15,
+  "final": 0,
+  "avisos": []
+ }
+]
