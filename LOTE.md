@@ -29,8 +29,7 @@ lo de este canal:
      - Diseñar primero el giro y plantar 2 pistas "tontas" en el primer tercio que lo expliquen al final.
      - El primer plano ya enseña la regla con el protagonista grande y claro antes de 1,5 s (nunca un plano vacío).
      - Un cartel o pantalla con texto dentro del mundo en los momentos clave (la regla, una cuenta atrás, un aviso).
-     - La historia se cierra; la última frase es corta. Si encaja con la regla, se puede añadir una línea para comentar
-       ("Who do you think it was?"), nunca en lugar del final.
+     - La historia se cierra; la última frase es corta. Sin línea para comentar al final (cambiado el 21/12, ver abajo).
      - Voz del narrador (elegida por el dueño el 15/12): la "voz 2" (`voz/narrador.wav`, diseñada con Qwen VoiceDesign)
        acelerada x1,38 (unas 3,8 palabras/s, como los virales). El lote la pone por defecto: NO poner `"velocidad"` en
        `meta.json` salvo que el dueño pida otra. La voz se "escucha" sola (`scripts/narrador.py`: hasta 4 tomas por trozo,
@@ -45,7 +44,25 @@ lo de este canal:
        camiseta amarilla, puños y pantalón azul marino), copiado tal cual en el `cast.json` de cada historia, aunque
        cambie su nombre. Pip es un CHICO (18/12, pedido del dueño): en los guiones, si alguien habla de él, "he/him/boy".
        Ningún otro personaje lleva camiseta amarilla ni pelo rojo con mechas naranjas.
-     - Después del 22/12, no antes: probar una "Part 1" cortada en la palabra clave con la parte 2 al día siguiente.
+     - ~~Probar una "Part 1" cortada~~: descartado el 21/12 (las 4 historias de 8-18 M medidas cierran todas).
+   - **Aprendido del método "arranque, secreto, final" y de 4 historias de 8-18 M (21/12, OK del dueño)**. Nota completa
+     en el vault: `Juegos/Referencias Roblox/2026-12-21 - Argo viralizar Shorts y 4 historias de 10M.md`.
+     - **Apertura variada.** Los canales que abren todos los vídeos con "In this town," parecen copias y se quedan cortos.
+       Como mucho 1 de cada 3 historias abre así. El resto, con un mundo o un narrador nuevo: un objeto que habla
+       ("I'm a lost sock, and I've lived behind the dryer for 40 years."), un sitio raro ("Our whole city is built on...")
+       o un aviso ("Never move to a town where..."). Nunca "In Stud Town" al principio.
+     - **La segunda frase se VE**: la regla funcionando en un plano o un dato que choca ("He runs up the stairs and
+       reaches the top with a moustache"). Nunca "You see," ni "nobody knows why" ni "you won't believe" en la segunda
+       frase. **Antes del 0:30 el protagonista puede perder algo con nombre** (su amiga se muda, su casa, su perro).
+     - **El secreto se explica tarde.** Un detalle raro dicho de pasada en el primer 25 % ("the mayor never comes down"),
+       un despiste hacia el 34-43 % (lo que haría cualquiera, y falla) y la explicación entre el 70 y el 85 %, nunca
+       antes de la mitad.
+     - **Final con eco**: la última frase responde a la pregunta de la primera y repite una palabra o una imagen suya
+       (los gags del principio vuelven). Nada de pedir: ni comentar, ni suscribirse, ni parte 2.
+     - Duración: 2:00-2:25 (las 4 de 8-18 M duran 2:03-2:24), un plano cada ~1,6 s (unos 85 planos), sin pausas de más
+       de 0,8 s. `scripts/script_check.py` comprueba la segunda frase, el eco del final y que no se pida nada.
+     - Si un Short no funciona, se mira en Studio en qué segundo se va la gente: al principio = cambiar la segunda frase;
+       a mitad = se contó el secreto demasiado pronto; justo antes de acabar = el final no responde a la primera frase.
    - **Estilo academia (15/12, pedido del dueño): variar, nunca calcar la referencia.** Las piezas visuales del
      catálogo (sección 9: caras anime, uniformes, pulsera con cifra, círculos, rayos, arena) son una caja de
      herramientas, no una plantilla. `projects/bell-zero` fue solo la prueba y se parece demasiado a la referencia

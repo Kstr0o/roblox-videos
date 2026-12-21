@@ -30,10 +30,17 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
 
 ## Reglas de los guiones (pedidas por el dueño)
 - **Se suben siempre como Shorts** (vertical 720x1280 y como mucho 2:55). `lote.yml` no sube un vídeo de más de 179 s.
-- Inglés. Empieza SIEMPRE con **"In this town, <regla rara del pueblo>"**. Nunca "In Stud Town" al principio.
-- Unas 480-500 palabras (unos 2:20 de vídeo con la voz a 1.22; misterio 420-440 a 1.07). `script_check.py` avisará de que pasa de 435: es normal. Estructura de `skill/references/title-script-style.md`: "You see," al
-  principio, un narrador con apodo, una frase de un mayor que vuelve al final, el giro hacia el 34-43 %, todos fallan, el
-  rasgo raro del protagonista es la solución, final "Now, ..." con una última línea corta.
+- Inglés. **Como mucho 1 de cada 3 historias empieza con "In this town, <regla rara>"** (21/12: abrir siempre igual
+  hace que el canal parezca una copia). Las demás abren con un mundo o un narrador nuevo: un objeto que habla, un sitio
+  raro o un aviso ("Never move to a town where..."). Nunca "In Stud Town" al principio. Mira `LOTE.md`, apartado del 21/12.
+- Unas 480-500 palabras (unos 2:20 de vídeo con la voz a 1.22; misterio 420-440 a 1.07). `script_check.py` avisará de que pasa de 435: es normal. Estructura de `skill/references/title-script-style.md`, con estos cambios del 21/12:
+  - La **segunda frase enseña la regla funcionando** (algo que se ve), no "You see," ni "nobody knows why".
+  - Antes del 0:30 el protagonista puede perder algo con nombre.
+  - Un narrador con apodo y una frase de un mayor que vuelve al final.
+  - Un **detalle raro dicho de pasada en el primer 25 %**, un **despiste hacia el 34-43 %** (el giro: lo que haría cualquiera falla) y todos fallan.
+  - La **explicación del detalle llega entre el 70 y el 85 %**, y el rasgo raro del protagonista es la solución.
+  - Final "Now, ..." con una última línea corta que **responde a la primera frase y repite una palabra o imagen suya**.
+  - Nada de pedir comentarios, suscripción ni parte 2.
 - Géneros que funcionan (ir rotando): un monstruo del pueblo, algo prohibido en el pueblo, un número que aparece en la
   frente cuando pasa algo, superpoderes raros. **Historias 100 % inventadas**: nunca copiar ni rehacer vídeos que ya
   existan (YouTube penaliza el contenido reutilizado). Antes de escribir, busca en la web la premisa: si ya hay vídeos

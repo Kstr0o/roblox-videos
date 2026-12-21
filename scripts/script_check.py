@@ -40,7 +40,13 @@ text = norm(open(args[0], encoding="utf-8").read().strip())
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ngf = ngf or os.path.join(here, "lab", "samples_ngrams.json"); sdir = sdir or os.path.join(here, "lab", "samples")
 w = words_of(text); sents = sentences(text); lens = [len(words_of(s)) for s in sents]; low = text.lower()
-if family is None: family = "world" if low.startswith(("in this world", "in this town", "in stud town")) else ("timetravel" if low.startswith("i ") else "world")
+# 21/12: world stories may now open with an object narrator ("I'm a lost sock..."), so "I ..." means timetravel
+# only when the script also ends cut off, as the timetravel samples do.
+if family is None: family = "timetravel" if low.startswith("i ") and text.rstrip().endswith(("…", "...")) else "world"
+STOP = set("the a an and or but of in on at to for with from by is are was were be been it its this that these those my your our "
+           "his her their they them we you he she i me us him who what when where why how not no every each all one two "
+           "there here into onto over under than then so very just only ever never always town world city".split())
+def content(s): return {x for x in words_of(s) if len(x) >= 4 and x not in STOP}
 
 RANGES = {   # (sample min, sample max) per family
     "world":      {"words": (370, 435), "sentences": (49, 68), "median sentence": (5, 7), "longest sentence": (16, 25), "sentences of 4 words or fewer %": (22, 41), "sentences starting And %": (4, 13), "quoted lines": (0, 9)},
@@ -64,9 +70,14 @@ for k, (lo, hi) in RANGES.items():
 
 print("structure")
 if family == "world":
-    row("opens 'In this world,' / 'In this town,'", sents[0][:60], low.startswith(("in this world,", "in this town,", "in stud town,")))
+    # 21/12 (owner's OK): "In this town," is allowed in at most 1 of 3 stories; other openings are fine. "In Stud Town" never.
+    row("does not open 'In Stud Town'", sents[0][:60], not low.startswith("in stud town"), "open 'In this town,' or with a new world/narrator")
+    print(f"  info  opens 'In this town/world,'         {'yes (at most 1 story in 3 may)' if low.startswith(('in this town,', 'in this world,')) else 'no: new world or narrator'}")
+    s2 = sents[1] if len(sents) > 1 else ""
+    empty = re.search(r"^you see,|nobody knows why|no one knows why|you won'?t believe|here'?s the thing|let me explain|but that'?s not all|wait for it", s2.lower())
+    row("2nd sentence shows the rule (no filler)", s2[:60], not empty, "the 2nd line must show the rule working or a fact that shocks")
     ys = next((i for i, s in enumerate(sents) if s.lower().startswith("you see,")), None)
-    row("'You see,' in the first 8 %", "absent" if ys is None else f"at {where(ys)} %", ys is not None and where(ys) <= 8)
+    print(f"  info  'You see,'                           {'absent' if ys is None else f'at {where(ys)} %'}   (allowed, but never as the 2nd sentence)")
     turn = next((i for i, s in enumerate(sents) if 32 <= where(i) <= 48 and re.match(r"(then|until|this|so the next|at (sunrise|noon|dawn|midnight|sunset)|one (day|night|morning))\b", s.lower()) and not s.lower().startswith("then there")), None)
     row("the turn at 34 to 43 %", "not found" if turn is None else f"at {where(turn)} %: {sents[turn][:50]}", turn is not None, "start the big event with Then / Until / This <day> / At sunrise")
     intro = next((i for i, s in enumerate(sents) if where(i) >= 8 and re.search(r"\b(my name is|and me,|gave me|my \w+ is|i always|i'm|i am)", s.lower())), None)
@@ -74,6 +85,15 @@ if family == "world":
     coda = next((i for i in range(len(sents) - 5, len(sents)) if i >= 0 and re.match(r"(and )?now\b|and every|he still|she still", sents[i].lower())), None)
     row("'Now ...' coda in the last lines", "not found" if coda is None else f"at {where(coda)} %: {sents[coda][:50]}", coda is not None, "close in the present tense with the new normal")
     row("short, finished last line", f"{lens[-1]} words (samples 4 to 14): {sents[-1][:60]}", lens[-1] <= 14 and not sents[-1].endswith(("…", "...")), "the world family resolves; no cut-off ending")
+    echo = content(sents[0]) & set().union(*[content(s) for s in sents[-2:]])
+    row("ending echoes the 1st sentence", ", ".join(sorted(echo)) or "no shared word", bool(echo), "the last 2 lines answer the opening and repeat one of its words or images")
+    ask = [s for s in sents[-3:] if re.search(r"\b(comment|subscribe|like and|follow|part 2|part two|who do you think|did you guess|what would you|let me know|tell me)\b", s.lower())]
+    row("no ask at the end", ask[0][:60] if ask else "none", not ask, "no comment / subscribe / part 2 lines: a good ending is enough")
+    early = set().union(*[content(s) for i, s in enumerate(sents) if where(i) <= 25]) if sents else set()
+    mid = set().union(*[content(s) for i, s in enumerate(sents) if 25 < where(i) < 65]) if sents else set()
+    late = set().union(*[content(s) for i, s in enumerate(sents) if where(i) >= 65]) if sents else set()
+    clue = sorted((early & late) - mid - content(sents[0]))
+    print(f"  info  planted early, paid off after 65 %  {', '.join(clue[:8]) or 'none found'}   (the odd detail said in passing should come back at 70-85 %)")
     seen = {}
     for i, s in enumerate(sents):
         key = " ".join(words_of(s))
