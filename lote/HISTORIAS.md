@@ -23,6 +23,8 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
 4. Hoja de revisión de cada historia: lanza `prueba.yml` con `proyecto=<slug>`, `hoja=1`, `escala=1` (todas a la vez).
    Cuando acaben (unos 45 min), baja el artefacto `hoja`, mira `out/<slug>_hoja.jpg` y corrige lo que se vea mal:
    caras cortadas por arriba, personajes fuera del plano, planos vacíos o quemados en blanco, efectos invisibles.
+   **Prueba sin sonido (21/12):** mira la hoja sin leer el guion. Cada frase con un verbo tiene que verse pasar en su
+   plano (alguien sube, algo se rompe, aparece la señal) y cada número que dice la voz sale escrito en un cartel.
    Si cambias mucho, lanza otra hoja. No hace falta el vídeo entero.
 5. Añade cada historia a `cola.json` → `videos` como `{"proyecto": "<slug>", "estado": "listo"}` en el orden de publicación.
    Commit y push. No lances `lote.yml`, no toques secretos ni workflows, no subas nada a YouTube.
@@ -47,8 +49,9 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
   con esa misma historia, cambia de idea.
 - Apto para 13+: nada de dobles sentidos, sangre ni miedo fuerte. Ni "Roblox" ni marcas en títulos y descripciones.
 - Personajes, nombres y diseños propios. Nada de personajes de otros.
-- Títulos: Title Case, 3-6 palabras, un emoji al final, la regla del pueblo dicha como un hecho
-  (p. ej. "The Volcano Sneezes Once a Year 🌋"). Descripción corta con la premisa, "A new story every day on Stud Town
+- Títulos: Title Case, 3-6 palabras y un emoji al final. **Que no empiecen todos igual (21/12)**: alterna la regla
+  dicha como un hecho ("The Volcano Sneezes Once a Year 🌋"), un aviso ("Never Sneeze Near the Volcano 🌋") y la
+  voz del narrador ("I'm the Only Kid Without a Shadow 👤"). Descripción corta con la premisa, "A new story every day on Stud Town
   Stories." y `#shorts #story #animation`.
 
 ## Lo que tienen los vídeos de 10/10 (aplicarlo siempre)

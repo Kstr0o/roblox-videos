@@ -61,6 +61,12 @@ lo de este canal:
        (los gags del principio vuelven). Nada de pedir: ni comentar, ni suscribirse, ni parte 2.
      - Duración: 2:00-2:25 (las 4 de 8-18 M duran 2:03-2:24), un plano cada ~1,6 s (unos 85 planos), sin pausas de más
        de 0,8 s. `scripts/script_check.py` comprueba la segunda frase, el eco del final y que no se pida nada.
+     - **Cada ~15 s algo nuevo** (un número, una pregunta, una frase dicha o un giro: "se complica, empeora, cambia de
+       golpe"). `script_check.py` lista los tramos de 15 s sin nada nuevo.
+     - **Nada de frases de plantilla**: "And there's only one rule", "But here's the weird part", "always says one thing",
+       "Now everyone calls me" y "Nobody called me ... again" son las de las muestras de la skill y las usan todos los
+       canales del formato. Como mucho una por guion; `script_check.py` avisa si hay dos o más.
+     - Títulos que no empiecen todos igual y prueba sin sonido en la hoja (ver `lote/HISTORIAS.md`).
      - Si un Short no funciona, se mira en Studio en qué segundo se va la gente: al principio = cambiar la segunda frase;
        a mitad = se contó el secreto demasiado pronto; justo antes de acabar = el final no responde a la primera frase.
    - **Estilo academia (15/12, pedido del dueño): variar, nunca calcar la referencia.** Las piezas visuales del

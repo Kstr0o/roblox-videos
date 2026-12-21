@@ -94,6 +94,21 @@ if family == "world":
     late = set().union(*[content(s) for i, s in enumerate(sents) if where(i) >= 65]) if sents else set()
     clue = sorted((early & late) - mid - content(sents[0]))
     print(f"  info  planted early, paid off after 65 %  {', '.join(clue[:8]) or 'none found'}   (the odd detail said in passing should come back at 70-85 %)")
+    # 21/12: every ~15 s (57 words at 3.8 words/s) something new: a number, a question, a quote or a turn word.
+    NEW = r"\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|hundred|thousand|million)\b|\?|\"|“|\b(but|until|then|suddenly|except|instead|turns out|that's when|nobody|never)\b"
+    raw = re.findall(WORD + r"|[?\"“]", low)   # words plus the marks that count as "new"
+    dull, pos, bi = [], 0, 0
+    while pos < len(raw):
+        chunk, n = [], 0
+        while pos < len(raw) and n < 57:
+            chunk.append(raw[pos]); n += raw[pos] not in ("?", '"', "“"); pos += 1
+        if not re.search(NEW, " ".join(chunk)): dull.append(f"{round(bi * 57 / len(w) * 100)} %")
+        bi += 1
+    print(f"  info  15 s blocks with nothing new         {', '.join(dull) or 'none'}   (no number, question, quote or turn word: add a complication)")
+    # 21/12: phrases the template samples share make every channel using them sound the same.
+    TPL = ["and there's only one rule", "but here's the weird part", "always says one thing", "now everyone calls me", r"nobody called me \w+ again"]
+    tpl = [p for p in TPL if re.search(p, low)]
+    row("template house phrases (2 or more)", ", ".join(tpl) or "none", len(tpl) < 2, "these lines sound like every other 'In this town' channel: say it your own way")
     seen = {}
     for i, s in enumerate(sents):
         key = " ".join(words_of(s))
