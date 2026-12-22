@@ -452,7 +452,19 @@ vfx.add("props", (p) => {
     m.castShadow = m.receiveShadow = true;
     g.add(m);
   }
-  return { object: g, update: () => {} };
+  // `move`: [{ f, pos: [x, y, z], rot: [degX, degY, degZ] }] carries the whole group (items built around the origin), linear between local frames
+  const move = p.move as { f: number; pos: number[]; rot?: number[] }[] | undefined;
+  if (!move?.length) return { object: g, update: () => {} };
+  const inner = new THREE.Group(); inner.add(g);
+  const update = (f: number) => {
+    const i = move.findIndex((k) => k.f > f), a = move[i < 0 ? move.length - 1 : Math.max(0, i - 1)], b = move[i < 0 ? move.length - 1 : i];
+    const u = b.f > a.f ? Math.max(0, (f - a.f) / (b.f - a.f)) : 0, mix = (p: number[], q: number[], k: number) => p[k] + (q[k] - p[k]) * u;
+    const ra = a.rot ?? [0, 0, 0], rb = b.rot ?? [0, 0, 0];
+    g.position.set(mix(a.pos, b.pos, 0), mix(a.pos, b.pos, 1), mix(a.pos, b.pos, 2));
+    g.rotation.set(...([0, 1, 2].map((k) => THREE.MathUtils.degToRad(mix(ra, rb, k))) as [number, number, number]));
+  };
+  update(0);
+  return { object: inner, update };
 });
 
 addCreatures(vfx);

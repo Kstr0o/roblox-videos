@@ -1,0 +1,12 @@
+{
+ "titulo": "My Grandma Sells Minutes for $1 ⏳",
+ "descripcion": "Late for the bus? Open one of my grandma's jars and the whole street freezes until you get there. One dollar a minute. Then the richest man in town asked for a year... and I found out where the minutes came from.\n\nA new story every day on Stud Town Stories.\n\n#shorts #story #animation",
+ "tags": ["story", "animation", "short story", "grandma", "time", "family", "Stud Town Stories"],
+ "idioma": "en",
+ "categoria": 24,
+ "tono": "energia",
+ "formato": "largo",
+ "musica": "fondo_tictac_oscuro",
+ "momento": { "musica": "fondo_emocion_piano", "desde": "I sat down on the floor", "hasta": "She pulled out a chair" },
+ "silencio": "and she wasn't moving"
+}

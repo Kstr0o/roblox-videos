@@ -65,6 +65,36 @@
    "proyecto": "warm-snowman",
    "estado": "listo",
    "nota": "lote 15/12, formato academia/anime nuevo"
+  },
+  {
+   "proyecto": "minute-shop",
+   "estado": "listo",
+   "nota": "lote 22/12"
+  },
+  {
+   "proyecto": "paper-planes",
+   "estado": "listo",
+   "nota": "lote 22/12"
+  },
+  {
+   "proyecto": "giant-rocks",
+   "estado": "listo",
+   "nota": "lote 22/12"
+  },
+  {
+   "proyecto": "one-second",
+   "estado": "listo",
+   "nota": "lote 22/12"
+  },
+  {
+   "proyecto": "im-fine",
+   "estado": "listo",
+   "nota": "lote 22/12"
+  },
+  {
+   "proyecto": "losing-carnival",
+   "estado": "listo",
+   "nota": "lote 22/12"
   }
  ]
 }

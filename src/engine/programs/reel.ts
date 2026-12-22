@@ -101,6 +101,10 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     actors.forEach(({ av, a, at, blob, path }, ai) => {
       const [x, z, dist, heading] = at(local);
       av.root.position.set(x, 0, z); av.root.rotation.y = heading; blob.position.set(x, 0.02, z);
+      if (a.scale) {
+        const q = a.scale, i = q.findIndex((k) => k.f > local);
+        av.root.scale.setScalar(i === 0 ? q[0].v : i < 0 ? q[q.length - 1].v : THREE.MathUtils.mapLinear(local, q[i - 1].f, q[i].f, q[i - 1].v, q[i].v));
+      }
       const pose: Pose = {};
       for (const c of [...(a.clips ?? [])].sort((p, q) => p.at - q.at)) if (local >= c.at) {
         // a walker's steps follow the ground: the loop advances with the distance covered, not with time

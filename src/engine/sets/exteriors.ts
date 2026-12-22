@@ -86,7 +86,7 @@ export const buildBeach = (scene: THREE.Scene, q: Record<string, unknown>) => {
     for (const [x, z] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) box(t, [0.4, 7, 0.4], [x, 0, z], wood);
     box(t, [4.4, 0.4, 4.4], [0, 7, 0], wood); box(t, [4, 3, 4], [0, 7.4, 0], matte("#e05a4a", 0.6)); box(t, [4.6, 0.4, 4.6], [0, 10.4, 0], wood);
   }
-  ball(scene, 0.8, [5, 0.8, -4], matte("#f4f2ee", 0.4), 2);
+  if (p.umbrellas.length) ball(scene, 0.8, [5, 0.8, -4], matte("#f4f2ee", 0.4), 2); // no beach ball when the set is used as an open field (22/12)
 };
 
 // ---------- school front and yard ----------

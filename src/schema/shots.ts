@@ -45,6 +45,8 @@ export const actorSpec = z.object({
   /** coloured light wrapping the character (a power aura): strength 0..1 from local frame f on (14/12) */
   glow: z.array(z.object({ f: z.number(), v: z.number() }).strict()).optional(),
   glowColor: z.string().optional(),
+  /** size of the character over the shot: 1 = normal, linear between local frames (22/12: somebody who grows) */
+  scale: z.array(z.object({ f: z.number(), v: z.number().positive() }).strict()).min(1).optional(),
 }).strict();
 
 export const shotSpec = z.object({
