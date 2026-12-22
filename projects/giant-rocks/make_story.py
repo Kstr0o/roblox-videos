@@ -208,4 +208,10 @@ S("58_x", c, [A("pip", 0, -1, 0, "smug", clips=[("wave", W("so he knows"))])], c
 c = W("He has never missed", 1)
 S("59_never", c, [giant(0, -52, 0, "happyArcs", clips=[("wave", -8)])], cam((4, 6, 14), (0, 15, -46), (3, 6, 12), (0, 16, -46), 54, SHAKE_HIT(14)), vfx=[props(*CROSS), fly(0.9, 0, 14, (0, 40, -40), (0, 0, -14), 2, 5), dust(0, -12, 14)], sound="hit", punch=[W("never missed", 1)], **FIELD)
 
+# 22/12: the story opens on the problem already happening (LOTE.md, "Los 4 cambios"); these shots go first
+S("a0_rock", 0, [giant(0, -46, 0, "grittedAngry", clips=[("armsUp", -8)])], cam((5, 5, 12), (0, 17, -46), (4, 4.6, 9), (0, 19, -46), 54, RUMBLE(0, 50)), vfx=[props(*shift(rock(1.5, 3), 0, 27, -44), *house(-9, -10), *house(10, -12, "#b8d8d0", "#8a4a3a"))], sfx=[{"type": "thunder", "at": 2, "gain": -4}], punch=[W("a rock on")], **FIELD)
+S("a1_front", W("And you're standing"), [A("pip", 0, 0, 0, "hollowShock", faces=[(W("in front of it"), "scream")])], cam((1.6, 5.4, 12), (0, 4.4, -2), (1.1, 5, 9.6), (0, 4.2, -1), 46), vfx=[props(*house(0, -10, "#b8d8d0", "#8a4a3a"))], sound="hit", **NEAR)
+shots[:0] = shots[-2:]
+del shots[-2:]
+
 finish("giant-rocks", names=["Dad"], keys=["never missed", "thirty rocks", "terrible aim", "a cannon", "always wet", "He was crying", "fish in his toes", "higher than our roofs", "they were a wall", "right behind my house", "THROWING THEM AT US", "four hundred people", "not one drop", "carved from one tree", "giant red X"])

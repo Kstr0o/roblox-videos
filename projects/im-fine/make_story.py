@@ -15,6 +15,7 @@ DUSK = dict(set="suburbStreet", lookName="NIGHT_BLUE", look_=BLUE, setParams=dic
 GOLD = dict(set="suburbStreet", lookName="GOLDEN_HOUR", setParams=TOWN["setParams"], shadow={"focus": [0, 6, -8], "extent": 70})
 size = lambda *v: [{"f": 0, "v": v[0]}] if len(v) == 1 else [{"f": f, "v": q} for f, q in v]
 shrink = lambda at, a, b, n=7: [{"f": 0, "v": a}, {"f": at, "v": a}, {"f": at + n, "v": b}]
+LUNCHBOX = lambda: props(box((0, 0.06, 0), (4.6, 0.12, 2.8), "#2f6ad8"), box((0, 0.5, 1.3), (4.6, 1.0, 0.14), "#2f6ad8"), box((-2.3, 0.5, 0), (0.14, 1.0, 2.8), "#2f6ad8"), box((2.3, 0.5, 0), (0.14, 1.0, 2.8), "#2f6ad8"), box((0, 1.6, -1.6), (4.6, 3.0, 0.2), "#4a86f0", rotX=-12), box((-1.4, 0.45, 0.1), (1.2, 0.7, 1.2), "#f0d8a0"), box((-1.4, 0.5, 0.1), (1.26, 0.2, 1.26), "#e05a4a"), cyl((1.4, 0.5, 0.2), (0.5, 0.8), "#e0322a"))
 HUDY = lambda ph, v, col=HUD_DANGER, nth=0, t="height", s=1.2: hud(ph, t, v, col, s, nth=nth)
 
 
@@ -91,7 +92,7 @@ S("21_mad", c, [A("pip", 0, 0, 0, "worried")], close(0, 0, 0.7), **ROOM)
 c = W("I asked him about all")
 S("22_laughed", c, [A("niko", 0, -4, 0, "neutralTalk", scale=size(0.3), faces=[(W("just laughed"), "laugh")])], cam((0.7, 2.6, 3.4), (0, 1.6, -4), (0.5, 2.3, 1.8), (0, 1.4, -4), 36), **CAFE)
 c = W("Then came Thursday")
-S("23_lunchbox", c, [A("niko", 0, 0, 0, "awkward", scale=size(0.2), clips=[("wave", W("inside my"))])], cam((1.4, 3.4, 5.4), (0, 0.9, 0), (0.9, 2.8, 4.0), (0, 0.8, 0), 42), vfx=[props(box((0, 0.06, 0), (4.6, 0.12, 2.8), "#2f6ad8"), box((0, 0.5, 1.3), (4.6, 1.0, 0.14), "#2f6ad8"), box((-2.3, 0.5, 0), (0.14, 1.0, 2.8), "#2f6ad8"), box((2.3, 0.5, 0), (0.14, 1.0, 2.8), "#2f6ad8"), box((0, 1.6, -1.6), (4.6, 3.0, 0.2), "#4a86f0", rotX=-12), box((-1.4, 0.45, 0.1), (1.2, 0.7, 1.2), "#f0d8a0"), box((-1.4, 0.5, 0.1), (1.26, 0.2, 1.26), "#e05a4a"), cyl((1.4, 0.5, 0.2), (0.5, 0.8), "#e0322a"))], sound="hit", punch=[W("my lunchbox")], **CAFE)
+S("23_lunchbox", c, [A("niko", 0, 0, 0, "awkward", scale=size(0.2), clips=[("wave", W("inside my"))])], cam((1.4, 3.4, 5.4), (0, 0.9, 0), (0.9, 2.8, 4.0), (0, 0.8, 0), 42), vfx=[LUNCHBOX()], sound="hit", punch=[W("my lunchbox")], **CAFE)
 HUDY("he fit inside", "4 inches", t="niko", s=1.4)
 c = W("I yelled at him")
 S("24_yell", c, [A("pip", 0, -4, 0, "scream", clips=[("shrugOut", 0)])], close(0, -4, 0.7, push=0.12), **CAFE)
@@ -179,5 +180,11 @@ c = W("We're not fine")
 S("57_notfine", c, [A("pip", 0, 0, 0, "puppyEyes")], close(0, 0, 0.7), **TOWN)
 c = W("And we've never been")
 S("58_taller", c, [A("pip", 0, -10, 0, "smug", scale=[{"f": 0, "v": 1.2}, {"f": 34, "v": 2.6}], clips=[("armsUp", W("taller", 0, c))], faces=[(W("taller", 0, c), "bigHappy")])], cam((1.4, 3.4, 12), (0, 5, -10), (1.0, 2.8, 12), (0, 10, -10), 52), sound="hit", punch=[W("taller", 0, c)], sfx=[{"type": "riser", "at": 0, "gain": -5}], **GOLD)
+
+# 22/12: the story opens on the problem already happening (LOTE.md, "Los 4 cambios"); these shots go first
+S("a0_lunch", 0, [A("niko", 0, 0, 0, "awkward", scale=size(0.2), clips=[("wave", W("sitting in your lunch"))])], cam((1.4, 3.2, 5.0), (0, 0.9, 0), (0.8, 2.6, 3.7), (0, 0.8, 0), 42), vfx=[LUNCHBOX()], sfx=[{"type": "pop_b", "at": 2}], punch=[W("so small")], **CAFE)
+S("a1_why", W("And he won't tell"), [A("pip", 0, -4, 0, "hollowShock", look=[0.05, 0])], close(0, -4, 0.7, push=0.14), sound="hit", punch=[W("tell you why")], **CAFE)
+shots[:0] = shots[-2:]
+del shots[-2:]
 
 finish("im-fine", names=["Niko", "Monday", "Tuesday", "Wednesday", "Thursday", "Saturday"], keys=["one inch shorter", "from a matchbox", "complain about everything", "exactly as tall as me", "Until Monday", "went down one inch", "inside my lunchbox", "Forty boxes", "NIKO'S ROOM", "The ant was bigger", "moving away on Saturday", "I'm fine with it too", "the same height again", "I don't want you to go", "Up one foot", "over the roof", "never been taller"])

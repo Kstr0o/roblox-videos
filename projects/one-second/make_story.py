@@ -196,4 +196,10 @@ for s in shots:
         if a["character"] == "pipLong":
             s.setdefault("vfx", []).append(long_hair(*a["pos"], a.get("yaw", 0)))
 
+# 22/12: the story opens on the problem already happening (LOTE.md, "Los 4 cambios"); these shots go first
+S("a0_fall", 0, [], cam((2, 23, 14), (-1, 15, ZB), (1, 21, 11), (-1, 12, ZB), 52, SHAKE_HIT(2)), vfx=[gorge(), *broken(), props(*bus(), move=[{"f": 0, "pos": [-3, DECK - 2.0, ZB], "rot": [0, 0, -20]}, {"f": 80, "pos": [-1.6, DECK - 4.4, ZB], "rot": [0, 0, -34]}])], sfx=[{"type": "thunder", "at": 0, "gain": -4}], punch=[W("a broken bridge")], **CANYON_RED)
+S("a1_tiny", W("And all you get"), [A("pip", 0, 0, 0, "scream")], close(0, 0, 0.8, push=0.14), sound="hit", sfx=[{"type": "clock_tick", "word": W("one tiny second")}], punch=[W("one tiny second")], **DUSKR)
+shots[:0] = shots[-2:]
+del shots[-2:]
+
 finish("one-second", names=["Mika", "Tuesday", "Sunday"], keys=["one second", "whole world freezes", "worst power in history", "You can duck", "four lunches", "the bridge broke", "how many times I can do it", "sitting on the grass", "Even his coffee", "down to my waist", "nine hundred thousand", "Eleven days", "One at a time", "everybody's lunch", "a few times"])

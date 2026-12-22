@@ -213,4 +213,10 @@ S("56_practice", c, [A("pip", -2.0, 0, 20, "grittedAngry", clips=[("castForward"
 c = W("The carnival comes back")
 S("57_losing", c, [A("pip", 0, 0, 0, "smug", faces=[(W("so good at losing"), "evilGrin")])], close(0, 0, 0.8, push=0.14), punch=[W("losing")], sfx=[{"type": "bell_pop", "word": W("losing")}], set="park", lookName="DAY_BLUE")
 
+# 22/12: the story opens on the problem already happening (LOTE.md, "Los 4 cambios"); these shots go first
+S("a0_brother", 0, [A("teo", 0, 0, 0, "awkward", talk=True, scale=kidsize)], close(0, 0, 0.5, y=3.0, dist=7.4, push=0.12), vfx=[fair()], sfx=[{"type": "riser_fear", "at": 0, "gain": -10}], punch=[W("who you are")], **FAIR)
+S("a1_joking", W("He isn't joking"), [A("pip", 0, 0, 0, "hollowShock")], close(0, 0, 0.8, push=0.16), vfx=[fair()], sound="hit", punch=[W("He isn't joking")], **FAIR)
+shots[:0] = shots[-2:]
+del shots[-2:]
+
 finish("losing-carnival", names=["Teo"], keys=["Never win", "how to whistle", "her first name", "never on the sign", "Are you lost too", "until sunrise", "our house was", "taste of pizza", "That's the problem", "LOSE", "It's yellow", "is in June", "arms like noodles", "Bang", "Did you just let me win", "so good at losing"])

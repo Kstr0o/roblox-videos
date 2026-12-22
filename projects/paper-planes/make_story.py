@@ -187,5 +187,12 @@ S("52_slow", c, [kid("pip", 0, 0, "starStruck", faces=[(W("on my desk", 0, c), "
 c = W("It's still a little")
 S("53_wet", c, [kid("pip", 0, 0, "dotSmile"), A("juno", 2.9, 0.6, -35, "blushing", clips=[("shyBehind", -8)])], cam((1.3, 5, 13), (1.3, 3.7, 0.8), (1.3, 4.7, 11.6), (1.3, 3.6, 1), 44), vfx=[desk(0, 0, *plane(0.2, 3.1, 2.1), cyl((0.2, 2.88, 2.2), (0.8, 0.03), "#8a6a44"))], punch=[W("wet", 0, c)], **GOLD)
 
+# 22/12: the story opens on the problem already happening (LOTE.md, "Los 4 cambios"); these shots go first
+S("a0_throw", 0, [A("pip", -2.4, 1, 60, "grittedAngry", clips=[("castForward", -6)])], cam((0.4, 5, 13), (0.2, 4, 1), (0.6, 4.8, 12), (0.4, 4, 1), 50), vfx=[desk(3.2, 0), fly((-1.0, 4.6, 1.8), (2.8, 4.6, 1.6), 0, 34, end=(0, 95, 0))], sfx=[{"type": "whoosh_short", "at": 0}], **CLASS)
+c = W("And it turns back")
+S("a1_nose", c, [A("pip", 0, 1, 20, "hollowShock", faces=[(W("in the nose"), "dizzy")])], close(0, 1, 0.7), vfx=[fly((9, 7, 4), (0.5, 4.5, 2.0), 0, max(12, fr(W("smacks you"), c)), rot=(0, -80, 40), end=(0, -150, 0))], sound="whoosh", sfx=[{"type": "pop_b", "word": W("smacks you")}], punch=[W("in the nose")], **CLASS)
+shots[:0] = shots[-2:]
+del shots[-2:]
+
 finish("paper-planes", names=["Juno", "Bree", "Cole", "Monday", "Friday", "Thursday"],
        keys=["paper plane lands on", "eleven planes", "goldfish", "zero", "no plane, no ticket", "in the face", "six places", "It was paper", "My name was on the wing", "Two hundred and twelve", "painted shut", "somebody liking me", "a tiny drawing of a bucket", "umbrella", "still a little bit wet"])
