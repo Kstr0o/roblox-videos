@@ -150,7 +150,7 @@ S("28_sign", c, [A("pip", -1.2, 2, 180, "neutralTalk")], cam((3.4, 3, 14), (0, 7
 c = W("The paint was peeling")
 S("29_peel", c, [], cam((-2, 8.4, 9), (0, 9, -8), (-1, 9, 5), (0, 9.4, -8), 46), vfx=[SIGN(box((-1.6, 10.6, -7.6), (1.6, 0.8, 0.1), "#f0e4c8", rotZ=14, rotX=20), box((1.8, 9.9, -7.6), (1.2, 0.7, 0.1), "#f0e4c8", rotZ=-20, rotX=25), box((0.4, 11.4, -7.6), (0.9, 0.5, 0.1), "#f0e4c8", rotZ=30))], sfx=[{"type": "click", "at": 4}], **FAIR)
 c = W("LOSE", 0)
-S("30_lose", c, [], cam((0, 8.4, 11), (0, 8, -8), (0, 8.4, 9), (0, 8.2, -8), 50, SHAKE_HIT(0)), vfx=[props(box((0, 8.4, -8), (8.6, 7.6, 0.5), "#e8dcc0", text="LOSE\nANYTHING", textColor="#4a1f5e", glow=0.5), *BACK)], sound="hit", punch=[c], **FAIR)
+S("30_lose", c, [], cam((0, 8.4, 11), (0, 8, -8), (0, 8.4, 9), (0, 8.2, -8), 50, SHAKE_HIT(0)), vfx=[props(box((0, 8.4, -8), (8.6, 7.6, 0.5), "#e8dcc0", text="LOSE\nANYTHING", textSize=0.62, textColor="#4a1f5e", glow=0.5), *BACK)], sound="hit", punch=[c], **FAIR)
 c = W("So I picked up a ball")
 S("31_foot", c, [A("pip", 0, 0, 0, "smug")], cam((1.4, 5, 13), (1.2, 3.8, 0), (1.4, 4.8, 11.8), (1.2, 3.8, 0), 46), vfx=[fair(box((2.7, 0.8, 2.6), (3.6, 1.6, 1.2), RED), *bottles(2.7, 1.6, 2.6)), ball((-1.0, 3.2, 1.2), (-1.0, 3.2, 1.2), 0, 1)], **FAIR)
 c = W("and I missed")

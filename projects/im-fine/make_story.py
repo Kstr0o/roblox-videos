@@ -85,7 +85,7 @@ c = W("He broke my bike")
 BIKE = [cyl((-2, 1.5, -1), (1.5, 0.25), "#22242c", rotX=90), cyl((2.4, 1.1, -0.4), (1.5, 0.25), "#22242c", rotX=60, rotZ=20), box((0, 2.4, -1), (3.6, 0.3, 0.3), "#3a8ad8", rotZ=14), box((-0.6, 1.9, -1), (2.6, 0.3, 0.3), "#3a8ad8", rotZ=-32), box((1.7, 3.4, -1), (0.3, 1.8, 0.3), "#8a8a94", rotZ=-16), box((-1.4, 3.1, -1), (1.3, 0.3, 0.7), "#22242c")]
 S("19_bike", c, [A("pip", 0.4, -3.6, 0, "deadpan")], cam((1.4, 5.4, 10.6), (0, 3.2, -2), (1.1, 5, 9.4), (0, 3.2, -2), 46), vfx=[props(*BIKE)], sfx=[{"type": "pop_soft", "at": 0}], **TOWN)
 c = W("He failed the test")
-S("20_test", c, [], cam((0.8, 5.2, 5), (0, 5, -6), (0.4, 5.1, 3.6), (0, 5, -6), 44), vfx=[props(box((0, 5, -6), (4.3, 5.8, 0.15), "#fffef8", text="MATH\nF", textColor="#d8322a", glow=0.3, rotZ=-4))], sfx=[{"type": "pop_b", "at": 0}], **CLASS)
+S("20_test", c, [], cam((0.8, 5.2, 5), (0, 5, -6), (0.4, 5.1, 3.6), (0, 5, -6), 44), vfx=[props(box((0, 5, -6), (4.3, 5.8, 0.15), "#fffef8", text="MATH\nF", textSize=0.62, textColor="#d8322a", glow=0.3, rotZ=-4))], sfx=[{"type": "pop_b", "at": 0}], **CLASS)
 c = W("He's mad at me")
 S("21_mad", c, [A("pip", 0, 0, 0, "worried")], close(0, 0, 0.7), **ROOM)
 c = W("I asked him about all")
