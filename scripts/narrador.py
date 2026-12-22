@@ -24,7 +24,8 @@ _ABREV = re.compile(r'\b(Mr|Mrs|Ms|Dr|St|Mt|Jr|Sr|vs)\.$')
 
 def frases_de(parrafo):
     frases = []
-    for f in re.split(r'(?<=[.!?…])\s+', parrafo.strip()):
+    # 22/12: la frase también acaba en comillas (morning." That), salvo si sigue en minúscula ("Are you okay?" he yelled)
+    for f in re.split(r'(?:(?<=[.!?…])|(?<=[.!?…]["”]))\s+(?![a-z])', parrafo.strip()):
         if frases and _ABREV.search(frases[-1]):
             frases[-1] += ' ' + f            # "Mrs." no acaba la frase
         elif f.strip():

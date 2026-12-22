@@ -25,7 +25,7 @@ raw = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", os.p
 voz = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
 for a, b in zip(W, W[1:]):
     hueco = pausa_real(voz, 16000, a["end"], b["t"])
-    if fin(a["w"]) and hueco < 0.06 and not re.match(r"(Mr|Mrs|Ms|Dr|St)\.$", a["w"]):
+    if fin(a["w"]) and hueco < 0.06 and not b["w"][:1].islower() and not re.match(r"(Mr|Mrs|Ms|Dr|St)\.$", a["w"]):
         problemas.append(f'frases pegadas: "{a["w"]} {b["w"]}" ({hueco:.2f} s)')
     elif not fin(a["w"]) and not coma(a["w"]) and hueco > 0.35:
         problemas.append(f'corte en mitad de frase: "{a["w"]} ... {b["w"]}" ({hueco:.2f} s)')
