@@ -44,7 +44,7 @@ yeti = lambda x, z, size=1.6, acts=None, yaw=0: {"type": "yeti", "pos": [x, z], 
 c = W("In this town")
 S("00_rule", c, [A("pip", 0, 4, 10, "neutralTalk", faces=[(W("comes alive"), "starStruck")], talk=True, look=[0.03, 0])],
   cam((1.8, 4.6, 15), (-0.6, 4.8, -6), (1.4, 4.6, 13.4), (-0.6, 5.0, -6), 48), vfx=[BIG(), KNIGHTS(), snowfall()], sound="hit", **TOWN)
-c = W("You see, it becomes")
+c = W("It becomes")
 S("01_inside", c, [], cam((8, 4, 6), (7, 4, -11), (7, 4.4, 4), (7, 4.4, -11), 44), vfx=[KNIGHTS(), WIZARD(), snowfall()], sfx=[{"type": "pop_soft", "word": W("knights")}, {"type": "pop_soft", "word": W("wizards")}], punch=[W("knights"), W("wizards")], **TOWN)
 c = W("Bianca built")
 S("02_bianca", c, [A("bianca", -3, 0, 30, "smug", faces=[(W("as tall as her house"), "bigHappy")], clips=[("presentPlate", W("snow giant"))])], cam((3, 6, 14), (-6, 8, -10), (2.4, 6, 12), (-6, 9, -10), 50),
@@ -129,5 +129,12 @@ c = W("Now on every first snow")
 S("33_now", c, [A("pip", -2, 3, 20, "smug", faces=[(W("I never build it"), "dotSmile")])], cam((0.6, 4.4, 15), (0.4, 3.4, -2), (0.4, 4.4, 13.4), (0.4, 3.4, -2), 46),
   vfx=[lumpy(3, -2), snowfall(300), props(box((5.4, 0.05, 1), (1.8, 0.05, 2.8), "#c8d0e0"), box((6.6, 0.05, 4.2), (1.8, 0.05, 2.8), "#c8d0e0"))], set="snowVillage", lookName="DAY_COOL", setParams={"snowman": False},
   sound="whoosh", sfx=[{"type": "transition", "at": 0}], punch=[W("I never build it")])
+
+# 22/12: the story opens on the problem already happening (LOTE.md, "Los 4 cambios"); these shots go first
+S("a0_yeti", 0, [A("pip", 0, 0, 180, "hollowShock")], cam((3.2, 3.4, 9), (0, 9, -22), (2.6, 3.2, 8), (0, 10, -18), 58, RUMBLE(0, 60)),
+  vfx=[{"type": "yeti", "path": [{"f": 0, "pos": [0, -26]}, {"f": 90, "pos": [0, -18]}], "size": 1.6, "acts": [{"f": 0, "v": "chest"}]}, snowfall()], sfx=[{"type": "thunder", "at": 4, "gain": -4}], punch=[W("straight at you")], **NIGHTT)
+S("a1_alone", W("And your whole town"), [A("pip", 0, 0, 0, "scream")], close(0, 0, 0.8, push=0.14), vfx=[snowfall()], sound="hit", **NIGHTT)
+shots[:0] = shots[-2:]
+del shots[-2:]
 
 finish("warm-snowman", names=["Bianca"], keys=["comes alive", "knights", "wizards", "potato", "warm", "footprints", "woke up", "yeti", "exploded into powder", "white fur", "baby yeti", "knelt", "nodded", "I never build it"])

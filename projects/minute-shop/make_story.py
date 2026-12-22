@@ -184,4 +184,10 @@ c = W("They cost one minute")
 S("56_cost", c, [A("grandma", 0, 0, 0, "smug", faces=[(W("one minute each"), "dotSmile")])], close(0, 0, 0.7, push=0.14), vfx=[shop(0.8, counter=False)], punch=[W("one minute each")], sfx=[{"type": "bell_pop", "word": W("one minute each")}], **SHOP)
 hud("one minute each", "1 minute", "costs 1 minute", HUD_OK, 1.4)
 
+# 22/12: the story opens on the problem already happening (LOTE.md, "Los 4 cambios"); these shots go first
+S("a0_frozen", 0, [STAND(), A("pip", 3.6, 2.6, 200, "hollowShock")], cam((1.6, 5.4, 12.6), (0.6, 3.9, -1), (0.9, 5, 9.4), (0.2, 3.9, -1), 46), vfx=[shop(1)], sfx=[{"type": "riser_fear", "at": 0, "gain": -8}], punch=[W("like a statue")], **COLD)
+S("a1_blink", W("She doesn't even blink"), [STAND()], close(0, -1.4, 0.4, push=0.16), vfx=[shop(1)], sound="hit", punch=[W("even blink")], **COLD)
+shots[:0] = shots[-2:]
+del shots[-2:]
+
 finish("minute-shop", names=["Mr", "Crane", "Grandma", "Friday"], keys=["sells minutes", "one dollar", "whole street freezes", "like honey", "any hands", "a little slower", "I want a year", "five hundred thousand minutes", "she wasn't moving", "They were hers", "We're closed", "her watch ticked", "You can only spend one with her", "put down the jar", "one minute each"])
