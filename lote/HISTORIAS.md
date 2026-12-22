@@ -56,6 +56,7 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
 
 ## Lo que tienen los vídeos de 10/10 (aplicarlo siempre)
 - **Plano 0 = la regla con el héroe grande y claro antes de 1,5 s** (nada de un paisaje vacío al empezar).
+  Desde el 22/12, además, **ya saliendo mal** en el fotograma 0 (ver `LOTE.md`, "Los 4 cambios").
 - **2-4 ejemplos graciosos de la vida con la regla, con números redondos** (500 años, 300 niños...) y un gag que vuelva al final
   (en el volcán: el sombrero del alcalde).
 - **"And me?"**: el narrador es la excepción.

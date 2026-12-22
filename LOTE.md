@@ -11,7 +11,7 @@ lo de este canal:
    - **Plantilla corta** (45-60 s, unas 180 palabras): "My [sister/brother/friend] can [power] for [N] seconds." como
      gancho en los 2 primeros segundos. Luego 6 o 7 personas conocidas (padre, profe, abusón, desconocido, abuela...) y
      cada una en 4 tiempos: planteamiento, poder, resultado, reacción. Uno de los casos sale mal (el poder falla o se
-     vuelve en contra). Cierra con una pregunta para comentar ("What would you do with 10 seconds?"). Planos de 1-2 s,
+     vuelve en contra). Acaba en el último caso, sin pregunta final (cambiado el 22/12). Planos de 1-2 s,
      cada corte sobre una palabra. La voz va acelerada x1,35 sola (`meta.json` → `"formato": "corto"`). `script_check.py`
      no se aplica en longitud ni estructura (son de las historias largas), pero sí la comprobación de frases copiadas.
 2. **Cómo:** seguir `skill/SKILL.md` de la fase 1 a la 5 sin pararse en las aprobaciones (el dueño da un solo OK
@@ -69,6 +69,15 @@ lo de este canal:
      - Títulos que no empiecen todos igual y prueba sin sonido en la hoja (ver `lote/HISTORIAS.md`).
      - Si un Short no funciona, se mira en Studio en qué segundo se va la gente: al principio = cambiar la segunda frase;
        a mitad = se contó el secreto demasiado pronto; justo antes de acabar = el final no responde a la primera frase.
+   - **Los 4 cambios de todos los canales (22/12, pedido del dueño)**. Mandan sobre lo anterior si chocan:
+     - **El fotograma 0 es el problema ya pasando** (la regla haciéndole daño al protagonista o a alguien), no el momento de
+       antes ni un paisaje. Si se usa el plano 0 aéreo, el problema se ve desde arriba en ese mismo plano.
+     - **La primera o la segunda frase mete dentro al espectador**: "you" o "I" en plena situación. Nunca abre con el nombre de
+       alguien que nadie conoce.
+     - **Nada quieto**: cada frase tiene su plano con movimiento. La frase que solo explica o repite lo que ya se ve se borra. La
+       explicación del secreto (70-85 %) es la única que queda, y se cuenta con algo que pasa.
+     - **Acaba cuando acaba la historia**: la última frase es el eco y ahí se corta. Ni pregunta final (tampoco en la plantilla
+       corta, que la pedía), ni moraleja.
    - **Estilo academia (15/12, pedido del dueño): variar, nunca calcar la referencia.** Las piezas visuales del
      catálogo (sección 9: caras anime, uniformes, pulsera con cifra, círculos, rayos, arena) son una caja de
      herramientas, no una plantilla. `projects/bell-zero` fue solo la prueba y se parece demasiado a la referencia
