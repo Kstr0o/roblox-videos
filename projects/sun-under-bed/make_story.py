@@ -102,7 +102,7 @@ S("09_rolls", c, [A("pip", -1.3, 0.2, 144, "blank", clips=[("lookUnder", at_fram
 # ================================================================== no morning
 c = W("So the sun didn't")
 S("10_nomorning", c, [], {"fov": 54, **ks((0, (-16, 15, 26), (2, 0, -40)), ({"u": 0.7}, (-10, 11.5, 22.5), (2, 13, -40), "easeInOutSine"), ({"u": 1}, (-9, 11, 22), (2, 14, -40), "easeOutQuad"))}, vfx=[nieve(box=[70, 40, 60], centre=[-6, 14, 0], count=1200)], sound="whoosh", **{**ROOF, "setParams": {**ROOF.get("setParams", {}), "moon": [150, 250, -900], "moonSize": 78}})
-hud("didn't come up", "8:00 AM", "still night", HUD_INFO, 1.5)
+hud("sun didn't come up", "8:00 AM", "still night", HUD_INFO, 1.5)
 c = W("And when the sun")
 S("11_rise", c, [], cam((3.2, 2.0, 20.6), (0.5, 3.2, 0), (3.0, 1.8, 18.6), (0.3, 3.6, 0), 50),
   vfx=[{"type": "shades", "count": 150, "area": [-14, -5, 14, 13], "look": [4, 4, 60], "sink": [64, 8]}, nieve()], sfx=[{"type": "riser", "at": 0, "gain": -4}], **GARDEN)
@@ -119,7 +119,7 @@ S("14_staring", c, [], cam((-1.5, 5.4, 20.4), (0.5, 4.6, -8), (-1.0, 5.0, 18.8),
 c = W("By noon")
 S("15_noon", c, [A("baker", 0.6, 2, None, "nervous", clips=[("freezing", -20), ("walk", -30)], path=[{"u": 0, "pos": [1.6, -5]}, {"u": 1, "pos": [0.4, 2.5]}])], cam((-2.6, 3.4, 13), (0.6, 4.4, -4), (-2.2, 3.2, 11.6), (0.6, 4.2, -3), 48),
   vfx=[nieve(count=2200, wind=[14, 3], size=0.16)], sfx=[{"type": "whoosh_air", "at": 0}], **STREET)
-hud("minus thirty", "noon", "-30°", "#6AC8FF", 1.4)
+hud("it was minus thirty", "noon", "-30°", "#6AC8FF", 1.4)
 c = W("My little sister Poppy")
 S("16_poppy", c, [A("poppy", 0, 0, 0, "nervous", scale=KID, clips=[("freezing", -20), ("rest", W("stopped shivering"))], faces=[(W("stopped shivering"), "blank")])], close(0, 0, 0.7, y=2.9, dist=7.6, plano="tres_cuartos"),
   vfx=[{"type": "backlight", "color": "#6a9cff", "intensity": 1.6}, chispas("#cfe2ff", (0, 3, 2), (10, 6, 6), 36, kind="dust")], sfx=[{"type": "hit", "word": W("stopped shivering")}], punch=[W("stopped shivering")], **DARKROOM)
@@ -151,7 +151,7 @@ S("23_throw", c, [A("pip", 0, 2, 12, "grittedAngry", clips=[("throwUp", at_frame
 c = W("He went up")
 S("24_forty", c, [A("pip", 0, 1, 0, "bigHappy", clips=[("lookUpAwe", -30)])], cam((3.0, 34, 9), (0, 8, 0), (2.4, 35, 7.5), (0, 10, 0), 56),
   vfx=[sol([(0, (0.4, 8, 0), 0.8), (w(W("forty feet"), 4), (0.2, 25, 0.6), 0.8, {"ease": "easeOutQuad"}), (w(W("forty feet"), 16), (0.2, 24, 0.6), 0.8, {"ease": "easeInQuad"}), (w(W("forty feet"), 36), (0.6, 6, 0.6), 0.8, {"ease": "easeInQuad"})], ["squeeze", (W("forty feet"), "smile"), (W("forty feet") + 1, "worried")]), nieve(centre=[0, 20, 0])], **ROOF)
-hud("forty feet", "height", "40 ft", HUD_INFO, 1.2)
+hud("went up forty feet", "height", "40 ft", HUD_INFO, 1.2)
 c = W("The sky is")
 S("25_sky", c, [], {"fov": 60, **ks((0, (0, 3, 24), (0, 14, -30)), ({"u": 1}, (0, 2.6, 27), (0, 34, -40), "easeInOutSine"))}, vfx=[sol([(0, (0, 10, 0), 0.8), ({"u": 1}, (0, 7, 0), 0.8)], ["worried"]), nieve(count=500)], **ROOF)
 hud("ninety-three million", "to the sky", "93,000,000 miles", HUD_DANGER, 1.8)
@@ -244,7 +244,7 @@ c = W("In pajamas")
 S("52_pajamas", c, [A("baker", 0, 0, 0, "awkward", clips=[("freezing", -8)])], cam((0.8, 1.2, 9.6), (0, 2.6, 0), (0.6, 2.4, 9.2), (0, 3.6, 0), 40), vfx=[vaho((0, 3.65, 0.9)), nieve()], crowds=gente(26, [2, 3]), punch=[c + 1], **ROOFX)
 c = W("At minus sixty")
 S("53_sixty", c, [A("nana", 0, 0, 0, "blank", scale=OLD, faces=[(c + 1, "angryTalk"), (c + 2, "grittedAngry")], clips=[("freezing", -20), ("heroStance", c + 1)])], close(0, 0, 0.7, y=3.8, plano="contrapicado"), vfx=[vaho((0, 3.65, 0.9), every=30), nieve(count=2200, wind=[14, 3], size=0.15)], crowds=gente(26, [2, 3]), sfx=[{"type": "whoosh_air", "at": 0}], **ROOFX)
-hud("minus sixty", "outside", "-60°", "#6AC8FF", 1.0)
+hud("At minus sixty", "outside", "-60°", "#6AC8FF", 1.0)
 c = W("The Long Night bent")
 S("54_bent", c, [], {"fov": 56, **ks((0, (3, 6, 26), (0, 16, -40)), ({"u": 1}, (2, 5, 23), (0, 12, -36), "easeInOutSine")), "shake": [shake(4, 40, 0.5)]},
   vfx=[night([{"f": 0, "pos": [0, -34, -110], "lean": 8, "head": 16, "R": [-28, 34, 28], "L": [28, 34, 28]}, {"word": W("over all"), "plus": 6, "pos": [0, -40, -104], "lean": 40, "head": 8, "R": [-38, 24, 22], "L": [38, 24, 22]}]), nieve(box=[60, 30, 60], centre=[0, 12, 0])], crowds=gente(26, ALL, facing=180), sfx=[{"type": "riser_fear", "at": 0, "gain": -4}], **ROOFX)
