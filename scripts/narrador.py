@@ -264,7 +264,9 @@ def _nota(w, y, sr, texto):
         sube = np.median(p[vo[-int(len(vo) * 0.15):]]) / np.median(p[vo])
         final = max(0, sube - 1.05) * 4 if not texto.rstrip().endswith('?') else max(0, 1.0 - sube) * 2
     frases, avisos = _frases_oidas(texto, [p for s in segs for p in (s.words or [])], y, sr)
-    nota = wer * 5 + ritmo + max(0, mx * 0.05 - 0.6) + final + frases
+    # 23/12 ("I really did." se quedó en "I really"): si no se oye la última palabra, el trozo se repite
+    comida = 0.5 if a and b and a[-1] != b[-1] and ''.join(a)[-2:] != ''.join(b)[-2:] else 0
+    nota = wer * 5 + ritmo + max(0, mx * 0.05 - 0.6) + final + frases + comida
     return nota, {'oido': oido.strip(), 'wer': round(wer, 2), 'pal_s': round(pps, 2), 'hueco_max': round(mx * 0.05, 2), 'final': round(final, 2), 'avisos': avisos}
 
 
