@@ -34,3 +34,8 @@ loud = np.nonzero(20 * np.log10(rms) > -40)[0]
 speech_end = float((loud[-1] + 1) * win / 16000) if len(loud) else len(audio) / 16000
 json.dump({"speech_end": round(speech_end, 3), "words": [{"w": w, "t": round(t[0], 3), "end": round(t[1], 3)} for w, t in zip(script, times)]}, open(out, "w", encoding="utf-8"), indent=1)
 print(f"{len(script)} script words, {len(heard)} heard, {len(missing)} interpolated{': ' + ', '.join(script[i] for i in missing) if missing else ''}; speech ends at {speech_end:.2f} s")
+# 23/12: about 1 s of silence before the big hit, only when meta.json asks for it ("pausa_golpe")
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pausa_golpe import aplicar
+aplicar(wav, out, os.path.join(os.path.dirname(os.path.abspath(script_path)), "meta.json"))

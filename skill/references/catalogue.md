@@ -304,3 +304,19 @@ Nothing here changes existing projects; a character or shot only gets it when it
 Story recipe that goes with it (channels that grew with this style): rule and wound in the first sentence, a rival with a huge number, a hidden power the viewer can read as a number that climbs, one family line, the hero can win and does not hit back, pay off every plant, end on the strangest image. Close-ups in this style: target y 4.0 so the face stays above the caption.
 
 Render cost (measured 15/12): a camera `shake` turns on motion blur for every frame it covers, and a blurred frame is drawn 8 times. A 70-frame rumble made one shot 3.5 times slower than the rest of the episode. When a shake lasts more than a few frames, set the shot's `motionBlur` to the first 5 frames of each hit (`[[f0, f0 + 5]]`): the picture still shakes, only the smear goes. `projects/bell-zero/make_story.py` does it in `S()`.
+
+## 10. Layered energy (23/12)
+
+What makes a power scene look expensive is not one effect but several at once, in one colour, lighting the ground and the body. Options are listed above each effect in `src/engine/vfx/energy.ts`; helpers in `scripts/historia_kit.py`.
+
+| vfx | Helper | What it does |
+|---|---|---|
+| `power` | `poder(x, z, color, [(f, 1), (f, 2), (f, 3)])` | flames that rise round the body, streaks, sparks, floating rocks, floor ring and light on the face; each level adds more and throws a burst |
+| `stream` | `estela([[x, y, z], ...], color, start, dur)` | a ribbon of thin strands with sparks that flies along a path and into something |
+| `shockwave` | `onda(x, z, color, at, size)` | impact: rings, flying rocks, glowing cracks, sparks and a flash of light |
+| `beam` | `haz(x, z, color, start)` | a column of light from the sky |
+| `motes` | `chispas(color)`, `polvo(color)` | sparks or dust floating in the air of any shot |
+| `backlight` | `contraluz(color)` | coloured rim light from behind, whatever the camera does |
+| `spirit` | `espiritu("golem", x, z, color, appear)` | any giant of the library made of living energy; it rises out of the ground |
+
+Recipe: `look_=noche_de_poder(color)` + `contraluz` + `chispas` in every power shot; `poder` goes up a level on each number; `onda` lands with `SHAKE_HIT` and the `motionBlur` that `S()` sets. `beam` and `power` read best against a dark sky; by day keep `poder` for the peak only. Keep `stream` paths at 3 studs or more from the camera.

@@ -162,6 +162,31 @@ obelisk = lambda x, z, color, **kw: {"type": "obelisk", "pos": [x, z], "color": 
 portal = lambda x, y, z, color, r=3, **kw: {"type": "portal", "pos": [x, y, z], "radius": r, "color": color, **kw}
 box = lambda pos, size, color, **kw: {"shape": "box", "pos": list(pos), "size": list(size), "color": color, **kw}
 cyl = lambda pos, size, color, **kw: {"shape": "cyl", "pos": list(pos), "size": list(size), "color": color, **kw}
+# (23/12) layered energy: options above each effect in src/engine/vfx/energy.ts, how to use them in the catalogue, section 10
+def poder(x, z, color, niveles=((0, 1),), **kw):
+    """aura that grows: niveles = [(local frame, strength 1 to 3)]; every rise throws a burst"""
+    return {"type": "power", "pos": [x, z], "color": color, "levels": [{"f": f, "v": v} for f, v in niveles], **kw}
+
+
+estela = lambda puntos, color, start=0, dur=26, **kw: {"type": "stream", "points": [list(p) for p in puntos], "color": color, "start": start, "dur": dur, **kw}
+onda = lambda x, z, color, at=0, size=1, **kw: {"type": "shockwave", "pos": [x, z], "color": color, "at": at, "size": size, **kw}
+haz = lambda x, z, color, start=0, **kw: {"type": "beam", "pos": [x, z], "color": color, "start": start, **kw}
+contraluz = lambda color, intensity=2.2, **kw: {"type": "backlight", "color": color, "intensity": intensity, **kw}
+chispas = lambda color="#ff9a5a", centre=(0, 6, 2), box_=(22, 14, 18), count=80, **kw: {"type": "motes", "color": color, "centre": list(centre), "box": list(box_), "count": count, **kw}
+polvo = lambda color="#fff0d0", **kw: chispas(color, kind="dust", **kw)
+espiritu = lambda of, x, z, color, appear=0, **kw: {"type": "spirit", "of": of, "pos": [x, 0, z], "color": color, "appear": appear, **kw}
+
+
+def noche_de_poder(color="#2f8dff"):
+    """look_ for the power scenes: dark, everything tinted with the colour of whoever holds the power"""
+    c = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+    t = lambda k, base=0: "#%02x%02x%02x" % tuple(min(255, round(base + v * k)) for v in c)
+    d = look(key=(0.4, 0.8, 0.7), sky=(t(0.12), t(0.42)), hemi=1.25, keyI=1.7, bloom=0.55, fog=t(0.26), hemiSky=t(0.45, 100), keyColor=t(0.25, 190),
+             density=0.012, haze=t(0.5), ground=t(0.15, 14))
+    d["post"]["grade"].update(vignette=0.35, contrast=1.08, saturation=1.12)
+    return d
+
+
 props = lambda *items, **kw: {"type": "props", "items": [i for i in items], **kw}
 embers = lambda centre, box_, color=("#fff3b4", "#ffd060"), count=200, size=0.18: {"type": "embers", "count": count, "box": list(box_), "centre": list(centre), "size": size, "gain": 1.3, "hot": color[0], "cool": color[1]}
 

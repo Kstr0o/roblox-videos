@@ -66,5 +66,8 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
 - **Carteles con texto dentro del mundo** en los momentos clave: props con `text` (ver `SIGN` en volcano-sneeze).
 - Nunca silencio (la mezcla ya pone fondo) y final que no se desinfla: última frase corta que cierra el gag.
 
+- **Pasar el filtro de `LOTE.md` (23/12)**: protagonista con problema antes de 0:05, algo con nombre que perder antes de 0:25,
+  una pregunta que solo contesta el final, una escena que se cuente en una frase y una idea que no suene a otra ya vista.
+
 ## Historias ya hechas (no repetir la idea)
 - volcano-sneeze: el volcán estornuda una vez al año; un niño alérgico (Achoo) lo desatasca con espejos.

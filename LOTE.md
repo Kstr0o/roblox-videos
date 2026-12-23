@@ -79,6 +79,33 @@ lo de este canal:
        explicación del secreto (70-85 %) es la única que queda, y se cuenta con algo que pasa.
      - **Acaba cuando acaba la historia**: la última frase es el eco y ahí se corta. Ni pregunta final (tampoco en la plantilla
        corta, que la pedía), ni moraleja.
+   - **Filtro de la historia (23/12, pedido del dueño).** Sale de comparar las historias que despegan con las que no en canales
+     con el mismo estilo, voz y montaje: lo único que cambia es la historia. Se contesta por escrito en `projects/<nombre>/plan.md`
+     ANTES de escribir el guion; si falla una de las cinco, se cambia de idea:
+     1. ¿Está el protagonista, con su problema, antes de 0:05?
+     2. ¿Hay algo con nombre que se puede perder antes de 0:25 (un amigo, la casa, una mascota, un día concreto)?
+     3. ¿Qué pregunta se queda abierta y solo contesta el final?
+     4. ¿Cuál es la escena que alguien le contaría a un amigo en una frase?
+     5. ¿Suena a una idea que ya se ha visto? Entonces no vale (regla rara suelta, número en la frente o multiplicador sin más).
+   - **Cinco puntos para contarla (23/12, pedido del dueño):**
+     - Abrir con la imagen más grande de la historia, siempre que sea el problema ya pasando.
+     - Pip lleva un compañero que no es una persona (animal, objeto, criatura), con humor seco. Uno nuevo en cada historia.
+     - Antes del giro se ve un intento fallido, y cuánto faltó, con número.
+     - Ganar trae el problema siguiente: cada victoria empeora algo. El final sigue cerrado, sin parte 2.
+     - Antes del golpe grande, casi 1 s de silencio: en `meta.json`, `"silencio"` (la frase del golpe) y
+       `"pausa_golpe": 0.9` (calla también la voz). Es la única pausa de más de
+       0,8 s que se permite, una por historia, con el personaje ya en la pose de antes del golpe.
+   - **Efectos por capas y luz (23/12, pedido del dueño: "quiero que los nuestros salgan así").** Ayudas en `historia_kit.py`,
+     detalle en el catálogo, sección 10. Diseños propios, no se calca ninguna escena de otro canal:
+     - **Un momento de poder nunca es un solo efecto**: `poder()` ya junta llamas, chispas, piedras que flotan, anillo y luz en la
+       cara. Sube por niveles (1, 2, 3) y cada subida cae en la palabra del número.
+     - **Un color por bando** en toda la historia (el de Pip y el del rival), y ese color ilumina el suelo y el borde del cuerpo:
+       `contraluz()`. Las escenas de poder, oscuras: `look_ = noche_de_poder(color)`. De día los efectos se ven la mitad.
+     - **El aire nunca está vacío** en exteriores de noche, cuevas y clímax: `chispas()` (o `polvo()` en interiores con luz).
+     - **El golpe grande va en cuatro tiempos**: pose de antes, silencio, `onda()` con sacudida corta, y un plano de lo que queda.
+     - **Escala**: en el clímax, algo enorme en el mismo plano que Pip (`espiritu("golem", ...)`, gigantes, multitud) y algo
+       cerca de la cámara. Nada de superficies grandes de un solo color ni decorados vacíos detrás.
+     - Se reserva para 2 o 3 momentos; si todo brilla, nada brilla. No todas las historias llevan poderes.
    - **Estilo academia (15/12, pedido del dueño): variar, nunca calcar la referencia.** Las piezas visuales del
      catálogo (sección 9: caras anime, uniformes, pulsera con cifra, círculos, rayos, arena) son una caja de
      herramientas, no una plantilla. `projects/bell-zero` fue solo la prueba y se parece demasiado a la referencia

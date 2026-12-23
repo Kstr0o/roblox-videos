@@ -74,6 +74,10 @@ if family == "world":
     row("does not open 'In Stud Town'", sents[0][:60], not low.startswith("in stud town"), "open 'In this town,' or with a new world/narrator")
     print(f"  info  opens 'In this town/world,'         {'yes (at most 1 story in 3 may)' if low.startswith(('in this town,', 'in this world,')) else 'no: new world or narrator'}")
     s2 = sents[1] if len(sents) > 1 else ""
+    # 23/12 (owner's OK): the hero or the viewer is inside the story before 0:05 (16 words at 188 words/min)
+    hero = next((i for i, x in enumerate(w) if x in ("i", "i'm", "my", "me", "you", "your", "you're", "we", "our")), None)
+    row("hero or viewer inside before 0:05", "never" if hero is None else f"word {hero + 1} (max 16): {w[hero]}", hero is not None and hero < 16, "put the hero and their problem in the first sentence")
+    print("  info  answer in plan.md (LOTE.md, 23/12)  who has the problem; what can be lost by 0:25; the open question; the scene you retell; why the idea is new")
     empty = re.search(r"^you see,|nobody knows why|no one knows why|you won'?t believe|here'?s the thing|let me explain|but that'?s not all|wait for it", s2.lower())
     row("2nd sentence shows the rule (no filler)", s2[:60], not empty, "the 2nd line must show the rule working or a fact that shocks")
     ys = next((i for i, s in enumerate(sents) if s.lower().startswith("you see,")), None)

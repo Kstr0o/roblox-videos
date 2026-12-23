@@ -10,6 +10,7 @@ import { addCreatures } from "./creatures";
 import { addGiants } from "./giants";
 import { addAcademy } from "./academy";
 import { addRunes } from "./runes";
+import { addEnergy } from "./energy";
 
 export type Vfx = { object: THREE.Object3D; update: (f: number, camera: THREE.PerspectiveCamera) => void };
 export type VfxBuilder = (params: Record<string, any>, seed: number) => Vfx;
@@ -471,3 +472,4 @@ addCreatures(vfx);
 addGiants(vfx);
 addAcademy(vfx);
 addRunes(vfx);
+addEnergy(vfx);
