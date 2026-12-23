@@ -1,5 +1,5 @@
 """Checks a draft script against the measured shape of the sample scripts, and for wording copied from them.
-usage: python script_check.py <script.txt> [--family world|timetravel] [--samples <dir>] [--ngrams <file.json>]
+usage: python script_check.py <script.txt> [--family short|world|timetravel] [--samples <dir>] [--ngrams <file.json>]
        python script_check.py --build-ngrams <samples dir> <out.json>      (studio owner only; makes the fingerprint file)
 
 The ranges are the min and max measured over the samples (see references/title-script-style.md).
@@ -42,7 +42,8 @@ ngf = ngf or os.path.join(here, "lab", "samples_ngrams.json"); sdir = sdir or os
 w = words_of(text); sents = sentences(text); lens = [len(words_of(s)) for s in sents]; low = text.lower()
 # 21/12: world stories may now open with an object narrator ("I'm a lost sock..."), so "I ..." means timetravel
 # only when the script also ends cut off, as the timetravel samples do.
-if family is None: family = "timetravel" if low.startswith("i ") and text.rstrip().endswith(("…", "...")) else "world"
+if family is None: family = "timetravel" if low.startswith("i ") and text.rstrip().endswith(("…", "...")) else "short"
+# 23/12 (owner): every story lasts 45 to 55 s. "short" is the world shape at that length; --family world gives the samples' own ranges.
 STOP = set("the a an and or but of in on at to for with from by is are was were be been it its this that these those my your our "
            "his her their they them we you he she i me us him who what when where why how not no every each all one two "
            "there here into onto over under than then so very just only ever never always town world city".split())
@@ -50,9 +51,10 @@ def content(s): return {x for x in words_of(s) if len(x) >= 4 and x not in STOP}
 
 RANGES = {   # (sample min, sample max) per family
     "world":      {"words": (370, 435), "sentences": (49, 68), "median sentence": (5, 7), "longest sentence": (16, 25), "sentences of 4 words or fewer %": (22, 41), "sentences starting And %": (4, 13), "quoted lines": (0, 9)},
+    "short":      {"words": (200, 240), "sentences": (28, 42), "median sentence": (5, 7), "longest sentence": (16, 25), "sentences of 4 words or fewer %": (22, 41), "sentences starting And %": (4, 13), "quoted lines": (0, 9)},
     "timetravel": {"words": (225, 246), "sentences": (21, 29), "median sentence": (8, 11), "longest sentence": (20, 20), "sentences of 4 words or fewer %": (14, 28), "sentences starting And %": (0, 7), "quoted lines": (2, 8)},
 }[family]
-SLACK = {"words": 15, "sentences": 5, "median sentence": 0.5, "longest sentence": 3, "sentences of 4 words or fewer %": 5, "sentences starting And %": 4, "quoted lines": 2}
+SLACK = {"words": 5 if family == "short" else 15, "sentences": 5, "median sentence": 0.5, "longest sentence": 3, "sentences of 4 words or fewer %": 5, "sentences starting And %": 4, "quoted lines": 2}
 first_words = [words_of(s)[0] for s in sents if words_of(s)]
 got = {"words": len(w), "sentences": len(sents), "median sentence": st.median(lens), "longest sentence": max(lens),
        "sentences of 4 words or fewer %": round(sum(1 for x in lens if x <= 4) / len(lens) * 100),
@@ -64,12 +66,12 @@ def row(name, value, ok, note=""):
 def where(i): return round(sum(lens[:i]) / len(w) * 100)
 
 print(f"script check ({family} family): {args[0]}")
-print(f"  length at 188 words/min: {len(w) / 188 * 60:.0f} s")
+print(f"  length with the channel's voice (4.4 words/s): {len(w) / 4.4:.0f} s")
 for k, (lo, hi) in RANGES.items():
     row(k, f"{got[k]}  (samples {lo} to {hi})", lo - SLACK[k] <= got[k] <= hi + SLACK[k])
 
 print("structure")
-if family == "world":
+if family in ("world", "short"):
     # 21/12 (owner's OK): "In this town," is allowed in at most 1 of 3 stories; other openings are fine. "In Stud Town" never.
     row("does not open 'In Stud Town'", sents[0][:60], not low.startswith("in stud town"), "open 'In this town,' or with a new world/narrator")
     print(f"  info  opens 'In this town/world,'         {'yes (at most 1 story in 3 may)' if low.startswith(('in this town,', 'in this world,')) else 'no: new world or narrator'}")

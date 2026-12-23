@@ -4,10 +4,18 @@ Al acabar la sesión del martes (paso 6), `.github/workflows/lote.yml` renderiza
 `cola.json` con `"estado": "listo"`. El martes, en la misma sesión que escribe los guiones de shorts-auto, se prepara
 lo de este canal:
 
-1. **Cuántos:** 7 por semana (1 al día), en una prueba de dos formatos que decidió el dueño el 8/12 y dura 2 semanas
-   (hasta el 22/12): **4 historias de 2 min** (`"formato": "largo"`, la skill tal cual) y **3 de la plantilla corta**
-   (`"formato": "corto"`). El 22/12 se comparan retención media y vistas de los dos y se sigue con el que gane. Si la nota de
-   calidad se mantiene, luego pasa a 14 (2 al día: `"por_dia": 2` en `cola.json`).
+1. **Cuántos:** 7 por semana (1 al día). Si la nota de calidad se mantiene, luego pasa a 14 (2 al día: `"por_dia": 2` en `cola.json`).
+   - **Duración: 45 a 55 segundos (23/12, pedido del dueño), TODAS las historias.** Guion de 200 a 240 palabras, unos 40 planos.
+     YouTube empuja los Shorts con más % medio visto, y cuanto más largo es el vídeo más lejos queda ese %. En los otros canales
+     del dueño (API, 23/12): 60 % visto de mediana con 35-45 s, 57 % con 45-60 s, 48 % o menos por encima de 80 s (solo 5 vídeos).
+     Sustituye a la prueba de "4 de 2 min y 3 cortas". Cómo se acorta sin quedarse en un resumen (ejemplo: `sun-under-bed`, de
+     444 a 234 palabras):
+     - Una sola línea: problema, lo que se pierde, un intento fallido con su cifra, la razón de verdad, el golpe, el eco.
+     - Fuera las frases que explican lo que el plano ya enseña, y el segundo ejemplo de lo mismo.
+     - Lo que se puede perder, antes de 0:15 (no 0:25); el golpe grande, entre 0:33 y 0:42.
+     - **Final en bucle:** la última frase enlaza con la primera ("somebody new is hiding under my bed" → "The sun is hiding under
+       my bed") y el último plano acaba en el encuadre del primero, con `endHold=9` en `finish(...)`: quien se queda lo ve otra
+       vez y eso suma % visto. La historia se cierra igual: es un eco, no un corte a medias.
    - **Plantilla corta** (45-60 s, unas 180 palabras): "My [sister/brother/friend] can [power] for [N] seconds." como
      gancho en los 2 primeros segundos. Luego 6 o 7 personas conocidas (padre, profe, abusón, desconocido, abuela...) y
      cada una en 4 tiempos: planteamiento, poder, resultado, reacción. Uno de los casos sale mal (el poder falla o se
@@ -20,7 +28,7 @@ lo de este canal:
    - La voz NO se graba ni se usa la de la skill: la pone el lote con `scripts/voz_propia.py` (Qwen3-TTS, tono en `meta.json`, por defecto `energia`).
    - Nunca nombrar ni promocionar juegos de Roblox salvo que el dueño lo pida (más adelante: juegos de Kstro1456).
    - No usar la palabra "Roblox" en títulos ni descripciones (marca ajena): son "blocky stories".
-   - **Aprendido de historias virales (10/12, pedido del dueño)**, para las 4 historias de 2 min:
+   - **Aprendido de historias virales (10/12, pedido del dueño)**, para todas las historias:
      - Temas: 1 de cada 4 es de **"tu crush"** (una regla de amor que se VE, por ejemplo una flor en la cabeza o una
        mano que brilla; el narrador nunca la ha tenido; 3 sospechosos con un rasgo cada uno, uno el amigo de siempre;
        la revelación explica 2 pistas del primer tercio). Inocente y para 13+: personajes de instituto, nada de besos ni

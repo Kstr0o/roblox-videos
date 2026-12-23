@@ -28,6 +28,13 @@ change = [i for i in range(1, n) if bits(masks[i] ^ masks[i - 1]) > 0.25 * max(b
 exp = [c["f"] for c in fin["captions"] if c["f"] > 0]
 off = [min(change, key=lambda x: abs(x - e)) - e for e in exp]
 print(f"captions: {len(exp)} expected switches, {len(change)} detected; offsets (frames) min {min(off)} max {max(off)}; exact {sum(o == 0 for o in off)}/{len(off)}; frames with no caption after the first word: {len(blank)}")
+# 23/12: a frame that matches neither neighbour while they match each other is a broken frame (a black flash from the bloom)
+blk = np.array([cv2.resize(cv2.cvtColor(t, cv2.COLOR_BGR2GRAY), (9, 16), interpolation=cv2.INTER_AREA) for t in small]).astype(np.float32)
+flash = []
+for i in range(1, n - 1):
+    d = np.minimum(np.abs(blk[i] - blk[i - 1]), np.abs(blk[i] - blk[i + 1])); bad = (d > 14) & (np.abs(blk[i - 1] - blk[i + 1]) < d * 0.35)
+    if bad.mean() > 0.3: flash.append(i)
+print(f"broken frames: {len(flash)} {flash[:12] if flash else ''}")
 # cuts
 starts = np.cumsum([0] + [s["frames"] for s in fin["shots"]["shots"]])[1:-1]
 for s in starts:

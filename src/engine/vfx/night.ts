@@ -96,7 +96,7 @@ const nightMat = (gain: number, haze: string, hazeTop: number) => {
     `varying vec3 vN, vW, vV, vL; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vL = position; vec4 mv = viewMatrix * w; vV = -mv.xyz; vN = normalize(mat3(viewMatrix) * mat3(modelMatrix) * normal); gl_Position = projectionMatrix * mv; }`,
     `uniform vec3 uRim, uHaze; uniform float uT, uGain, uTop, uK, uPx; varying vec3 vN, vW, vV, vL;
      void main() {
-       vec3 n = normalize(vN), v = normalize(vV); float fr = 1.0 - max(0.0, abs(dot(n, v)));
+       vec3 n = normalize(vN), v = normalize(vV); float fr = clamp(1.0 - abs(dot(n, v)), 0.0, 1.0);
        vec2 s = gl_FragCoord.xy / uPx * 60.0;
        float neb = fbm(vec3(s * 0.13, uT * 0.002)), neb2 = fbm(vec3(s * 0.3 + 9.0, uT * 0.003));
        vec3 col = mix(vec3(0.0035, 0.005, 0.02), vec3(0.03, 0.024, 0.1), smoothstep(0.35, 0.75, neb)) + vec3(0.05, 0.02, 0.11) * pow(smoothstep(0.45, 0.8, neb2), 2.0);
@@ -115,7 +115,7 @@ const nightMat = (gain: number, haze: string, hazeTop: number) => {
 /** smoke of darkness curling off the outline */
 const wispMat = () => shader(
   `uniform float uT, uOut; varying float vA; varying vec3 vP, vNv, vVv; void main() { vec3 p = position; float n = fbm(vec3(p * 0.16 + vec3(0.0, -uT * 0.03, 0.0))); p += normal * uOut * (0.35 + n * 1.6); p.y += uOut * n * 1.4; vP = position; vA = n; vec4 mv = modelViewMatrix * vec4(p, 1.0); vVv = -mv.xyz; vNv = normalMatrix * normal; gl_Position = projectionMatrix * mv; }`,
-  `uniform float uT, uK; varying float vA; varying vec3 vP, vNv, vVv; void main() { float n = fbm(vec3(vP * 0.3 + vec3(0.0, -uT * 0.05, uT * 0.01))); float fr = 1.0 - abs(dot(normalize(vNv), normalize(vVv))); gl_FragColor = vec4(vec3(0.004, 0.006, 0.022) + vec3(0.03, 0.04, 0.13) * smoothstep(0.55, 0.7, n), smoothstep(0.42, 0.62, n) * smoothstep(1.0, 0.45, fr) * 0.75 * uK); }`,
+  `uniform float uT, uK; varying float vA; varying vec3 vP, vNv, vVv; void main() { float n = fbm(vec3(vP * 0.3 + vec3(0.0, -uT * 0.05, uT * 0.01))); float fr = clamp(1.0 - abs(dot(normalize(vNv), normalize(vVv))), 0.0, 1.0); gl_FragColor = vec4(vec3(0.004, 0.006, 0.022) + vec3(0.03, 0.04, 0.13) * smoothstep(0.55, 0.7, n), smoothstep(0.42, 0.62, n) * smoothstep(1.0, 0.45, fr) * 0.75 * uK); }`,
   { uT: { value: 0 }, uOut: { value: 3 }, uK: { value: 1 } }, { blending: THREE.NormalBlending, side: THREE.FrontSide });
 
 /** a tube along a bend, rewritten every frame (arms and fingers) */
@@ -163,7 +163,7 @@ export const addNight = (vfx: Registry<VfxBuilder>) => {
   vfx.add("littleSun", (p, seed) => {
     const keys = (p.keys ?? [{ f: 0, pos: p.pos ?? [0, 2, 0], size: p.size ?? 0.8 }]) as K[], g = new THREE.Group(), body = new THREE.Group(), gain = p.gain ?? 1;
     const mat = shader(`varying vec3 vN, vV, vP; void main() { vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = -mv.xyz; vN = normalMatrix * normal; gl_Position = projectionMatrix * mv; }`,
-      `uniform float uT, uGain; varying vec3 vN, vV, vP; void main() { float fr = 1.0 - max(0.0, dot(normalize(vN), normalize(vV))); float n = fbm(vec3(vP * 2.6 + vec3(0.0, uT * 0.012, uT * 0.02))), v = veins(vec3(vP * 3.4 + vec3(uT * 0.01)), 0.1);
+      `uniform float uT, uGain; varying vec3 vN, vV, vP; void main() { float fr = clamp(1.0 - dot(normalize(vN), normalize(vV)), 0.0, 1.0); float n = fbm(vec3(vP * 2.6 + vec3(0.0, uT * 0.012, uT * 0.02))), v = veins(vec3(vP * 3.4 + vec3(uT * 0.01)), 0.1);
         float faceArea = smoothstep(0.75, 0.2, fr);
         vec3 col = mix(vec3(1.0, 0.36, 0.016), vec3(1.0, 0.15, 0.004), smoothstep(0.25, 0.95, fr + (n - 0.5) * 0.7)); col = mix(col, vec3(1.0, 0.44, 0.03), faceArea * 0.8);
         col += vec3(0.9, 0.42, 0.08) * v * (1.0 - faceArea * 0.75) * 0.55; col *= 0.82 + 0.3 * n; col += vec3(1.0, 0.5, 0.12) * pow(fr, 3.0) * 1.2;

@@ -34,7 +34,7 @@ Do not reveal the reframe in the list unless the user asks; they may want to rea
 ## Stage 2: the script
 1. Plan before writing. Fill the 12 parts from the style page in one line each, and list every plant with its
    pay-off. Every plant must pay off; the last line must call back to something in the first third.
-2. Write to the family's length unless the user asks otherwise: **world story 370 to 435 words** (about 2 minutes),
+2. **House length since 23/12: 200 to 240 words, 45 to 55 s** (script-rules.md). The samples' own length was world story 370 to 435 words (about 2 minutes),
    time-travel 225 to 246 words. For a shorter video keep all 12 parts and shrink each; never drop the coda.
 3. Save the draft as `projects/<name>/script.txt` and run:
    ```

@@ -6,11 +6,23 @@ const VERT = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position =
 const DEPTH = /* glsl */ `uniform sampler2D tDepth; uniform float uNear, uFar;
   float dist(vec2 p) { float d = texture2D(tDepth, p).x; return uNear * uFar / (uFar - d * (uFar - uNear)); }`;
 
-/** draws the scene (MSAA x4) into its own target with a depth texture and copies the picture on */
+/** draws the scene (MSAA x4) into its own target with a depth texture and copies the picture on.
+ * One pixel that is not a number (a shader raising a negative to a power) becomes a black screen in the bloom for a frame, so a
+ * broken pixel takes the colour of its neighbours here. */
 export class ScenePass extends Pass {
   readonly target: THREE.WebGLRenderTarget;
   private quad: FullScreenQuad;
-  private mat = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null } }, vertexShader: VERT, fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main() { gl_FragColor = texture2D(tDiffuse, vUv); }`, depthTest: false, depthWrite: false });
+  private mat = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null } }, vertexShader: VERT, fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    bool bad(vec4 c) { uvec4 b = floatBitsToUint(c) & uvec4(0x7f800000u); return any(equal(b, uvec4(0x7f800000u))); }
+    void main() {
+      vec4 c = texture2D(tDiffuse, vUv);
+      if (bad(c)) {
+        vec4 sum = vec4(0.0); float n = 0.0; vec2 px = 1.0 / vec2(textureSize(tDiffuse, 0));
+        for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec4 q = texture2D(tDiffuse, vUv + vec2(x, y) * px); if (!bad(q)) { sum += q; n += 1.0; } }
+        c = n > 0.0 ? sum / n : vec4(0.0, 0.0, 0.0, 1.0);
+      }
+      gl_FragColor = c;
+    }`, depthTest: false, depthWrite: false });
   constructor(private scene: THREE.Scene, private camera: THREE.Camera, w: number, h: number) {
     super();
     this.target = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });

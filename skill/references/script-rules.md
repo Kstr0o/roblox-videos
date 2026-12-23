@@ -11,7 +11,12 @@ Story shape and sentence numbers come from the 10 sample scripts; the full accou
 - Plant details early and pay every one of them off; the last line calls back to the first third.
 - **World stories resolve.** They end with a short present-tense coda and a callback joke. Only the time-travel comedy family ends on an unfinished sentence.
 
-## Shape of a world story (370 to 435 words, about 2 minutes)
+## House length (23/12, owner's decision): 45 to 55 seconds
+Write **200 to 240 words** and about 40 shots, whatever the samples measure: Shorts are pushed by the average % watched. Keep the
+order of the table below but merge parts: premise, how he came, what can be lost (before 0:15), one failed try with its number,
+the reason, the act (0:33 to 0:42), coda. The last line and the last frame lead back into the first ones, so it loops. LOTE.md, point 1.
+
+## Shape of a world story as measured in the samples (370 to 435 words, about 2 minutes)
 | Part | Starts at | Job |
 |---|---|---|
 | Premise | 0 % | "In this world, ...": the law in one line |

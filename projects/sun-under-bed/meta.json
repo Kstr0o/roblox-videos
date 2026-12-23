@@ -18,23 +18,18 @@
  "musica": "fondo_campanas",
  "momentos": [
   {
-   "musica": "misterio_pulso",
-   "desde": "So the sun didn't",
-   "hasta": "that's the bad part"
-  },
-  {
    "musica": "tension_b03",
-   "desde": "Then every streetlight",
+   "desde": "Then the streetlights",
    "hasta": "like a birthday candle"
   },
   {
    "musica": "fondo_emocion_piano",
-   "desde": "He got very small",
+   "desde": "Why won't you",
    "hasta": "there when I arrive"
   },
   {
    "musica": "tension_b03",
-   "desde": "The Long Night bent",
+   "desde": "The Long Night took",
    "hasta": "one very deep breath"
   }
  ],
