@@ -1,0 +1,27 @@
+# Tras rehacer un vídeo: deja en privado y sin fecha su versión vieja programada en YouTube (scripts/quitar_viejo.py).
+# Solo la toca si la nueva está procesada y programada; no borra nada.
+name: Quitar versión vieja
+
+on:
+  workflow_dispatch:
+    inputs:
+      proyectos:
+        description: Nombres de projects/ separados por espacios
+        required: true
+
+jobs:
+  quitar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q google-api-python-client google-auth
+      - name: Quitar
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_TOKEN_4NQ1N: ${{ secrets.YT_TOKEN_4NQ1N }}
+          PROYECTOS: ${{ inputs.proyectos }}
+        run: python scripts/quitar_viejo.py cola.json $PROYECTOS | tee -a $GITHUB_STEP_SUMMARY; exit ${PIPESTATUS[0]}
