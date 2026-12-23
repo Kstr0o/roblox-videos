@@ -175,6 +175,11 @@ def finish(name, names=(), keys=(), endHold=40):
     story = {"audio": f"audio/{name}.wav", "width": 720, "height": 1280, "captionStyle": "gold", "names": list(names), "sfx": [],
              "keywords": sorted(set(K)), "endHoldFrames": endHold, "shots": shots}
     if huds:
+        # 23/12 (giant-rocks: "looks at the sky" was still up over the feet): a card leaves with its shot, 0.9 s at least
+        for h in huds:
+            nexts = [s["cue"] for s in shots if s["cue"] > h["word"]]
+            if nexts:
+                h["seconds"] = round(min(h["seconds"], max(0.9, fr(min(nexts), h["word"]) / 30)), 2)
         story["hud"] = huds
     json.dump(story, open(os.path.join(HERE, "story.json"), "w", encoding="utf-8"), indent=1)
     print(len(shots), "shots,", len(TOK), "words")
