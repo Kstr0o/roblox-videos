@@ -1,8 +1,8 @@
 """Plan del lote semanal: qué proyectos de cola.json se renderizan y suben, y a qué hora se publica cada uno.
 uso: python plan_lote.py cola.json            -> escribe en $GITHUB_OUTPUT proyectos, trozos (matrices) y plan
 Un proyecto entra si su estado es "listo" (la sesión de guiones del martes lo deja así cuando el storyboard está bien).
-Publicación: `por_dia` vídeos al día a las horas de `horas_utc`, empezando el día siguiente al último ya programado
-(o mañana) y sin repetir hueco."""
+Publicación: `por_dia` vídeos al día a las horas de `horas_utc`, en los primeros huecos libres desde hoy (así, si un
+vídeo falla y se relanza, ocupa su día vacío) y sin repetir hueco."""
 import datetime as dt
 import json
 import os
@@ -16,9 +16,7 @@ maximo = int(cfg.get('max_por_lote', 7))
 hoy = dt.datetime.now(dt.timezone.utc)
 
 ocupados = {v['publicar'] for v in cola['videos'] if v.get('publicar') and v.get('estado') == 'subido'}
-dia = max([dt.datetime.fromisoformat(p.replace('Z', '+00:00')) for p in ocupados] + [hoy]).date()
-if dia <= hoy.date():
-    dia = hoy.date()
+dia = hoy.date()
 
 def huecos():
     d = dia
