@@ -71,6 +71,7 @@ jobs:
           python -m venv .venv && .venv/bin/pip install -q -r requirements.txt supertonic==1.3.1 soundfile
           .venv/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu qwen-tts || echo "qwen no disponible: voz de reserva"
       - name: Voz del canal
+        env: { VOZ_REF_1: "${{ secrets.VOZ_REF_1 }}", VOZ_REF_2: "${{ secrets.VOZ_REF_2 }}" }  # 23/12: la referencia de la voz no está en el repo
         run: |
           M=$P/meta.json; .venv/bin/python scripts/voz_propia.py sa $P/script.txt $P/audio/narration.wav "$(python3 -c "import json;print(json.load(open('$M')).get('tono','energia'))")" "$(python3 -c "import json;m=json.load(open('$M'));print(m.get('velocidad', 1.38))")"
           .venv/bin/python scripts/align.py $P/audio/narration.wav $P/script.txt $P/words.json
