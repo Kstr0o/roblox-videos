@@ -76,6 +76,20 @@ looks.add("WINTER_DAWN", {
   lights: { hemi: { sky: "#9cc0f8", ground: "#b08a80", intensity: 1.35 }, key: { color: "#ffcf90", intensity: 4.2, from: [0.55, 0.42, 0.62], shadow: true } },
   post: { ...WINTER_POST, exposure: 1.0, bloom: { strength: 0.3, radius: 0.7, threshold: 1.0 }, grade: { ...WINTER_POST.grade, lift: [0.015, 0.01, 0.012], vignette: 0.22 } },
 });
+/** the cliff town at night (24/12): plum sky over a dark sea, moonlight from the water, lanterns on the plaster */
+looks.add("SEA_NIGHT", {
+  sky: { top: "#0a0722", horizon: "#4a2f7e", gradientHeight: 0.5, haze: "#7a4a94", hazeHeight: 0.05, cloudLight: "#6a4a98", cloudDark: "#160f38", cloudCover: 0.34, cloudScale: 1.2, cloudSeed: 11 },
+  fog: { color: "#35255e", density: 0.0032 },
+  lights: { hemi: { sky: "#8f86e8", ground: "#5a3f5e", intensity: 1.05 }, key: { color: "#c4c8ff", intensity: 2.5, from: [-0.5, 0.7, -0.5], shadow: true }, fill: { color: "#ffcfa0", intensity: 1.25, from: [0.45, 0.3, 1] } },
+  post: { ...WINTER_POST, exposure: 1.12, grade: { ...WINTER_POST.grade, lift: [0.018, 0.012, 0.04], gain: [1.03, 0.99, 1.02], vignette: 0.32 } },
+});
+/** practice time (24/12): a clear early morning, warm stone and long shadows across the yard */
+looks.add("YARD_MORNING", {
+  sky: { top: "#2f7fd8", horizon: "#ffd9a0", gradientHeight: 0.5, haze: "#ffe6b8", hazeHeight: 0.06, cloudLight: "#fff6e6", cloudDark: "#e8b49a", cloudCover: 0.36, cloudScale: 1.1, cloudSeed: 14 },
+  fog: { color: "#f2d0a4", density: 0.0022 },
+  lights: { hemi: { sky: "#a8ccff", ground: "#b8906a", intensity: 1.25 }, key: { color: "#ffd49a", intensity: 4.0, from: [0.62, 0.5, 0.42], shadow: true }, fill: { color: "#8ab4ff", intensity: 0.5, from: [-0.6, 0.4, 0.4] } },
+  post: { ...WINTER_POST, exposure: 1.0, bloom: { strength: 0.34, radius: 0.7, threshold: 1.0 }, grade: { ...WINTER_POST.grade, lift: [0.012, 0.01, 0.014], vignette: 0.24 } },
+});
 /** a room at night: one warm lamp from the side, blue moonlight through the window */
 looks.add("NIGHT_ROOM", {
   sky: { top: "#050a1c", horizon: "#1b3a78", gradientHeight: 0.5, haze: "#2c5296", hazeHeight: 0.04, cloudLight: "#3a5a98", cloudDark: "#0a1430", cloudCover: 0.2, cloudScale: 1, cloudSeed: 6 },

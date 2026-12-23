@@ -16,6 +16,17 @@ Write **200 to 240 words** and about 40 shots, whatever the samples measure: Sho
 order of the table below but merge parts: premise, how he came, what can be lost (before 0:15), one failed try with its number,
 the reason, the act (0:33 to 0:42), coda. The last line and the last frame lead back into the first ones, so it loops. LOTE.md, point 1.
 
+## Hero with powers (23/12, asked by the owner): the hero owns the power
+Measured on the hero and power stories that win on Shorts and TikTok. Nobody lends the hero the power, and nobody else saves the day.
+1. **0 to 3 s, the world and the lack**: everyone has a power, and what the hero has sounds like the worst one ("I can only catch").
+2. **3 to 12 s, a named rival with a number**: he gets the best power and enjoys it at the hero's expense. Numbers go on screen with `hud`.
+3. **12 to 18 s, an odd detail nobody asks about** ("Nobody ever asked me where they go"): it is the twist, planted in the open.
+4. **18 to 30 s, a public test**: the strong ones give their best, with a bigger number, and it does nothing. One gag shows how little it does.
+5. **30 to 40 s, everyone runs, the hero stays**, for one person they love; the "bad" power works on something far too big.
+6. **40 to 47 s, the taunt and the turn**: the villain names the lack ("Too bad you can't throw"), and the odd detail answers it.
+7. **47 to 55 s, one act, the new normal, the rival in the hero's old place**, on the framing of the first shot.
+Everything the power does is seen on the hero's body (`arms`), not only around it. Example: `projects/moon-catch`.
+
 ## Shape of a world story as measured in the samples (370 to 435 words, about 2 minutes)
 | Part | Starts at | Job |
 |---|---|---|

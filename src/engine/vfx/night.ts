@@ -13,16 +13,16 @@ import { NOISE, shader, Sparks } from "./energy";
 import type { VfxBuilder } from "./index";
 
 type V3 = [number, number, number];
-type K = { f: number; ease?: string; [k: string]: any };
+export type K = { f: number; ease?: string; [k: string]: any };
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const sm = (a: number, b: number, x: number) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** value of `name` at frame f: smooth between the keys that carry it */
-const num = (keys: K[], name: string, f: number, d: number): number => {
+export const num = (keys: K[], name: string, f: number, d: number): number => {
   let a: K | null = null;
   for (const k of keys) { if (k[name] === undefined) continue; if (k.f <= f) { a = k; continue; } if (!a) return k[name]; return a[name] + (k[name] - a[name]) * ease(k.ease ?? "smooth", (f - a.f) / (k.f - a.f)); }
   return a ? a[name] : d;
 };
-const vec = (keys: K[], name: string, f: number, d: V3, out = new THREE.Vector3()): THREE.Vector3 => {
+export const vec = (keys: K[], name: string, f: number, d: V3, out = new THREE.Vector3()): THREE.Vector3 => {
   let a: K | null = null;
   for (const k of keys) {
     if (k[name] === undefined) continue;
@@ -35,8 +35,8 @@ const vec = (keys: K[], name: string, f: number, d: V3, out = new THREE.Vector3(
   }
   return out.set(...((a ? a[name] : d) as V3));
 };
-const step = <T,>(keys: { f: number; v: T }[] | undefined, f: number, d: T): T => { let v = d; for (const k of keys ?? []) if (k.f <= f) v = k.v; return v; };
-const glowQuad = (color: string, gain: number, pow: number) => shader(
+export const step = <T,>(keys: { f: number; v: T }[] | undefined, f: number, d: T): T => { let v = d; for (const k of keys ?? []) if (k.f <= f) v = k.v; return v; };
+export const glowQuad = (color: string, gain: number, pow: number) => shader(
   `varying vec2 q; void main() { q = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   `uniform vec3 uColor; uniform float uK; varying vec2 q; void main() { float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); gl_FragColor = vec4(uColor * (pow(max(0.0, 1.0 - length(q)), ${pow.toFixed(2)}) + (n - 0.5) * 0.004) * uK, 1.0); }`,
   { uColor: { value: new THREE.Color(color).multiplyScalar(gain) }, uK: { value: 1 } });
@@ -91,7 +91,7 @@ const sunFace = (name: string, mouthOpen: number, blink: boolean, look: [number,
 };
 
 /** a figure of the Long Night: its material is a window into a night full of stars */
-const nightMat = (gain: number, haze: string, hazeTop: number) => {
+export const nightMat = (gain: number, haze: string, hazeTop: number) => {
   const m = shader(
     `varying vec3 vN, vW, vV, vL; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vL = position; vec4 mv = viewMatrix * w; vV = -mv.xyz; vN = normalize(mat3(viewMatrix) * mat3(modelMatrix) * normal); gl_Position = projectionMatrix * mv; }`,
     `uniform vec3 uRim, uHaze; uniform float uT, uGain, uTop, uK, uPx; varying vec3 vN, vW, vV, vL;
@@ -113,13 +113,13 @@ const nightMat = (gain: number, haze: string, hazeTop: number) => {
   return m;
 };
 /** smoke of darkness curling off the outline */
-const wispMat = () => shader(
+export const wispMat = () => shader(
   `uniform float uT, uOut; varying float vA; varying vec3 vP, vNv, vVv; void main() { vec3 p = position; float n = fbm(vec3(p * 0.16 + vec3(0.0, -uT * 0.03, 0.0))); p += normal * uOut * (0.35 + n * 1.6); p.y += uOut * n * 1.4; vP = position; vA = n; vec4 mv = modelViewMatrix * vec4(p, 1.0); vVv = -mv.xyz; vNv = normalMatrix * normal; gl_Position = projectionMatrix * mv; }`,
   `uniform float uT, uK; varying float vA; varying vec3 vP, vNv, vVv; void main() { float n = fbm(vec3(vP * 0.3 + vec3(0.0, -uT * 0.05, uT * 0.01))); float fr = clamp(1.0 - abs(dot(normalize(vNv), normalize(vVv))), 0.0, 1.0); gl_FragColor = vec4(vec3(0.004, 0.006, 0.022) + vec3(0.03, 0.04, 0.13) * smoothstep(0.55, 0.7, n), smoothstep(0.42, 0.62, n) * smoothstep(1.0, 0.45, fr) * 0.75 * uK); }`,
   { uT: { value: 0 }, uOut: { value: 3 }, uK: { value: 1 } }, { blending: THREE.NormalBlending, side: THREE.FrontSide });
 
 /** a tube along a bend, rewritten every frame (arms and fingers) */
-class Limb {
+export class Limb {
   readonly geo: THREE.BufferGeometry; private nu: number; private nv: number;
   constructor(nu = 18, nv = 10) {
     this.nu = nu; this.nv = nv; this.geo = new THREE.BufferGeometry(); const n = (nu + 1) * nv, idx: number[] = [];
@@ -137,9 +137,9 @@ class Limb {
   }
 }
 /** palm, thumb and four long fingers that close toward the thumb (pinch 0..1). Lengths in units of `s` (palm about 1.6 s wide) */
-class Hand {
+export class Hand {
   readonly parts: THREE.Mesh[]; private f: Limb[]; private palm: THREE.Mesh;
-  constructor(m: THREE.Material, private side: number) {
+  constructor(m: THREE.Material, private side: number, private fat = 1) {
     this.f = Array.from({ length: 5 }, () => new Limb(14, 10));
     this.palm = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), m); this.parts = [this.palm, ...this.f.map((l) => new THREE.Mesh(l.geo, m))];
     for (const p of this.parts) p.frustumCulled = false;
@@ -151,9 +151,9 @@ class Hand {
     const tip = (i: number, k: number) => Math.max(0, pinch - k * 0.16 * i);
     for (let i = 0; i < 4; i++) { // index .. little finger
       const a = (0.62 - i * 0.42) , L = [2.5, 2.8, 2.55, 2.0][i], c = tip(i, 1), sp = spread * (0.34 - i * 0.24) * (1 - c * 0.7);
-      this.f[i].set([P(a, 1.2, 0), P(a + sp * 0.35, 1.2 + L * 0.36, 0.12 + c * 0.3), P(a + sp * 0.75 + c * 0.05, 1.2 + L * (0.72 - c * 0.12), 0.1 + c * 1.0), P(a * (1 - c * 0.3) + sp + c * 0.12, 1.2 + L * (1 - c * 0.3), c * 1.62)], (u) => s * (0.27 - 0.17 * u) * (u > 0.94 ? Math.max(0.05, (1 - u) / 0.06) : 1) * (1 + 0.14 * Math.sin(u * Math.PI * 3)));
+      this.f[i].set([P(a, 1.2, 0), P(a + sp * 0.35, 1.2 + L * 0.36, 0.12 + c * 0.3), P(a + sp * 0.75 + c * 0.05, 1.2 + L * (0.72 - c * 0.12), 0.1 + c * 1.0), P(a * (1 - c * 0.3) + sp + c * 0.12, 1.2 + L * (1 - c * 0.3), c * 1.62)], (u) => s * this.fat * (0.27 - 0.17 * u) * (u > 0.94 ? Math.max(0.05, (1 - u) / 0.06) : 1) * (1 + 0.14 * Math.sin(u * Math.PI * 3)));
     }
-    this.f[4].set([P(0.6, 0.45, 0.05), P(1.15 - pinch * 0.2, 0.9 + pinch * 0.2, 0.3 + pinch * 0.4), P(1.35 - pinch * 0.4, 1.6 + pinch * 0.3, 0.4 + pinch * 0.95), P(1.4 - pinch * 0.62, 2.2 + pinch * 0.55, 0.35 + pinch * 1.32)], (u) => s * (0.33 - 0.2 * u) * (u > 0.94 ? Math.max(0.05, (1 - u) / 0.06) : 1));
+    this.f[4].set([P(0.6, 0.45, 0.05), P(1.15 - pinch * 0.2, 0.9 + pinch * 0.2, 0.3 + pinch * 0.4), P(1.35 - pinch * 0.4, 1.6 + pinch * 0.3, 0.4 + pinch * 0.95), P(1.4 - pinch * 0.62, 2.2 + pinch * 0.55, 0.35 + pinch * 1.32)], (u) => s * this.fat * (0.33 - 0.2 * u) * (u > 0.94 ? Math.max(0.05, (1 - u) / 0.06) : 1));
   }
 }
 

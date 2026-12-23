@@ -147,6 +147,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       av.setPose(pose);
       if (a.band?.length) av.setBand(evalStep(a.band.map((b) => ({ f: b.f, v: b.text })), k), a.bandColor);
       if (a.glow?.length) { let g0 = a.glow[0], g1 = a.glow[0]; for (const q of a.glow) { if (q.f <= local) g0 = q; g1 = q; if (q.f > local) break; } av.setGlow(g1.f > g0.f && local > g0.f ? g0.v + (g1.v - g0.v) * Math.min(1, (local - g0.f) / (g1.f - g0.f)) : (local >= g1.f ? g1.v : g0.v), a.glowColor); }
+      if (a.arms?.length) { const q = a.arms, i = q.findIndex((k) => k.f > local), p0 = i === 0 ? q[0] : i < 0 ? q[q.length - 1] : q[i - 1], p1 = i < 0 ? p0 : q[i], u = p1.f > p0.f ? ease("smooth", Math.max(0, local - p0.f) / (p1.f - p0.f)) : 0; av.setArms(p0.v + (p1.v - p0.v) * u, (p0.up ?? 1) + ((p1.up ?? 1) - (p0.up ?? 1)) * u, local, a.armsColors ?? ["#ff7a2a", "#5ad0ff", "#a87aff"]); }
       av.setExpression(a.faces?.length ? evalStep(a.faces, k) : "neutralTalk", mouth || blink || a.look ? { mouth, blink, look: a.look } : undefined);
     });
     evalCamera(camera, spec.camera, local, seed);

@@ -45,6 +45,9 @@ export const actorSpec = z.object({
   /** coloured light wrapping the character (a power aura): strength 0..1 from local frame f on (14/12) */
   glow: z.array(z.object({ f: z.number(), v: z.number() }).strict()).optional(),
   glowColor: z.string().optional(),
+  /** light running inside the arms (24/12): v = strength 0..2, up = how far it has climbed from the hands (0) to the shoulders (1) */
+  arms: z.array(z.object({ f: z.number(), v: z.number(), up: z.number().optional() }).strict()).min(1).optional(),
+  armsColors: z.array(z.string()).min(1).optional(),
   /** size of the character over the shot: 1 = normal, linear between local frames (22/12: somebody who grows) */
   scale: z.array(z.object({ f: z.number(), v: z.number().positive() }).strict()).min(1).optional(),
 }).strict();

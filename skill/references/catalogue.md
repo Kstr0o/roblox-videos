@@ -345,3 +345,23 @@ Every wall, roof and floor uses `surface(kind, color, {zoom})` from `sets/kit.ts
 **Music** (`meta.json`): `momentos` is a list of turns; `vuelve` brings the music back after `silencio`.
 
 Framing rules learnt here: the caption sits at 68 % of the height, so faces and small characters stay above it; a big glow never crosses a face; before the full render, watch a strip of frames per shot (every 7 to 9 frames), because a middle frame hides frozen gestures.
+
+## 12. Elemental powers, a falling moon, a sky giant (24/12)
+
+Full example: `projects/moon-catch/make_story.py` (44 shots; helpers `tiro`, `luna`, `gigante`, `grieta`, `trozos`, `salva`, `fila` at the top).
+
+**Sets**: `seaTown` (look `SEA_NIGHT`: square on a cliff, low wall at z -26, open sea and sky beyond, villas at x -22 and 22, `moon: None` to draw your own, `bunting: False` when the camera looks up) and `throwYard` (look `YARD_MORNING`: a target on the ground at 0, 0 and on the scarred wall behind it, a school with flags at z 34 facing it; put the throwers at z 15 to 17).
+
+**Effects** (options above each one in `src/engine/vfx/moon.ts`):
+
+| vfx | What it does |
+|---|---|
+| `elemental` | a throw of `fire`, `ice`, `bolt`, `water`, `wind` or `stone`: grows in the hand (`charge`), flies, bursts or is `caught`. By day keep `halo` at its default; more than that burns the shot white |
+| `bigMoon` | the moon as a thing: `keys` move it, `heat` sets it on fire as it falls, `crack` fills its underside with coloured light, `stamp` leaves the giant's shape on it. Seen from below give it a `sun` with y under 0, or its craters vanish |
+| `skyGiant` | a giant made of night sky with a crown of cloud, two hands that point, pinch and grab, and a drawn face (`faces`: bored grin laugh smirk puzzled shock gritted pick). `legs: true` only when he leaves the ground |
+| `comet`, `crack`, `bits` | fire, ice and lightning wound round a path; the ground splitting; pieces that fly off |
+
+**On the actor**: `arms=[{"f": 0, "v": 0.8, "up": 0.1}, ...]` lights the arms from the hands up (`v` 0 to 1.25, `up` 0 to 1). More than 1.25 washes the face out.
+**Clips**: `catchBoth`, `catchLeft`, `catchRight` (contact at frame 3), `pitch` (leaves the hand at frame 12), `holdUp`, `heave` (leaves at frame 16), `lookHands`.
+
+Staging learnt here: something huge over a small hero is read from far away and low (camera 40 to 60 studs back); a throw needs two shots, the wind-up from the front and the flight from behind; a vertical frame has no room for a side view of a throw, film it from behind the throwers.

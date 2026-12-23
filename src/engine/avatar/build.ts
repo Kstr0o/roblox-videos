@@ -7,6 +7,7 @@ import type { CharacterDef } from "../../schema/cast";
 import type { Pose } from "../anim/clips";
 import { faceKey, type FaceOpts } from "./faces";
 import { buildHair, squareXZ } from "./hair";
+import { shader } from "../vfx/energy";
 import { armSide, badgeTexture, headTexture, labelTexture, legSide, torsoFront, torsoSide } from "./outfits";
 
 const HEAD_PROFILE: [number, number][] = [[0, 0], [0.36, 0], [0.52, 0.06], [0.59, 0.18], [0.6, 0.3], [0.6, 0.92], [0.57, 1.06], [0.48, 1.16], [0.32, 1.2], [0, 1.2]];
@@ -53,6 +54,8 @@ export class Avatar {
   private bandMat: THREE.MeshStandardMaterial | null = null;
   private bandKey = "";
   private aura: THREE.PointLight | null = null;
+  private veins: THREE.ShaderMaterial | null = null;
+  private veinLight: THREE.PointLight[] = [];
 
   constructor(readonly def: CharacterDef, expression = "neutralTalk") {
     const { skin, outfit } = def;
@@ -227,6 +230,23 @@ export class Avatar {
     this.aura.color.set(color); this.aura.intensity = k * 3.5;
     const e = new THREE.Color(color).multiplyScalar(0.02 * k);
     this.lean.traverse((o) => { const mm = (o as THREE.Mesh).material; for (const q of Array.isArray(mm) ? mm : mm ? [mm] : []) { const s = q as THREE.MeshStandardMaterial; if (s.isMeshStandardMaterial && s !== this.bandMat && !s.emissiveMap) s.emissive.copy(e); } });
+  }
+
+  /** light running inside the arms (24/12): v = strength (0 off, 1 clear, 2 blazing), up = how far it has climbed from the hands (0) to the shoulders (1) */
+  setArms(v: number, up: number, f: number, colors: string[]) {
+    if (!this.veins) {
+      if (v <= 0) return;
+      this.veins = shader(`varying vec3 vP, vNo, vVi; void main() { vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vVi = -mv.xyz; vNo = normalMatrix * normal; gl_Position = projectionMatrix * mv; }`,
+        `uniform float uV, uUp, uT; uniform vec3 uA, uB, uC; varying vec3 vP, vNo, vVi;
+         void main() { float h = (vP.y + 1.0) * 0.5, reach = smoothstep(uUp + 0.02, uUp - 0.12, h), head = smoothstep(0.16, 0.0, abs(h - uUp)) * step(uUp, 0.995);
+           vec3 q = vP * vec3(1.5, 1.1, 1.5) + vec3(0.0, -uT * 0.035, 0.0); float w = 0.05 + 0.05 * uV, v = veins(q, w) + 0.6 * veins(q * 2.1 + 5.0, w), n = fbm(vP * 0.9 + vec3(uT * 0.02, -uT * 0.03, 3.0)), rim = pow(1.0 - abs(dot(normalize(vNo), normalize(vVi))), 2.0);
+           vec3 c = mix(uA, uB, smoothstep(0.4, 0.52, n)); c = mix(c, uC, smoothstep(0.52, 0.62, n)); vec3 hot = mix(c, vec3(1.0), 0.45);
+           float vv = min(1.0, v), body = (0.2 + 0.5 * n + rim * 0.6) * uV; gl_FragColor = vec4(mix(c * 1.15, hot * (0.92 + 0.3 * uV), min(1.0, vv + head)), clamp(vv * min(1.0, uV * 1.6) + body * 0.8, 0.0, 1.0) * reach + min(1.0, head) * min(1.0, uV * 2.0)); }`,
+        { uV: { value: 0 }, uUp: { value: 0 }, uT: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uC: { value: new THREE.Color() } }, { side: THREE.FrontSide, blending: THREE.NormalBlending, transparent: true, depthWrite: false });
+      for (const s of ["L", "R"] as const) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.05, 2.05, 1.05), this.veins), l = new THREE.PointLight("#ffffff", 0, 9, 1.8); m.position.set((s === "L" ? 1 : -1) * 0.5, -1, 0); m.renderOrder = 3; l.position.set((s === "L" ? 1 : -1) * 0.5, -1.7, 0.9); this.shoulder[s].add(m, l); this.veinLight.push(l); }
+    }
+    const u = this.veins.uniforms; u.uV.value = v; u.uUp.value = up; u.uT.value = f; (["uA", "uB", "uC"] as const).forEach((k, i) => (u[k].value as THREE.Color).set(colors[i % colors.length])); this.veins.visible = v > 0.01;
+    this.veinLight.forEach((l, i) => { l.color.set(colors[(Math.floor(f / 5) + i) % colors.length]); l.intensity = v * 1.7 * (0.85 + 0.15 * Math.sin(f * 0.9 + i)); });
   }
 
   /** attachment point at the end of an arm (for held props and hand VFX) */

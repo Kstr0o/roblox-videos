@@ -1,0 +1,37 @@
+{
+ "titulo": "I Caught the Moon With My Bare Hands 🌙",
+ "descripcion": "Everyone in my town can throw something. Fire, ice, lightning. I can only catch. So they made me the target... until the night a giant grabbed the moon and threw it at us.\n\nA new story every day on Stud Town Stories.\n\n#shorts #story #animation",
+ "tags": [
+  "story",
+  "animation",
+  "short story",
+  "superpowers",
+  "moon",
+  "giant",
+  "Stud Town Stories"
+ ],
+ "idioma": "en",
+ "categoria": 24,
+ "tono": "energia",
+ "formato": "largo",
+ "sintetico": true,
+ "musica": "fondo_campanas",
+ "momentos": [
+  {
+   "musica": "tension_b03",
+   "desde": "Then one night",
+   "hasta": "my shoes exploded"
+  },
+  {
+   "musica": "tension_b03",
+   "desde": "But I could feel",
+   "hasta": "went with it"
+  }
+ ],
+ "silencio": "and the moon stopped",
+ "vuelve": {
+  "desde": "Look up tonight",
+  "musica": "fondo_emocion_piano"
+ },
+ "pausa_golpe": 0.6
+}

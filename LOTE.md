@@ -16,6 +16,10 @@ lo de este canal:
      - **Final en bucle:** la última frase enlaza con la primera ("somebody new is hiding under my bed" → "The sun is hiding under
        my bed") y el último plano acaba en el encuadre del primero, con `endHold=9` en `finish(...)`: quien se queda lo ve otra
        vez y eso suma % visto. La historia se cierra igual: es un eco, no un corte a medias.
+   - **Si hay héroe, el poder es SUYO (23/12, pedido del dueño):** nada de que otro le salve o le preste el poder. Mundo con
+     poderes, el del héroe parece el peor, rival con nombre y cifra, detalle raro a la vista, prueba en público en la que
+     fallan los fuertes, y el poder "malo" resulta ser otra cosa. Los 7 pasos, en `skill/references/script-rules.md`
+     (Hero with powers); ejemplo: `moon-catch`.
    - **Plantilla corta** (45-60 s, unas 180 palabras): "My [sister/brother/friend] can [power] for [N] seconds." como
      gancho en los 2 primeros segundos. Luego 6 o 7 personas conocidas (padre, profe, abusón, desconocido, abuela...) y
      cada una en 4 tiempos: planteamiento, poder, resultado, reacción. Uno de los casos sale mal (el poder falla o se

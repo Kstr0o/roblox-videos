@@ -116,6 +116,7 @@ const shots = story.shots.map((s: any, i: number) => {
       clips: a.clips?.map((c: any) => ({ clip: c.clip, at: c.word !== undefined ? local(c.word) : c.at })),
       faces: a.faces?.map((f: any) => ({ v: f.v, f: f.word !== undefined ? local(f.word) : f.f })),
       ...(a.band ? { band: a.band.map((b: any) => ({ text: b.text, f: b.word !== undefined ? local(b.word) : (b.f ?? 0) })) } : {}),
+      ...(a.arms ? { arms: a.arms.map((b: any) => ({ v: b.v, ...(b.up !== undefined ? { up: b.up } : {}), f: b.word !== undefined ? local(b.word) + (b.plus ?? 0) : (b.f ?? 0) })) } : {}),
       ...(a.glow ? { glow: a.glow.map((b: any) => ({ v: b.v, f: b.word !== undefined ? local(b.word) : (b.f ?? 0) })) } : {}),
     }; }),
     ...(s.punch ? { punch: s.punch.map((w: number) => local(w)) } : {}),
