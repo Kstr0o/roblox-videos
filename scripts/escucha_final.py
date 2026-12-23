@@ -2,7 +2,7 @@
 termina con error y el vídeo NO se sube: se arregla y se vuelve a lanzar.
 usage: python escucha_final.py projects/<nombre> <audio mezclado.wav>
 Mira, con los tiempos de palabra de words.json (voz ya acelerada):
-  - ritmo entre 3,3 y 4,2 palabras/s,
+  - ritmo entre 3,3 y 5,4 palabras/s (la voz del 23/12 va a ~4,5),
   - frases pegadas (menos de 0,06 s de silencio en el audio entre una frase y la siguiente),
   - cortes en mitad de frase (más de 0,35 s de silencio donde el guion no tiene coma ni punto),
   - trozos que el narrador dejó como dudosos (audio/narration_escucha.json),
@@ -15,8 +15,8 @@ norm = lambda s: re.sub(r"[^a-z0-9']", "", s.lower().replace("’", "'"))
 d = json.load(open(os.path.join(proj, "words.json"), encoding="utf-8")); W = d["words"]
 problemas = []
 dur = d["speech_end"] - W[0]["t"]; pps = len(W) / dur
-if not 3.3 <= pps <= 4.2:
-    problemas.append(f"ritmo {pps:.2f} palabras/s (entre 3,3 y 4,2)")
+if not 3.3 <= pps <= 5.4:
+    problemas.append(f"ritmo {pps:.2f} palabras/s (entre 3,3 y 5,4)")
 fin = lambda w: bool(re.search(r"[.!?…][\"”')]*$", w))
 coma = lambda w: bool(re.search(r"[,;:—–-][\"”')]*$", w))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

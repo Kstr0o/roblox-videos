@@ -1,8 +1,9 @@
-"""Voz del narrador del canal (elegida por el dueño el 15/12): Qwen3-TTS clonando voz/narrador.wav, que es una voz
-diseñada con Qwen VoiceDesign (no copia a nadie). Cada trozo se "escucha" antes de aceptarlo (norma del dueño):
+"""Voz del narrador del canal (elegida por el dueño el 23/12 para TODOS los vídeos): Qwen3-TTS clonando una referencia
+que NO está en el repo (es público): llega por los secretos VOZ_REF_1 y VOZ_REF_2, o en local por voz/privada/ref.wav y
+ref.txt (en .gitignore). Su ritmo, sus pausas y su tono son los suyos: no se acelera ni se sube de tono después. Cada trozo se "escucha" antes de aceptarlo (norma del dueño):
 se generan hasta TOMAS versiones y se queda la mejor según
   - transcripción con faster-whisper igual al texto (sin palabras rotas, saltos ni bugs),
-  - ritmo normal (2,2-3,6 palabras/s antes de acelerar),
+  - ritmo de la voz (3,3-5,6 palabras/s),
   - sin huecos largos dentro,
   - final que cae en afirmaciones y sube en preguntas.
 Las frases muy cortas ("The janitor's.") van en el mismo trozo que la anterior para que la entonación tenga contexto,
@@ -16,9 +17,10 @@ import json, os, re
 import numpy as np, soundfile as sf
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TOMAS, BUENA = 6, 0.15
-PAUSA, PAUSA_PARRAFO = 0.24, 0.36  # segundos entre trozos (antes de acelerar)
-PAUSA_FRASE = 0.3  # entre frases dentro de un trozo (17/12: tras acelerar quedan ~0,2 s)
+TOMAS, BUENA = 4, 0.15
+PAUSA, PAUSA_PARRAFO = 0.05, 0.1  # segundos entre trozos (más los bordes de _recortar: la voz elegida respira ~0,13 s)
+PAUSA_FRASE = 0.05  # entre frases dentro de un trozo
+LARGO = 34  # palabras por trozo: con varias frases seguidas la entonación sale natural (23/12; antes casi frase a frase)
 _ABREV = re.compile(r'\b(Mr|Mrs|Ms|Dr|St|Mt|Jr|Sr|vs)\.$')
 
 
@@ -39,7 +41,7 @@ def trozos_de(texto, con_parrafo=False):
     for parrafo in re.split(r'\n\s*\n', texto.strip()):
         primero = True
         for f in frases_de(parrafo):
-            if not primero and (len(f.split()) <= 4 or len(tr[-1].split()) <= 4) and len((tr[-1] + ' ' + f).split()) <= 22:
+            if not primero and len((tr[-1] + ' ' + f).split()) <= LARGO:
                 tr[-1] += ' ' + f
             else:
                 tr.append(f); nuevo.append(primero)
@@ -128,7 +130,7 @@ def _frases_oidas(texto, pal, y, sr):
     for i in range(len(guion) - 1):
         if t[i] is None or t[i + 1] is None: continue
         hueco = pausa_real(y, sr, t[i][1], t[i + 1][0])
-        if fin_frase[i] and hueco < 0.1:  # antes de acelerar: tras x1,3 quedan unos 0,075 s
+        if fin_frase[i] and hueco < 0.06:
             pen += 0.6; avisos.append(f'frases pegadas: "{guion[i]} | {guion[i + 1]}"')
         elif not fin_frase[i] and not coma[i] and hueco > 0.35:
             pen += 0.6; avisos.append(f'corte en mitad de frase: "{guion[i]} ... {guion[i + 1]}" ({hueco:.2f} s)')
@@ -252,7 +254,7 @@ def _nota(w, y, sr, texto):
     if ''.join(a) == ''.join(b):
         wer = 0.0  # "streetlights" / "street lights": mismas letras, solo cambia dónde corta whisper
     pps = len(a) / (len(y) / sr)
-    ritmo = max(0, 2.2 - pps) + max(0, pps - 3.6)
+    ritmo = max(0, 3.3 - pps) + max(0, pps - 5.6)
     e = [np.sqrt(np.mean(y[i:i + int(sr * 0.05)] ** 2)) for i in range(0, len(y), int(sr * 0.05))]
     h = mx = 0
     for v in e:
@@ -266,15 +268,33 @@ def _nota(w, y, sr, texto):
     return nota, {'oido': oido.strip(), 'wer': round(wer, 2), 'pal_s': round(pps, 2), 'hueco_max': round(mx * 0.05, 2), 'final': round(final, 2), 'avisos': avisos}
 
 
+def referencia():
+    """(wav, texto) de la voz del canal: voz/privada/ en local; en Actions, los secretos (un tar.gz con ref.ogg y ref.txt
+    en base64, partido en dos). Sin referencia se para: nunca se narra con otra voz sin querer."""
+    d = os.path.join(RAIZ, 'voz', 'privada')
+    if not os.path.exists(os.path.join(d, 'ref.wav')):
+        b = ''.join(os.environ.get(f'VOZ_REF_{k}', '').strip() for k in (1, 2))
+        if not b:
+            raise SystemExit('voz: falta la referencia del narrador (secretos VOZ_REF_1 y VOZ_REF_2 o voz/privada/ref.wav)')
+        import base64, io, subprocess, tarfile
+        os.makedirs(d, exist_ok=True)
+        with tarfile.open(fileobj=io.BytesIO(base64.b64decode(b))) as t:
+            for n in ('ref.ogg', 'ref.txt'):
+                open(os.path.join(d, n), 'wb').write(t.extractfile(n).read())
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(d, 'ref.ogg'), '-ac', '1', '-ar', '24000', os.path.join(d, 'ref.wav')], check=True)
+    return os.path.join(d, 'ref.wav'), open(os.path.join(d, 'ref.txt'), encoding='utf-8').read().strip()
+
+
 def narrar(texto, salida):
     """Escribe salida (wav 44,1 kHz mono). Devuelve (segundos, informe). Lanza excepción si algo falla."""
     import subprocess, torch
+    ref_wav, ref_txt = referencia()
     from qwen_tts import Qwen3TTSModel
     from faster_whisper import WhisperModel
     torch.set_num_threads(os.cpu_count() or 4)
-    m = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-Base', device_map='cpu', dtype=torch.float32)
-    ref = os.path.join(RAIZ, 'voz', 'narrador')
-    prompt = m.create_voice_clone_prompt(ref_audio=ref + '.wav', ref_text=open(ref + '.txt', encoding='utf-8').read().strip())
+    m = Qwen3TTSModel.from_pretrained(os.environ.get('QWEN_DIR') or 'Qwen/Qwen3-TTS-12Hz-1.7B-Base',
+                                      **(dict(device_map='cuda:0', dtype=torch.bfloat16) if torch.cuda.is_available() else dict(device_map='cpu', dtype=torch.float32)))
+    prompt = m.create_voice_clone_prompt(ref_audio=ref_wav, ref_text=ref_txt)
     w = WhisperModel('small.en', device='cpu', compute_type='int8')
     partes, informe, sr = [], [], None
     def toma(t, k):

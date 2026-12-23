@@ -1,11 +1,12 @@
-"""Narración: la voz del narrador del canal (scripts/narrador.py, elegida el 15/12, escucha cada trozo y se queda con
+"""Narración: la voz del narrador del canal (scripts/narrador.py, elegida el 23/12, escucha cada trozo y se queda con
 la mejor toma). Si falla, las voces de shorts-auto: Qwen3-TTS clonando la referencia del tono y, si no, Supertonic M5.
 Nunca la voz de prueba de la skill.
 uso: python voz_propia.py <carpeta de shorts-auto> <script.txt> <narration.wav> [tono] [velocidad]
 tono: energia (por defecto), misterio, humor, drama. Las referencias están en shorts-auto/voz/qwen/.
 velocidad: 1.38 es la del canal desde el 15/12 (la "acelerada" que eligió el dueño, unas 3,8 palabras/s); el lote la pone por defecto.
 16/12: la velocidad es un RITMO objetivo (2,75 palabras/s por cada 1,0: 1.38 = 3,8 pal/s), no un multiplicador fijo: la toma
-del narrador ya sale a 2,6-3,3 pal/s y x1,38 la dejaba a 4,3 pal/s, más rápida de lo elegido y con la entonación atropellada."""
+del narrador ya sale a 2,6-3,3 pal/s y x1,38 la dejaba a 4,3 pal/s, más rápida de lo elegido y con la entonación atropellada.
+23/12: la voz del narrador va a su ritmo natural (~4,5 palabras/s) y en su tono: `velocidad` solo se aplica a las de reserva."""
 import os
 import re
 import sys
@@ -37,7 +38,7 @@ for motor in ('narrador', 'qwen', 'supertonic'):
 else:
     sys.exit('voz: ningún motor funcionó')
 vel = float(sys.argv[5]) if len(sys.argv) > 5 else 1.0
-if abs(vel - 1) > 0.01:
+if motor != 'narrador' and abs(vel - 1) > 0.01:
     import soundfile as sf
     base = len(texto.split()) / sf.info(salida).duration
     vel = min(1.6, max(0.9, 2.75 * vel / base))

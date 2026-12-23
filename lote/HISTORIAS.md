@@ -15,7 +15,7 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
      cortes en las palabras clave. Cada plano empieza con `C("frase del guion")` (busca la frase después del plano anterior,
      así no hay que contar palabras) y los gestos/caras usan `c + n`. Sonidos con `M(c, {...})`. Usa los decorados, caras,
      gestos y efectos del catálogo; varía los sitios (al menos 6).
-   - `meta.json`: `titulo`, `descripcion`, `tags`, `formato: "cuento-largo"`, `tono: "energia"`, `velocidad: 1.22` (humor, crush, poderes; 1.07 si es de misterio),
+   - `meta.json`: `titulo`, `descripcion`, `tags`, `formato: "cuento-largo"`, `tono: "energia"`, sin `velocidad` (la voz del 23/12 va a su ritmo),
      `idioma: "en"`, `sintetico: true`.
    - Comprueba el generador con palabras falsas: crea un `words.json` de prueba (0.32 s por palabra), ejecuta
      `python projects/<slug>/make_story.py`, y borra después `words.json` y `story.json` (los hace Actions con la voz real).
@@ -35,7 +35,7 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
 - Inglés. **Como mucho 1 de cada 3 historias empieza con "In this town, <regla rara>"** (21/12: abrir siempre igual
   hace que el canal parezca una copia). Las demás abren con un mundo o un narrador nuevo: un objeto que habla, un sitio
   raro o un aviso ("Never move to a town where..."). Nunca "In Stud Town" al principio. Mira `LOTE.md`, apartado del 21/12.
-- Unas 480-500 palabras (unos 2:20 de vídeo con la voz a 1.22; misterio 420-440 a 1.07). `script_check.py` avisará de que pasa de 435: es normal. Estructura de `skill/references/title-script-style.md`, con estos cambios del 21/12:
+- Unas 480-500 palabras (algo menos de 2:00 de vídeo con la voz del 23/12, que va a unas 4,3 palabras/s). `script_check.py` avisará de que pasa de 435: es normal. Estructura de `skill/references/title-script-style.md`, con estos cambios del 21/12:
   - La **segunda frase enseña la regla funcionando** (algo que se ve), no "You see," ni "nobody knows why".
   - Antes del 0:30 el protagonista puede perder algo con nombre.
   - Un narrador con apodo y una frase de un mayor que vuelve al final.
