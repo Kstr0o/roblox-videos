@@ -87,11 +87,12 @@
   },
   {
    "proyecto": "giant-rocks",
-   "estado": "listo",
+   "estado": "subido",
    "nota": "lote 22/12; 23/12 rehecho con la voz nueva (el viejo se borra al comprobar el nuevo)",
-   "publicar": "2026-12-26T16:00:00Z",
+   "publicar": "2026-12-26T16:01:00Z",
    "rehacer": "2026-12-26T16:01:00Z",
-   "id_viejo": "GKcAUaJ1lns"
+   "id_viejo": "GKcAUaJ1lns",
+   "id": "cQUHuEZ_KhM"
   },
   {
    "proyecto": "one-second",
