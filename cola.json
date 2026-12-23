@@ -79,11 +79,12 @@
   },
   {
    "proyecto": "paper-planes",
-   "estado": "listo",
+   "estado": "subido",
    "nota": "lote 22/12; 23/12 rehecho con la voz nueva (el viejo se borra al comprobar el nuevo)",
-   "publicar": "2026-12-25T16:00:00Z",
+   "publicar": "2026-12-25T16:01:00Z",
    "rehacer": "2026-12-25T16:01:00Z",
-   "id_viejo": "hR78EaifKWc"
+   "id_viejo": "hR78EaifKWc",
+   "id": "nlIWEu4NxQE"
   },
   {
    "proyecto": "giant-rocks",
