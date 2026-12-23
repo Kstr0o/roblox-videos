@@ -44,6 +44,8 @@ export type CrowdSpec = {
   run?: boolean;
   /** stands (14/12): ground height at the area's front edge (z1) and its back edge (z0), in rows 3 studs deep */
   slope?: [number, number];
+  /** height of a flat floor (a roof, a deck), without the rows of `slope` (23/12) */
+  y?: number;
   /** shirt colours instead of the palette's */
   shirts?: string[];
 };
@@ -74,6 +76,11 @@ export const buildCrowd = (spec: CrowdSpec) => {
       skin: Math.floor(r() * SKINS.length), face: Math.floor(r() * faces.length), slot: 0,
     };
   });
+  // 23/12: people keep their distance (a few rounds of pushing apart), so nobody stands inside anybody
+  if (!spec.walk && !spec.slope) for (let k = 0; k < 14; k++) for (let i = 0; i < n && n <= 400; i++) for (let j = i + 1; j < n; j++) {
+    const a = who[i], b = who[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx * 0.85, dz) || 0.01; if (d > 2.1) continue;
+    const q = ((2.1 - d) / d) * 0.28; a.x = Math.min(x1, Math.max(x0, a.x - dx * q)); a.z = Math.min(z1, Math.max(z0, a.z - dz * q)); b.x = Math.min(x1, Math.max(x0, b.x + dx * q)); b.z = Math.min(z1, Math.max(z0, b.z + dz * q));
+  }
   const c = new THREE.Color();
   who.forEach((w, i) => {
     const shirt = pal.shirts[Math.floor(r() * pal.shirts.length)], legc = pal.legs[Math.floor(r() * pal.legs.length)];
@@ -106,7 +113,7 @@ export const buildCrowd = (spec: CrowdSpec) => {
     for (const im of [poles, flags, tips]) { im.castShadow = true; im.frustumCulled = false; g.add(im); }
   }
 
-  const base = new THREE.Matrix4(), local = new THREE.Matrix4(), rot = new THREE.Matrix4(), out = new THREE.Matrix4(), tilt = new THREE.Matrix4();
+  const base = new THREE.Matrix4(), local = new THREE.Matrix4(), rot = new THREE.Matrix4(), out = new THREE.Matrix4(), tilt = new THREE.Matrix4(), size = new THREE.Vector3();
   const put = (im: THREE.InstancedMesh, i: number, x: number, y: number, z: number, rx = 0) => {
     local.makeTranslation(x, y, z);
     if (rx) local.multiply(rot.makeRotationX(rx));
@@ -129,12 +136,12 @@ export const buildCrowd = (spec: CrowdSpec) => {
       } else if (w.cheer) {
         const t = ((f * w.rate + w.phase) / 12) * Math.PI * 2;
         up = (162 + 12 * Math.sin(t)) * (Math.PI / 180); upR = up * 0.93;
-        bob = 0.15 * Math.abs(Math.sin(t));
+        bob = (0.15 + 0.5 * hash01(w.i, seed + 3)) * Math.abs(Math.sin(t));
       } else if (hash01(w.i, seed) < 0.25) up = upR = 0.1; // a few hold their arms slightly forward
       const rows = Math.max(1, Math.round(D / 3)), row = Math.min(rows - 1, Math.floor(((z1 - z) / D) * rows));
       const gy = spec.slope ? spec.slope[0] + (spec.slope[1] - spec.slope[0]) * (rows > 1 ? row / (rows - 1) : 0) : 0;
       if (spec.slope) z = z1 - (row + 0.5) * (D / rows);   // snap to the step
-      base.makeRotationY(yaw).setPosition(x, bob + gy, z);
+      base.makeRotationY(yaw).setPosition(x, bob + gy + (spec.y ?? 0), z); base.scale(size.setScalar(0.86 + 0.24 * hash01(w.i, seed + 5)));
       if (w.walking && spec.run) base.multiply(tilt.makeRotationX(0.42)); // lean into the run
       put(legL, w.i, 0.5, 2, 0, -swing); put(legR, w.i, -0.5, 2, 0, swing);
       put(torso, w.i, 0, 3, 0); put(hair, w.i, 0, 4.72, 0);

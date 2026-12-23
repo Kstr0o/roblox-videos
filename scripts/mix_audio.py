@@ -25,6 +25,7 @@ ap.add_argument("--music"); ap.add_argument("--sounds"); ap.add_argument("--bed-
 ap.add_argument("--meta"); ap.add_argument("--duck-db", type=float, default=6.0)
 a = ap.parse_args()
 import os, re
+a.meta = a.meta or os.path.join(os.path.dirname(os.path.abspath(a.words)), "meta.json")   # the story's own, so tests sound like the real thing
 meta = json.load(open(a.meta, encoding="utf-8")) if a.meta and os.path.exists(a.meta) else {}
 MUS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "musica")
 mus = lambda name: name if os.path.exists(name) else os.path.join(MUS, name if "." in name else name + ".mp3")
@@ -64,14 +65,17 @@ bed *= (0.25 / rms(bed)) * 10 ** (-a.bed_db / 20)
 bed[: int(0.05 * SR)] *= np.linspace(0, 1, int(0.05 * SR))
 def ramp(x, t0, t1, up):                         # 0 -> 1 (or 1 -> 0) between t0 and t1, clamped
     i = np.arange(n) / SR; r = np.clip((i - t0) / max(1e-3, t1 - t0), 0, 1); return r if up else 1 - r
-if meta.get("momento"):
-    m = meta["momento"]; t0, t1 = find(m["desde"]), find(m["hasta"], last=True)
+for m in meta.get("momentos") or ([meta["momento"]] if meta.get("momento") else []):   # one turn, or a list of them in order
+    t0, t1 = find(m["desde"]), find(m["hasta"], last=True)
     mo = np.resize(load(mus(m["musica"])), n); mo *= (0.25 / rms(mo)) * 10 ** (-a.bed_db / 20)
     mo = np.roll(mo, int(t0 * SR))               # the mood track starts from its own beginning at t0
     w_in = ramp(n, t0 - 1.0, t0, True) * ramp(n, t1, t1 + 1.0, False)
     bed = bed * (1 - w_in) + mo * w_in
 if meta.get("silencio"):
     t0 = find(meta["silencio"]); bed *= 1 - ramp(n, t0 - 1.2, t0 - 0.9, True)   # out just before the punchline, stays out
+    if meta.get("vuelve"):                       # unless "vuelve" {"desde", "musica"} brings it back later (a big ending after the silent hit)
+        m = meta["vuelve"]; t1 = find(m["desde"]); mo = np.resize(load(mus(m["musica"])), n); mo *= (0.25 / rms(mo)) * 10 ** (-a.bed_db / 20)
+        bed += np.roll(mo, int(t1 * SR)) * ramp(n, t1, t1 + 0.4, True)
 # ducking: speech windows from the word times, gaps under 0.6 s bridged; fast down (0.1 s), slow up (0.5 s)
 ctl = np.zeros(int(n / SR * 100) + 1, np.float32)
 ws = W["words"]; s0 = ws[0]["t"]; e0 = ws[0]["end"]
@@ -137,4 +141,4 @@ over = np.abs(mix) > 0.7                              # untouched below 0.7; onl
 mix[over] = np.sign(mix[over]) * (0.7 + 0.27 * np.tanh((np.abs(mix[over]) - 0.7) / 0.27))
 with wave.open(a.out, "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype(np.int16).tobytes())
-print(f"wrote {a.out}: {n / SR:.2f} s, bed {a.bed_db} dB under the voice, {count} sounds, {os.path.basename(a.music) if a.music else 'synthesised pad'}{', momento ' + meta['momento']['musica'] if meta.get('momento') else ''}")
+print(f"wrote {a.out}: {n / SR:.2f} s, bed {a.bed_db} dB under the voice, {count} sounds, {os.path.basename(a.music) if a.music else 'synthesised pad'}{''.join(', momento ' + m['musica'] for m in meta.get('momentos') or ([meta['momento']] if meta.get('momento') else []))}")

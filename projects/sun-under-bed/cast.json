@@ -1,0 +1,153 @@
+{
+ "pip": {
+  "style": "anime",
+  "eyeColor": "#d9962a",
+  "skin": "#d9a27a",
+  "hair": {
+   "style": "blockSpiky",
+   "color": "#c8241c",
+   "streaks": "#ff8c1a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#f2c230"
+   },
+   "sleeves": {
+    "color": "#f2c230",
+    "cuff": "#2b3a67"
+   },
+   "legs": {
+    "color": "#2b3a67",
+    "shoes": "#141826"
+   }
+  }
+ },
+ "poppy": {
+  "style": "anime",
+  "eyeColor": "#4a9a8a",
+  "lashes": true,
+  "skin": "#e8b48c",
+  "hair": {
+   "style": "blockLong",
+   "color": "#c8401c",
+   "streaks": "#ff9a3a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "coat",
+    "color": "#5ab0c8",
+    "trim": "#f8f4ea"
+   },
+   "sleeves": {
+    "color": "#5ab0c8",
+    "cuff": "#f8f4ea"
+   },
+   "legs": {
+    "color": "#c86a9a",
+    "shoes": "#f2ead8"
+   }
+  }
+ },
+ "nana": {
+  "style": "anime",
+  "eyeColor": "#6a7a9a",
+  "lashes": true,
+  "skin": "#e8b48c",
+  "hair": {
+   "style": "blockSwept",
+   "color": "#e6e2dc",
+   "streaks": "#c8c4c0"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plaid",
+    "color": "#a84a5a",
+    "color2": "#e8d8c0"
+   },
+   "sleeves": {
+    "color": "#a84a5a",
+    "cuff": "#e8d8c0"
+   },
+   "legs": {
+    "color": "#a84a5a",
+    "shoes": "#f0e4d8"
+   }
+  }
+ },
+ "baker": {
+  "style": "anime",
+  "eyeColor": "#6a4a2a",
+  "mustache": "#5a3420",
+  "skin": "#d9a27a",
+  "hair": {
+   "style": "beanie",
+   "color": "#4a7ac8"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "stripes",
+    "color": "#4a7ac8",
+    "color2": "#f4f0e6",
+    "bands": 6
+   },
+   "sleeves": {
+    "color": "#4a7ac8"
+   },
+   "legs": {
+    "color": "#4a7ac8",
+    "shoes": "#e8d8b8"
+   }
+  }
+ },
+ "tom": {
+  "style": "anime",
+  "eyeColor": "#3a5a8a",
+  "skin": "#8a5a3a",
+  "hair": {
+   "style": "blockSpiky",
+   "color": "#1c1614",
+   "streaks": "#3a2a24"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plaid",
+    "color": "#4a8a5a",
+    "color2": "#e8e4d0"
+   },
+   "sleeves": {
+    "color": "#4a8a5a"
+   },
+   "legs": {
+    "color": "#4a8a5a",
+    "shoes": "#e0c8a0"
+   }
+  }
+ },
+ "anna": {
+  "style": "anime",
+  "eyeColor": "#7a4aa8",
+  "lashes": true,
+  "skin": "#f0d2b4",
+  "hair": {
+   "style": "blockLong",
+   "color": "#3a2418",
+   "streaks": "#6a4028"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "stripes",
+    "color": "#c88ad0",
+    "color2": "#f8f0f8",
+    "bands": 5
+   },
+   "sleeves": {
+    "color": "#c88ad0"
+   },
+   "legs": {
+    "color": "#c88ad0",
+    "shoes": "#f8f0f8"
+   }
+  }
+ }
+}

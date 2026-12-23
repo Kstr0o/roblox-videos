@@ -11,6 +11,13 @@ const shade = (hex: string, k: number) => "#" + new THREE.Color(hex).multiplySca
 // ---------- materials ----------
 export const matte = (color: string, roughness = 0.8) => new THREE.MeshStandardMaterial({ color, roughness });
 export const shiny = (color: string, metalness = 0.6) => new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness });
+/** building surface with real relief (23/12): rock | brick | cobble | plank | shingle | snow | metal. turn = the pattern runs the
+ *  other way, zoom > 1 = smaller stones, snow 0 = never snowed on, mirror = how much it reflects the sky */
+export const surface = (kind: "rock" | "brick" | "cobble" | "plank" | "shingle" | "snow" | "metal", color: string, o: { turn?: boolean; zoom?: number; snow?: number; mirror?: number; roughness?: number } = {}) => {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: o.roughness ?? (kind === "metal" ? 0.35 : 0.88), metalness: kind === "metal" ? 0.85 : 0 });
+  Object.assign(m.userData, { kind, turn: o.turn, zoom: o.zoom, snow: o.snow, mirror: o.mirror });
+  return m;
+};
 /** for screens, lamps and lit panels: lit from inside, kept under bloom threshold unless `gain` > 1 */
 export const lit = (color: string, gain = 0.85) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(gain) });
 const fromCanvas = (c: HTMLCanvasElement, rep: [number, number], rough: number, bump = 0.5) =>

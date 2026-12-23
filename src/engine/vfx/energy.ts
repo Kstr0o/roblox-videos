@@ -17,7 +17,7 @@ const v3 = (a: number[] | undefined, d: [number, number, number]) => { const q =
 let DISC: THREE.Texture | null = null;
 const disc = () => (DISC ??= softDiscTexture(128, 0.05));
 
-const NOISE = /* glsl */ `
+export const NOISE = /* glsl */ `
   float h31(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
   float vn(vec3 p) {
     vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -29,12 +29,12 @@ const NOISE = /* glsl */ `
   float veins(vec3 p, float w) { return 1.0 - smoothstep(0.0, w, abs(fbm(p) - 0.5)); }`;
 
 type U = Record<string, THREE.IUniform>;
-const shader = (vertex: string, fragment: string, uniforms: U, extra: Partial<THREE.ShaderMaterialParameters> = {}) =>
+export const shader = (vertex: string, fragment: string, uniforms: U, extra: Partial<THREE.ShaderMaterialParameters> = {}) =>
   new THREE.ShaderMaterial({ uniforms, vertexShader: NOISE + vertex, fragmentShader: NOISE + fragment, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, ...extra });
 
 /** many soft or stretched sparks in one draw call: `place` fills position, size (w, h) and alpha of each at a frame */
 type Spark = { x: number; y: number; z: number; w: number; h: number; a: number; dx?: number; dy?: number; dz?: number };
-class Sparks {
+export class Sparks {
   readonly mesh: THREE.InstancedMesh;
   private alpha: THREE.InstancedBufferAttribute;
   private m = new THREE.Matrix4(); private X = new THREE.Vector3(); private Y = new THREE.Vector3(); private Z = new THREE.Vector3(); private P = new THREE.Vector3();

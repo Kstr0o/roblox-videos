@@ -49,6 +49,8 @@ clips.add("walk", {
     "R.shoulderPitch": [{ f: 0, v: 30 }, { f: 10, v: -30, ease: "sine" }, { f: 20, v: 30, ease: "sine" }],
     "L.hipPitch": [{ f: 0, v: 35 }, { f: 10, v: -35, ease: "sine" }, { f: 20, v: 35, ease: "sine" }],
     "R.hipPitch": [{ f: 0, v: -35 }, { f: 10, v: 35, ease: "sine" }, { f: 20, v: -35, ease: "sine" }],
+    twist: [{ f: 0, v: -7 }, { f: 10, v: 7, ease: "sine" }, { f: 20, v: -7, ease: "sine" }], side: [{ f: 0, v: 0 }, { f: 5, v: 2.5, ease: "sine" }, { f: 15, v: -2.5, ease: "sine" }, { f: 20, v: 0, ease: "sine" }],
+    rootY: [{ f: 0, v: -0.1 }, { f: 5, v: 0.06, ease: "sine" }, { f: 10, v: -0.1, ease: "sine" }, { f: 15, v: 0.06, ease: "sine" }, { f: 20, v: -0.1, ease: "sine" }],
   },
 });
 clips.add("runLeaning", {
@@ -57,6 +59,8 @@ clips.add("runLeaning", {
     torsoPitch: [{ f: 0, v: 28 }], ...both("shoulderPitch", [{ f: 0, v: -40 }]), headPitch: [{ f: 0, v: -25 }],
     "L.hipPitch": [{ f: 0, v: 55 }, { f: 7, v: -55, ease: "sine" }, { f: 14, v: 55, ease: "sine" }],
     "R.hipPitch": [{ f: 0, v: -55 }, { f: 7, v: 55, ease: "sine" }, { f: 14, v: -55, ease: "sine" }],
+    twist: [{ f: 0, v: -9 }, { f: 7, v: 9, ease: "sine" }, { f: 14, v: -9, ease: "sine" }],
+    rootY: [{ f: 0, v: -0.16 }, { f: 3.5, v: 0.24, ease: "easeOutQuad" }, { f: 7, v: -0.16, ease: "easeInQuad" }, { f: 10.5, v: 0.24, ease: "easeOutQuad" }, { f: 14, v: -0.16, ease: "easeInQuad" }],
   },
 });
 
@@ -104,6 +108,42 @@ clips.add("clapLoop", {
     ...both("shoulderYaw", [{ f: 0, v: 18 }, { f: 4, v: 44, ease: "snap" }, { f: 8, v: 18, ease: "smooth" }]),
   },
 });
+
+// 23/12: poses that act. Each one gathers first, hits, overshoots and settles; the waist, a twist and the head do as much as the arms.
+const act = (tracks: Record<string, [number, number, string?][]>): Clip => ({ tracks: Object.fromEntries(Object.entries(tracks).flatMap(([k, v]) => { const keys: Key[] = v.map(([f, x, e]) => ({ f, v: x, ease: e ?? "smooth" })); return k.startsWith("*") ? Object.entries(both(k.slice(1), keys)) : [[k, keys]]; })) });
+/** winds up and throws with both hands over the head: ready at 10, lets go at 14 */
+clips.add("throwUp", act({ "*shoulderPitch": [[0, 0], [8, 48], [11, 52], [14, 178, "snap"], [17, 192], [30, 165]], "*shoulderRoll": [[0, 0], [8, 10], [14, 14, "snap"], [30, 22]], "*shoulderYaw": [[0, 0], [8, 16], [14, 4, "snap"]], bend: [[0, 0], [9, 34], [11, 36], [14, -14, "snap"], [18, -18], [30, -6]], headPitch: [[0, 0], [9, 8], [14, -34, "snap"], [30, -30]], rootY: [[0, 0], [9, -0.32], [11, -0.34], [15, 0.55, "easeOutQuad"], [21, 0, "easeInQuad"], [24, -0.08], [28, 0]], "*hipPitch": [[0, 0], [9, 0], [15, -10], [21, 0]], stretch: [[0, 0], [10, -0.09], [14, 0.1, "snap"], [21, -0.05], [27, 0]] }));
+/** bends down to look under something */
+clips.add("peekLow", act({ bend: [[0, 0], [3, -5], [10, 72, "backOut"], [14, 68]], headPitch: [[0, 0], [10, -46], [14, -44]], headRoll: [[0, 0], [10, 14], [16, 10]], "*shoulderPitch": [[0, 0], [9, 62], [13, 56]], "*shoulderRoll": [[0, 0], [9, 16]], rootY: [[0, 0], [10, -0.18]], rootZ: [[0, 0], [10, -0.7]] }));
+/** jumps back in surprise, lands on wide feet, stays tense */
+clips.add("startle", act({ rootY: [[0, 0], [2, -0.12], [6, 0.85, "easeOutQuad"], [11, 0, "easeInQuad"], [13, -0.14], [17, 0]], rootZ: [[0, 0], [2, 0], [11, -1.1]], bend: [[0, 0], [2, 10], [6, -20, "snap"], [16, -8]], "*shoulderPitch": [[0, 0], [5, 74, "snap"], [16, 54]], "*shoulderRoll": [[0, 0], [5, 44, "snap"], [16, 26]], "*shoulderYaw": [[0, 0], [16, 14]], headPitch: [[0, 0], [5, -10, "snap"], [16, 0]], stretch: [[0, 0], [2, -0.1], [6, 0.12, "snap"], [12, -0.09], [18, 0]] }));
+/** arms wrapped round the body, shoulders up, trembling with cold */
+clips.add("freezing", { loop: true, period: 4, tracks: { ...both("shoulderPitch", [{ f: 0, v: 52 }, { f: 2, v: 55 }, { f: 4, v: 52 }]), ...both("shoulderYaw", [{ f: 0, v: 56 }]), bend: [{ f: 0, v: 11 }], headPitch: [{ f: 0, v: 9 }, { f: 2, v: 10.5 }, { f: 4, v: 9 }], rootX: [{ f: 0, v: -0.025 }, { f: 2, v: 0.025 }, { f: 4, v: -0.025 }], headRoll: [{ f: 0, v: -1.5 }, { f: 2, v: 1.5 }, { f: 4, v: -1.5 }] } });
+/** hands round the mouth, chest out: a shout that carries */
+clips.add("shoutFar", act({ "*shoulderPitch": [[0, 0], [4, 96], [7, 122, "backOut"], [30, 122]], "*shoulderYaw": [[0, 0], [5, 26], [30, 26]], "*shoulderRoll": [[0, 0], [7, 8]], bend: [[0, 0], [4, -14], [8, 15, "snap"], [12, 11]], headPitch: [[0, 0], [4, -14], [8, -6, "snap"]], stretch: [[0, 0], [4, 0.05], [8, -0.03, "snap"], [13, 0]] }));
+/** chest out, fists on the hips, chin up */
+clips.add("heroStance", act({ "*shoulderPitch": [[0, 0], [5, -8], [9, -14]], "*shoulderRoll": [[0, 0], [3, 8], [8, 40, "backOut"]], "*shoulderYaw": [[0, 0], [8, 12]], bend: [[0, 0], [3, 8], [8, -9, "backOut"], [12, -7]], headPitch: [[0, 0], [3, 8], [9, -9, "backOut"]], stretch: [[0, 0], [3, -0.05], [8, 0.05, "snap"], [13, 0]] }));
+/** head goes back slowly to look at something enormous; the arms drop open, one step back */
+clips.add("lookUpAwe", act({ headPitch: [[0, 0], [4, 5], [20, -40], [26, -38]], bend: [[0, 0], [20, -13]], "*shoulderRoll": [[0, 0], [16, 16]], "*shoulderPitch": [[0, 0], [16, -10]], rootZ: [[0, 0], [8, 0], [20, -0.6]], "R.hipPitch": [[0, 0], [10, 0], [15, 18], [20, 0]], rootY: [[0, 0], [10, 0], [15, 0.08], [20, 0]] }));
+/** arms thrown out, chest forward: stands between the danger and somebody */
+clips.add("shield", act({ "*shoulderRoll": [[0, 0], [3, -4], [7, 88, "backOut"], [30, 85]], "*shoulderPitch": [[0, 0], [7, 6]], bend: [[0, 0], [3, 9], [7, -7, "snap"]], headPitch: [[0, 0], [7, -7, "snap"]], "L.hipPitch": [[0, 0], [7, 14]], "R.hipPitch": [[0, 0], [7, -14]], rootY: [[0, 0], [7, -0.07]], stretch: [[0, 0], [3, -0.06], [7, 0.05, "snap"], [12, 0]] }));
+/** a doorbell or a door hit again and again with the right fist */
+clips.add("bangDoor", { loop: true, period: 7, tracks: { "R.shoulderPitch": [{ f: 0, v: 122 }, { f: 3, v: 82, ease: "easeInQuad" }, { f: 7, v: 122, ease: "smooth" }], "R.shoulderYaw": [{ f: 0, v: 14 }], bend: [{ f: 0, v: 2 }, { f: 3, v: 13, ease: "easeInQuad" }, { f: 7, v: 2, ease: "smooth" }], twist: [{ f: 0, v: -14 }, { f: 3, v: 10, ease: "easeInQuad" }, { f: 7, v: -14, ease: "smooth" }], "L.shoulderPitch": [{ f: 0, v: -18 }], "L.shoulderRoll": [{ f: 0, v: 14 }] } });
+/** one single clap with all the body: the hands meet at 9 */
+clips.add("oneClap", act({ "*shoulderPitch": [[0, 0], [6, 70], [9, 62], [40, 58]], "*shoulderRoll": [[0, 0], [5, 34], [6, 34], [9, 0, "easeInQuad"]], "*shoulderYaw": [[0, 0], [6, -6], [9, 47, "easeInQuad"], [40, 46]], bend: [[0, 0], [6, -9], [9, 7, "snap"], [14, 3]], headPitch: [[0, 0], [6, -8], [9, -2, "snap"]], stretch: [[0, 0], [6, 0.04], [9, -0.06, "snap"], [14, 0]] }));
+/** jumping and clapping without stopping */
+clips.add("ovation", { loop: true, period: 14, tracks: { ...both("shoulderPitch", [{ f: 0, v: 128 }, { f: 7, v: 150, ease: "sine" }, { f: 14, v: 128, ease: "sine" }]), ...both("shoulderYaw", [{ f: 0, v: 8 }, { f: 3.5, v: 42, ease: "snap" }, { f: 7, v: 8 }, { f: 10.5, v: 42, ease: "snap" }, { f: 14, v: 8 }]), rootY: [{ f: 0, v: -0.08 }, { f: 7, v: 0.75, ease: "easeOutQuad" }, { f: 14, v: -0.08, ease: "easeInQuad" }], stretch: [{ f: 0, v: -0.07 }, { f: 3, v: 0.06, ease: "smooth" }, { f: 9, v: 0.02 }, { f: 14, v: -0.07, ease: "easeInQuad" }], bend: [{ f: 0, v: 6 }, { f: 7, v: -10, ease: "sine" }, { f: 14, v: 6, ease: "sine" }], headPitch: [{ f: 0, v: -6 }, { f: 7, v: -18, ease: "sine" }, { f: 14, v: -6, ease: "sine" }] } });
+/** a big belly laugh */
+clips.add("laughHard", { loop: true, period: 10, tracks: { bend: [{ f: 0, v: -6 }, { f: 5, v: 15, ease: "sine" }, { f: 10, v: -6, ease: "sine" }], headPitch: [{ f: 0, v: -20 }, { f: 5, v: -6, ease: "sine" }, { f: 10, v: -20, ease: "sine" }], ...both("shoulderPitch", [{ f: 0, v: 40 }, { f: 5, v: 52, ease: "sine" }, { f: 10, v: 40, ease: "sine" }]), ...both("shoulderYaw", [{ f: 0, v: 44 }]), rootY: [{ f: 0, v: 0 }, { f: 5, v: 0.09, ease: "sine" }, { f: 10, v: 0, ease: "sine" }], stretch: [{ f: 0, v: 0.02 }, { f: 5, v: -0.03, ease: "sine" }, { f: 10, v: 0.02, ease: "sine" }] } });
+/** both arms carry something round against the chest */
+clips.add("carry", { tracks: { ...both("shoulderPitch", [{ f: 0, v: 0 }, { f: 5, v: 64, ease: "backOut" }]), ...both("shoulderYaw", [{ f: 0, v: 0 }, { f: 5, v: 20, ease: "smooth" }]), bend: [{ f: 0, v: 0 }, { f: 5, v: -8, ease: "smooth" }] } });
+
+/** on hands and knees, cheek almost on the floor: looks under a bed (the head ends about 2.6 studs in front, at y 1) */
+clips.add("lookUnder", act({ rootY: [[0, 0], [4, 0.1], [10, -1.62, "easeInQuad"], [13, -1.5], [16, -1.56]], "*hipPitch": [[0, 0], [10, -86, "easeInQuad"]], bend: [[0, 0], [4, 14], [11, 84, "easeInQuad"], [15, 80]], headPitch: [[0, 0], [11, -58], [15, -62]], headRoll: [[0, 0], [12, 12], [18, 9]], "*shoulderPitch": [[0, 0], [10, 84], [14, 80]], "*shoulderRoll": [[0, 0], [10, 14]] }));
+/** a yell with all the body: arms thrown back, chest and chin forward */
+clips.add("yell", act({ bend: [[0, 0], [4, -16], [7, 22, "snap"], [30, 18]], headPitch: [[0, 0], [4, -4], [7, -24, "snap"], [30, -20]], "*shoulderPitch": [[0, 0], [4, 20], [7, -46, "snap"], [30, -40]], "*shoulderRoll": [[0, 0], [7, 24, "snap"], [30, 20]], rootY: [[0, 0], [4, 0.05], [7, -0.1, "snap"]], stretch: [[0, 0], [4, 0.05], [7, -0.04, "snap"], [12, 0]] }));
+/** strong claps in front of the chest that never hide the face */
+clips.add("clapHard", { loop: true, period: 9, tracks: { ...both("shoulderPitch", [{ f: 0, v: 56 }, { f: 4, v: 62, ease: "smooth" }, { f: 9, v: 56, ease: "smooth" }]), ...both("shoulderYaw", [{ f: 0, v: 14 }, { f: 4, v: 48, ease: "easeInQuad" }, { f: 9, v: 14, ease: "smooth" }]), bend: [{ f: 0, v: -5 }, { f: 4, v: 5, ease: "easeInQuad" }, { f: 9, v: -5, ease: "smooth" }], rootY: [{ f: 0, v: 0.06 }, { f: 4, v: -0.05, ease: "easeInQuad" }, { f: 9, v: 0.06, ease: "smooth" }], headPitch: [{ f: 0, v: -7 }, { f: 4, v: -1, ease: "easeInQuad" }, { f: 9, v: -7, ease: "smooth" }] } });
 
 /** pose of a clip at local frame f (frames since the clip started). Pure and seekable. */
 export const evalClip = (id: string, f: number): Pose => {

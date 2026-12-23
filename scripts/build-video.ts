@@ -83,6 +83,17 @@ const shots = story.shots.map((s: any, i: number) => {
     sounds.push({ t: Math.max(0, (start + f0) / FPS - (x.lead ?? 0)), type: x.type, ...(dur ? { dur } : {}), ...(x.gain ? { gain: x.gain } : {}) });
   }
   delete rest.sfx;
+  // 23/12: effects take their moments from the voice too: any { word } inside an effect becomes { f }, "atWord" becomes "at", and "talk" works as for people
+  if (rest.vfx) {
+    const deep = (v: any): any => Array.isArray(v) ? v.map(deep) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).flatMap(([k, q]) => k === "word" ? [["f", local(q as number) + ((v.plus as number) ?? 0)]] : k === "plus" ? [] : k === "atWord" ? [["at", local(q as number)]] : k === "offWord" ? [["off", local(q as number)]] : k === "tiltWord" ? [["tilt", local(q as number)]] : k === "u" ? [["f", Math.round((q as number) * (frames - 1))]] : k === "squashWords" ? [["squash", (q as number[]).map(local)]] : [[k, deep(q)]])) : v;
+    rest.vfx = rest.vfx.map((v: any) => {
+      const { talkWords, ...q } = v;
+      if (!talkWords) return deep(q);
+      const t: number[][] = [];
+      for (let w = Math.max(0, talkWords[0]); w <= Math.min(words.length - 1, talkWords[1]); w++) { const f0 = frameOf(w) - start, f1 = Math.round(words[w].end * FPS) - start; if (f1 > 0 && f0 < frames) t.push([Math.max(0, f0), Math.min(frames, Math.max(f0 + 3, f1))]); }
+      return { ...deep(q), talk: t };
+    });
+  }
   return {
     ...rest, frames,
     actors: (s.actors ?? []).map((a0: any) => {
@@ -108,7 +119,7 @@ const shots = story.shots.map((s: any, i: number) => {
       ...(a.glow ? { glow: a.glow.map((b: any) => ({ v: b.v, f: b.word !== undefined ? local(b.word) : (b.f ?? 0) })) } : {}),
     }; }),
     ...(s.punch ? { punch: s.punch.map((w: number) => local(w)) } : {}),
-    camera: { ...s.camera, keys: s.camera.keys.map((k: any) => { const { u, ...r } = k; return u !== undefined ? { ...r, f: Math.round(u * (frames - 1)) } : k; }) },
+    camera: { ...s.camera, keys: s.camera.keys.map((k: any) => { const { u, word, plus, ...r } = k; if (word !== undefined) return { ...r, f: local(word) + (plus ?? 0) }; return u !== undefined ? { ...r, f: Math.round(u * (frames - 1)) } : k; }) },
   };
 });
 const castPath = path.join(dir, "cast.json");

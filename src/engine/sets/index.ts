@@ -14,6 +14,8 @@ import { buildNightField, NIGHT_FIELD_DEFAULTS, type NightFieldParams } from "./
 import * as IN from "./interiors";
 import * as EX from "./exteriors";
 import * as WO from "./worlds";
+import { buildWinterRoom } from "./winterRoom";
+import { buildWinterGarden, buildWinterRoofs, buildWinterStreet } from "./winter";
 import { buildArena } from "./arena";
 import { buildChapel } from "./chapel";
 
@@ -90,3 +92,9 @@ sets.add("arena", (scene, p, seed) => buildArena(scene, p, seed));
 
 // the old chapel of candles (15/12, story "candle-wall")
 sets.add("chapel", (scene, p) => buildChapel(scene, p));
+
+// the snowed-in town (23/12, story "sun-under-bed"): street, garden and rooftops of the same place
+sets.add("winterStreet", (scene, p) => buildWinterStreet(scene, p));
+sets.add("winterGarden", (scene, p) => buildWinterGarden(scene, p));
+sets.add("winterRoom", (scene, p) => buildWinterRoom(scene, p));
+sets.add("winterRoofs", (scene, p) => buildWinterRoofs(scene, p));

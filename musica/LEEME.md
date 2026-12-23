@@ -27,6 +27,8 @@ Cómo se usan (en `meta.json` de cada historia, lo lee `scripts/mix_audio.py`):
 - `musica`: la base de toda la historia. Sin ella el lote pone el pad sintético de siempre (evitarlo).
 - `momento`: sustituye a la base desde el principio de una frase hasta el final de otra (fundidos de 1 s). Solo en un giro.
 - `silencio`: la música se va justo antes de esa frase y no vuelve (una vez por vídeo, para el golpe final).
+- `momentos`: lista de varios `momento` en orden, para historias largas con más de un giro (23/12).
+- `vuelve`: `{"desde": "frase", "musica": "pista"}`, la música regresa tras el `silencio` (golpe en silencio y final grande).
 - Variar la base entre historias seguidas. Añadir aquí solo músicas que el dueño haya aprobado de oído.
 - La mezcla baja la música mientras se habla, sobre todo entre 300 Hz y 4 kHz, e imprime cuántos dB queda la voz por
   encima (mínimo 10). Reglas sacadas de la skill "video-sound" de vargHQ (MIT).

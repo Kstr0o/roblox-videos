@@ -42,13 +42,18 @@ def look(key=(0.35, 0.7, 0.8), sky=("#0b0a1e", "#3a2a5e"), hemi=1.5, keyI=2.2, b
                      "grade": {"saturation": 1.08, "contrast": 1.03, "lift": [0, 0, 0], "gain": list(tint), "gamma": 1, "vignette": 0}}}
 
 
+def at_frame(n):
+    """frame n of the shot, for clips: a bare number >= 0 there is a WORD of the script"""
+    return {"at": n}
+
+
 def A(ch, x, z, yaw=0, face="neutralTalk", faces=None, clips=None, **kw):
-    """faces: [(word, expression)], clips: [(name, word or negative frame)]"""
+    """faces: [(word, expression)], clips: [(name, word, negative frame or at_frame(n))]"""
     a = {"character": ch, "pos": [x, z], "yaw": yaw, "faces": [{"f": 0, "v": face}]}
     for w, v in faces or []:
         a["faces"].append({"word": w, "v": v})
     if clips:
-        a["clips"] = [{"clip": c, **({"at": w} if w < 0 else {"word": w})} for c, w in clips]
+        a["clips"] = [{"clip": c, **(w if isinstance(w, dict) else {"at": w} if w < 0 else {"word": w})} for c, w in clips]
     if yaw is None:
         a.pop("yaw")
     a.update(kw)

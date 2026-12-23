@@ -2,7 +2,9 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { rng } from "../core/rng";
-import { addDetail } from "./detail";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import type { LookPreset } from "../looks";
+import { addDetail, type Air } from "./detail";
 
 const rounded = new Map<string, THREE.BufferGeometry>();
 /** the same box with a small round edge that catches the light; null when it is too thin to need one */
@@ -58,18 +60,58 @@ const plantGrass = (scene: THREE.Scene, lawn: THREE.Mesh, centre: THREE.Vector3,
   scene.add(im);
 };
 
-export const polish = (scene: THREE.Scene, rim: THREE.Color, centre: THREE.Vector3) => {
+/** a small picture of the sky of the shot (gradient, haze and the key light) for wet stone, metal and glass to mirror */
+export const skyMirror = (look: LookPreset) => {
+  const W = 64, H = 32, d = new Float32Array(W * H * 4), top = new THREE.Color(look.sky.top), hor = new THREE.Color(look.sky.horizon), haze = new THREE.Color(look.sky.haze), gr = new THREE.Color(look.lights.hemi.ground), key = new THREE.Color(look.lights.key.color), dir = new THREE.Vector3(...look.lights.key.from).normalize(), v = new THREE.Vector3(), c = new THREE.Color();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const phi = ((y + 0.5) / H - 0.5) * Math.PI, th = ((x + 0.5) / W - 0.5) * Math.PI * 2; // rows run from the ground (0) to the zenith
+    v.set(Math.cos(th) * Math.cos(phi), Math.sin(phi), Math.sin(th) * Math.cos(phi));
+    c.copy(hor).lerp(top, Math.min(1, Math.max(0, v.y / look.sky.gradientHeight))).lerp(haze, Math.max(0, 1 - Math.abs(v.y) * 6));
+    if (v.y < 0) c.lerp(gr, Math.min(1, -v.y * 5));
+    const sun = Math.pow(Math.max(0, v.dot(dir)), 60) * look.lights.key.intensity * 5; c.r += key.r * sun; c.g += key.g * sun; c.b += key.b * sun;
+    d.set([c.r, c.g, c.b, 1], (y * W + x) * 4);
+  }
+  const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat, THREE.FloatType);
+  t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.LinearSRGBColorSpace; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+  return t;
+};
+
+/** joins the still meshes of a group that share a material: a town of detailed houses costs a few draw calls. Marked with userData.merge */
+const mergeGroup = (g: THREE.Object3D) => {
+  const by = new Map<THREE.Material, THREE.Mesh[]>(), inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), M = new THREE.Matrix4();
+  g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !(o as THREE.InstancedMesh).isInstancedMesh && !Array.isArray(m.material) && !m.userData.keep) by.set(m.material, [...(by.get(m.material) ?? []), m]); });
+  for (const [mat, list] of by) {
+    if (list.length < 2) continue;
+    const vc = (mat as THREE.MeshStandardMaterial).vertexColors, parts = list.map((m) => {
+      const q = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(M.multiplyMatrices(inv, m.matrixWorld));
+      for (const a of Object.keys(q.attributes)) if (!["position", "normal", "uv", ...(vc ? ["color"] : [])].includes(a)) q.deleteAttribute(a);
+      if (!q.getAttribute("uv")) q.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(q.getAttribute("position").count * 2), 2));
+      return q;
+    });
+    const one = mergeGeometries(parts, false);
+    if (!one) continue;
+    const m = new THREE.Mesh(one, mat); m.castShadow = list.some((q) => q.castShadow); m.receiveShadow = list.some((q) => q.receiveShadow);
+    for (const q of list) q.removeFromParent();
+    g.add(m); m.updateMatrixWorld(true);
+  }
+};
+
+export const polish = (scene: THREE.Scene, rim: THREE.Color, centre: THREE.Vector3, look?: LookPreset) => {
   scene.updateMatrixWorld(true);
-  const lawns: THREE.Mesh[] = [], solid: THREE.Mesh[] = [], edge = { value: rim };
+  const lawns: THREE.Mesh[] = [], solid: THREE.Mesh[] = [], groups: THREE.Object3D[] = [];
+  let mirror: THREE.Texture | undefined;
+  const air: Air = { rim: { value: rim }, snow: { value: (scene.userData.snow as number) ?? 0 }, sky: look ? () => (mirror ??= skyMirror(look)) : undefined };
   scene.traverse((o) => {
     const m = o as THREE.Mesh;
+    if (o.userData.merge) groups.push(o);
     if (!m.isMesh) return;
     const mats = (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
     if (mats[0].userData.grass) lawns.push(m);
     else if (mats[0].isMeshStandardMaterial && !(m as unknown as THREE.InstancedMesh).isInstancedMesh) solid.push(m);
-    const g = roundBox(m.geometry);
+    const g = m.userData.sharp ? null : roundBox(m.geometry);
     if (g) m.geometry = g;
-    for (const q of mats) if (q.isMeshStandardMaterial && !q.transparent) addDetail(q, edge);
+    for (const q of mats) if (q.isMeshStandardMaterial && !q.transparent) addDetail(q, air);
   });
   for (const l of lawns) plantGrass(scene, l, centre, solid);
+  for (const g of groups) mergeGroup(g);
 };

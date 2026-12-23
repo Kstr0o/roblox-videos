@@ -1,0 +1,47 @@
+{
+ "titulo": "The Sun Is Hiding Under My Bed ☀️",
+ "descripcion": "The sun came in through my window, looked at my socks, and rolled under my bed. So the morning never came... and something taller than the clouds started walking down my street to get him.\n\nA new story every day on Stud Town Stories.\n\n#shorts #story #animation",
+ "tags": [
+  "story",
+  "animation",
+  "short story",
+  "sun",
+  "winter",
+  "night",
+  "Stud Town Stories"
+ ],
+ "idioma": "en",
+ "categoria": 24,
+ "tono": "energia",
+ "formato": "largo",
+ "sintetico": true,
+ "musica": "fondo_campanas",
+ "momentos": [
+  {
+   "musica": "misterio_pulso",
+   "desde": "So the sun didn't",
+   "hasta": "that's the bad part"
+  },
+  {
+   "musica": "tension_b03",
+   "desde": "Then every streetlight",
+   "hasta": "like a birthday candle"
+  },
+  {
+   "musica": "fondo_emocion_piano",
+   "desde": "He got very small",
+   "hasta": "there when I arrive"
+  },
+  {
+   "musica": "tension_b03",
+   "desde": "The Long Night bent",
+   "hasta": "one very deep breath"
+  }
+ ],
+ "silencio": "Clap. It was Poppy",
+ "vuelve": {
+  "desde": "And the sun stood",
+  "musica": "fondo_emocion_piano"
+ },
+ "pausa_golpe": 0.9
+}

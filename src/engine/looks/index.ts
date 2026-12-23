@@ -11,6 +11,8 @@ export type LookPreset = {
     hemi: { sky: string; ground: string; intensity: number };
     /** direction the key light comes FROM */
     key: { color: string; intensity: number; from: [number, number, number]; shadow?: boolean };
+    /** a soft second light without shadow, so faces stay readable when the key comes from behind (23/12) */
+    fill?: { color: string; intensity: number; from: [number, number, number] };
   };
   post: PostParams;
 };
@@ -59,6 +61,29 @@ looks.add("BLACKOUT_RED", {"sky": {"top": "#050206", "horizon": "#2a0808", "grad
  *  guardian story, where the blue day sky turns red when the forbidden level is detected) */
 looks.add("SKY_RED", {"sky": {"top": "#7a0c0c", "horizon": "#e8462a", "gradientHeight": 0.45, "haze": "#ff7a4a", "hazeHeight": 0.05, "cloudLight": "#ff6a3a", "cloudDark": "#5a0808", "cloudCover": 0.7, "cloudScale": 1.3, "cloudSeed": 9}, "fog": {"color": "#a83020", "density": 0.004}, "lights": {"hemi": {"sky": "#ff9a7a", "ground": "#3a1010", "intensity": 1.2}, "key": {"color": "#ffb08a", "intensity": 2.2, "from": [-0.5, 0.7, 0.6], "shadow": true}}, "post": {"toneMapping": "none", "exposure": 1, "bloom": {"strength": 0.45, "radius": 0.7, "threshold": 0.9}, "ao": {"radius": 1.2, "intensity": 0.8}, "grade": {"saturation": 1.15, "contrast": 1.06, "lift": [0, 0, 0], "gain": [1.08, 0.95, 0.92], "gamma": 1, "vignette": 0.15}}});
 
+// winter looks (23/12): a blue night lit from behind by the moon, so snow and people get a cold edge and every window glows warm
+const WINTER_POST: PostParams = { toneMapping: "aces", exposure: 1.12, bloom: { strength: 0.42, radius: 0.7, threshold: 0.95 }, ao: { radius: 1.6, intensity: 0.9 }, grade: { saturation: 1.12, contrast: 1.04, lift: [0.012, 0.018, 0.04], gain: [1, 1, 1.02], gamma: 1.04, vignette: 0.34 } };
+looks.add("WINTER_NIGHT", {
+  sky: { top: "#040817", horizon: "#1b3a78", gradientHeight: 0.55, haze: "#2c5296", hazeHeight: 0.05, cloudLight: "#3a5a98", cloudDark: "#0a1430", cloudCover: 0.28, cloudScale: 1.1, cloudSeed: 6 },
+  fog: { color: "#1c3568", density: 0.0052 },
+  lights: { hemi: { sky: "#6f92e0", ground: "#32406e", intensity: 1.0 }, key: { color: "#b4ccff", intensity: 2.7, from: [-0.62, 0.72, -0.42], shadow: true }, fill: { color: "#ffd9b0", intensity: 1.15, from: [0.5, 0.22, 1] } },
+  post: WINTER_POST,
+});
+/** the first morning: low golden sun from the front, pink sky, long blue shadows on the snow */
+looks.add("WINTER_DAWN", {
+  sky: { top: "#4a86d8", horizon: "#ffc890", gradientHeight: 0.42, haze: "#ffe2b0", hazeHeight: 0.07, cloudLight: "#fff0dc", cloudDark: "#e8968a", cloudCover: 0.42, cloudScale: 1.2, cloudSeed: 8 },
+  fog: { color: "#f6c8a0", density: 0.0028 },
+  lights: { hemi: { sky: "#9cc0f8", ground: "#b08a80", intensity: 1.35 }, key: { color: "#ffcf90", intensity: 4.2, from: [0.55, 0.42, 0.62], shadow: true } },
+  post: { ...WINTER_POST, exposure: 1.0, bloom: { strength: 0.3, radius: 0.7, threshold: 1.0 }, grade: { ...WINTER_POST.grade, lift: [0.015, 0.01, 0.012], vignette: 0.22 } },
+});
+/** a room at night: one warm lamp from the side, blue moonlight through the window */
+looks.add("NIGHT_ROOM", {
+  sky: { top: "#050a1c", horizon: "#1b3a78", gradientHeight: 0.5, haze: "#2c5296", hazeHeight: 0.04, cloudLight: "#3a5a98", cloudDark: "#0a1430", cloudCover: 0.2, cloudScale: 1, cloudSeed: 6 },
+  fog: { color: "#1a2348", density: 0.004 },
+  lights: { hemi: { sky: "#8a92c8", ground: "#5a4650", intensity: 1.45 }, key: { color: "#a8c0ff", intensity: 1.5, from: [-0.35, 0.75, -0.2], shadow: true }, fill: { color: "#ffcf9a", intensity: 1.3, from: [0.6, 0.5, 1] } },
+  post: { ...WINTER_POST, exposure: 1.1 },
+});
+
 /** add sky, fog and lights to a scene. The shadow box is fitted once around `focus` (never per frame). */
 export const applyLook = (scene: THREE.Scene, look: LookPreset, focus = new THREE.Vector3(0, 2, 0), shadowExtent = 14) => {
   scene.add(buildSky(look.sky));
@@ -77,6 +102,7 @@ export const applyLook = (scene: THREE.Scene, look: LookPreset, focus = new THRE
     key.shadow.radius = 4;
   }
   scene.add(key, key.target);
+  if (l.fill) { const f = new THREE.DirectionalLight(l.fill.color, l.fill.intensity); f.position.set(...l.fill.from); scene.add(f); }
   return key;
 };
 

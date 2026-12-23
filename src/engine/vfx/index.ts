@@ -11,6 +11,7 @@ import { addGiants } from "./giants";
 import { addAcademy } from "./academy";
 import { addRunes } from "./runes";
 import { addEnergy } from "./energy";
+import { addNight } from "./night";
 
 export type Vfx = { object: THREE.Object3D; update: (f: number, camera: THREE.PerspectiveCamera) => void };
 export type VfxBuilder = (params: Record<string, any>, seed: number) => Vfx;
@@ -473,3 +474,4 @@ addGiants(vfx);
 addAcademy(vfx);
 addRunes(vfx);
 addEnergy(vfx);
+addNight(vfx);

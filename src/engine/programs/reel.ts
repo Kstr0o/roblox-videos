@@ -9,7 +9,7 @@ import { Avatar } from "../avatar/build";
 import { heldProp } from "../avatar/props";
 import { EXPRESSIONS } from "../avatar/faces";
 import { cameraSpeed, evalCamera } from "../camera/eval";
-import { evalStep } from "../core/ease";
+import { ease, evalStep } from "../core/ease";
 import { programs, type Engine, type Stage } from "../Engine";
 import { applyLook, contactShadow, looks } from "../looks";
 import { sets } from "../sets";
@@ -21,6 +21,9 @@ import type { Mouth } from "../avatar/faces";
 
 const STRIDE: Record<string, number> = { walk: 4.6, runLeaning: 6.5 }; // studs covered by one loop of the clip
 const TALK: Mouth[] = ["bigD", "smallD", "o", "smallD"];                 // mouth shapes cycled while a word is spoken, 3 frames each
+
+/** clips that start softly: no gathering before them */
+const CALM = new Set(["rest", "walk", "runLeaning", "sit", "sitFloor", "sadSlump", "thinking", "shyBehind", "hug", "stunned", "lookUpAwe", "freezing", "carry", "presentPlate", "shakeHands", "clapLoop", "cheerLoop", "danceLoop"]);
 
 const SAMPLES = 8; // the reference smears into about 8 discrete ghost copies
 const BLUR_DEG = 0.45, BLUR_MOVE = 0.35; // per-frame camera turn (deg) / travel (studs) above which a frame is blurred
@@ -98,7 +101,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     scene.add(built.object);
     return built;
   });
-  polish(scene, new THREE.Color(look.sky.haze).lerp(new THREE.Color(look.lights.key.color), 0.5), focus);
+  polish(scene, new THREE.Color(look.sky.haze).lerp(new THREE.Color(look.lights.key.color), 0.5), focus, look);
   const update = (local: number) => {
     actors.forEach(({ av, a, at, blob, path }, ai) => {
       const [x, z, dist, heading] = at(local);
@@ -111,7 +114,19 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       for (const c of [...(a.clips ?? [])].sort((p, q) => p.at - q.at)) if (local >= c.at) {
         // a walker's steps follow the ground: the loop advances with the distance covered, not with time
         const t = path && STRIDE[c.clip] ? (dist / STRIDE[c.clip]) * (clips.get(c.clip).period ?? 20) : local - c.at;
-        Object.assign(pose, evalClip(c.clip, t));
+        // 23/12: a gesture grows out of the one before it instead of dropping the arms first
+        const next = evalClip(c.clip, t), d = local - c.at, w = c.at > 0 && d < 6 ? 1 - ease("smooth", d / 6) : 0, tr = clips.get(c.clip).tracks;
+        if (w > 0) for (const ch of Object.keys(next)) next[ch] = tr[ch][0].v === 0 ? next[ch] + (pose[ch] ?? 0) * w : next[ch] * (1 - w) + (pose[ch] ?? 0) * w;
+        Object.assign(pose, next);
+      }
+      // anticipation and follow-through on every gesture that starts inside the shot: the body gathers for 4 frames, stretches on the hit and settles; the head arrives late
+      for (const c of a.clips ?? []) if (c.at > 0 && !CALM.has(c.clip)) {
+        const d = local - c.at; if (d < -4 || d > 16) continue;
+        const own = clips.get(c.clip).tracks;
+        const k = d < 0 ? -0.045 * Math.sin((Math.PI * (d + 4)) / 8) : -0.045 * Math.exp(-d / 1.2) + 0.05 * Math.exp(-d / 5) * Math.sin(d * 0.85);
+        if (!own.stretch) pose.stretch = (pose.stretch ?? 0) + k;
+        if (!own.bend) pose.bend = (pose.bend ?? 0) + (d < 0 ? 5 * Math.sin((Math.PI * (d + 4)) / 8) : -6 * Math.exp(-d / 4) * Math.sin(d * 0.7));
+        if (d > 0) pose.headPitch = (pose.headPitch ?? 0) + 9 * Math.exp(-d / 4) * Math.sin(d * 0.62 + 0.4);
       }
       if (a.idle !== false) {
         // breathing and a slow weight shift, layered on top of any clip: nobody stands frozen

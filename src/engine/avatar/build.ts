@@ -41,6 +41,8 @@ const UP = new THREE.Vector3(0, 1, 0), YAW = new THREE.Quaternion();
 export class Avatar {
   readonly root = new THREE.Group(); // place and yaw this
   private lean = new THREE.Group(); // torsoPitch + rootY
+  private waist = new THREE.Group(); // bend, twist and side at the hips (23/12)
+  private upper = new THREE.Group(); // torso, arms and head, in the same coordinates as `lean`
   private head = new THREE.Group();
   private shoulder: Record<"L" | "R", THREE.Group> = { L: new THREE.Group(), R: new THREE.Group() };
   private hip: Record<"L" | "R", THREE.Group> = { L: new THREE.Group(), R: new THREE.Group() };
@@ -54,14 +56,14 @@ export class Avatar {
 
   constructor(readonly def: CharacterDef, expression = "neutralTalk") {
     const { skin, outfit } = def;
-    this.root.add(this.lean);
+    this.root.add(this.lean); this.waist.position.y = 2; this.upper.position.y = -2; this.waist.add(this.upper); this.lean.add(this.waist);
     const shadow = (m: THREE.Mesh) => { m.castShadow = true; m.receiveShadow = true; return m; };
 
     // torso material order: +x, -x, +y, -y, +z (front), -z
     const side = mat({ map: torsoSide(outfit.torso) }), top = mat({ color: outfit.torso.color });
     const torso = shadow(new THREE.Mesh(TORSO, [side, side, top, top, mat({ map: torsoFront(outfit.torso) }), side]));
     torso.position.y = 3;
-    this.lean.add(torso);
+    this.upper.add(torso);
 
     const armM = mat({ map: armSide(outfit, skin) }), armTop = mat({ color: outfit.sleeves?.color ?? outfit.torso.color }), hand = mat({ color: skin });
     hand.userData.kind = "skin";
@@ -77,7 +79,7 @@ export class Avatar {
       const arm = shadow(new THREE.Mesh(LIMB, [armM, armM, armTop, hand, armM, armM]));
       arm.position.set(sx * 0.5, -1, 0);
       this.shoulder[s].add(arm);
-      this.lean.add(this.shoulder[s]);
+      this.upper.add(this.shoulder[s]);
       this.hip[s].position.set(sx * 0.5, 2, 0);
       const leg = shadow(new THREE.Mesh(LEG, [legM, legM, legTop, sole, legM, legM]));
       leg.position.y = -1;
@@ -96,7 +98,7 @@ export class Avatar {
     else if (def.mustache) this.faceOpts = { mustache: def.mustache };
     this.head.add(shadow(new THREE.Mesh(anime ? squareHeadGeometry() : headGeometry(), this.headMat)));
     this.head.add(buildHair(def.hair.style, def.hair.color, anime, def.hair.streaks));
-    this.lean.add(this.head);
+    this.upper.add(this.head);
     this.addExtras(def, shadow);
     this.setExpression(expression);
   }
@@ -110,16 +112,16 @@ export class Avatar {
     if (ex.includes("cape")) {
       const cape = shadow(new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.7, 0.08), m));
       cape.position.set(0, 2.25, -0.6); cape.rotation.x = 0.07;
-      this.lean.add(cape);
+      this.upper.add(cape);
       for (const sx of [-1, 1]) { // stiff collar standing up behind the head
         const col = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.06), m));
         col.position.set(sx * 0.55, 4.35, -0.45); col.rotation.set(-0.25, sx * 0.5, 0);
-        this.lean.add(col);
+        this.upper.add(col);
       }
     }
     if (ex.includes("tail")) {
       let r = 0.2;
-      const base = new THREE.Group(); base.position.set(0, 2.2, -0.5); base.rotation.x = -0.9; this.lean.add(base);
+      const base = new THREE.Group(); base.position.set(0, 2.2, -0.5); base.rotation.x = -0.9; this.upper.add(base);
       let parent: THREE.Object3D = base;
       for (let i = 0; i < 4; i++) {
         const seg = shadow(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.8, r, 0.55, 8), m));
@@ -137,7 +139,7 @@ export class Avatar {
       for (const sx of [-1, 1]) {
         const w = shadow(new THREE.Mesh(g, m));
         w.position.set(sx * 0.3, 3.5, -0.55); w.scale.set(sx, 1, 1); w.rotation.y = sx * 0.45;
-        this.lean.add(w);
+        this.upper.add(w);
       }
     }
     if (ex.includes("ghost")) {
@@ -162,7 +164,7 @@ export class Avatar {
 
   /** hide everything but the head (used by the expression sheet) */
   showOnlyHead() {
-    for (const c of this.lean.children) c.visible = c === this.head;
+    for (const c of [...this.upper.children, ...this.lean.children]) c.visible = c === this.head || c === this.waist;
   }
 
   /** swap the whole face decal (instant, as in the reference) */
@@ -189,8 +191,12 @@ export class Avatar {
       this.hip[s].rotation.set(-v(`${s}.hipPitch`) * d2r, 0, 0);
     }
     this.head.rotation.set(v("headPitch") * d2r, v("headYaw") * d2r, v("headRoll") * d2r, "YXZ");
-    this.lean.rotation.x = v("torsoPitch") * d2r;
-    this.lean.position.y = v("rootY") + this.hover;
+    this.lean.rotation.set(v("torsoPitch") * d2r, v("torsoYaw") * d2r, v("torsoRoll") * d2r);
+    this.lean.position.set(v("rootX"), v("rootY") + this.hover, v("rootZ"));
+    // 23/12: the waist bends forward (+), twists to the left (+) and leans to a side; `stretch` squashes (-) or stretches (+) the whole body, volume kept
+    this.waist.rotation.set(v("bend") * d2r, v("twist") * d2r, v("side") * d2r, "YXZ");
+    const st = Math.max(0.6, 1 + v("stretch")), thin = 1 / Math.sqrt(st);
+    this.lean.scale.set(thin, st, thin);
   }
 
   /** glowing wrist band on the left arm with a text (14/12). Call again to change the text */
