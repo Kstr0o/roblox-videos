@@ -91,8 +91,10 @@
   },
   {
    "proyecto": "one-second",
-   "estado": "listo",
-   "nota": "lote 22/12"
+   "estado": "subido",
+   "nota": "lote 22/12",
+   "id": "SWy1_jXMbB4",
+   "publicar": "2026-12-27T16:00:00Z"
   },
   {
    "proyecto": "im-fine",
