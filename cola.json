@@ -70,24 +70,27 @@
   },
   {
    "proyecto": "minute-shop",
-   "estado": "subido",
-   "nota": "lote 22/12",
-   "id": "ao1a37LFsJQ",
-   "publicar": "2026-12-24T16:00:00Z"
+   "estado": "listo",
+   "nota": "lote 22/12; 23/12 rehecho con la voz nueva (el viejo se borra al comprobar el nuevo)",
+   "publicar": "2026-12-24T16:00:00Z",
+   "rehacer": "2026-12-24T16:01:00Z",
+   "id_viejo": "ao1a37LFsJQ"
   },
   {
    "proyecto": "paper-planes",
-   "estado": "subido",
-   "nota": "lote 22/12",
-   "id": "hR78EaifKWc",
-   "publicar": "2026-12-25T16:00:00Z"
+   "estado": "listo",
+   "nota": "lote 22/12; 23/12 rehecho con la voz nueva (el viejo se borra al comprobar el nuevo)",
+   "publicar": "2026-12-25T16:00:00Z",
+   "rehacer": "2026-12-25T16:01:00Z",
+   "id_viejo": "hR78EaifKWc"
   },
   {
    "proyecto": "giant-rocks",
-   "estado": "subido",
-   "nota": "lote 22/12",
-   "id": "GKcAUaJ1lns",
-   "publicar": "2026-12-26T16:00:00Z"
+   "estado": "listo",
+   "nota": "lote 22/12; 23/12 rehecho con la voz nueva (el viejo se borra al comprobar el nuevo)",
+   "publicar": "2026-12-26T16:00:00Z",
+   "rehacer": "2026-12-26T16:01:00Z",
+   "id_viejo": "GKcAUaJ1lns"
   },
   {
    "proyecto": "one-second",

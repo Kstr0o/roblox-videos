@@ -15,7 +15,7 @@ trozos = int(cfg.get('trozos', 16))
 maximo = int(cfg.get('max_por_lote', 7))
 hoy = dt.datetime.now(dt.timezone.utc)
 
-ocupados = {v['publicar'] for v in cola['videos'] if v.get('publicar') and v.get('estado') == 'subido'}
+ocupados = {v['publicar'][:14] + '00:00Z' for v in cola['videos'] if v.get('publicar') and (v.get('estado') == 'subido' or v.get('rehacer'))}
 dia = hoy.date()
 
 def huecos():
@@ -29,7 +29,14 @@ def huecos():
         d += dt.timedelta(days=1)
 
 h = huecos()
-plan = [{'proyecto': v['proyecto'], 'publicar': next(h)} for v in cola['videos'] if v.get('estado') == 'listo'][:maximo]
+# 23/12: un vídeo que se rehace lleva `rehacer` con su hora exacta (1 min distinta a la del viejo: subir.py no repite título y hora)
+def cuando(v):
+    if v.get('rehacer'):
+        if dt.datetime.fromisoformat(v['rehacer'].replace('Z', '+00:00')) < hoy + dt.timedelta(hours=5):
+            sys.exit(f"{v['proyecto']}: ya no da tiempo a rehacerlo para {v['rehacer']}")
+        return v['rehacer']
+    return next(h)
+plan = [{'proyecto': v['proyecto'], 'publicar': cuando(v)} for v in [v for v in cola['videos'] if v.get('estado') == 'listo'][:maximo]]
 for p in plan:
     print(f"{p['proyecto']}: se publica {p['publicar']}")
 if not plan:
