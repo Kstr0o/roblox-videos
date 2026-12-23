@@ -306,9 +306,9 @@ def narrar(texto, salida):
             y = y[max(0, nz[0] - int(sr_ * 0.06)):nz[-1] + int(sr_ * 0.06)]
         return y, sr_
 
-    def mejor_de(t, tomas):
+    def mejor_de(t, tomas, base=0):
         mejor = None
-        for k in range(tomas):
+        for k in range(base, base + tomas):
             y, sr_ = toma(t, k)
             nota, info = _nota(w, y, sr_, t)
             if mejor is None or nota < mejor[0]:
@@ -317,8 +317,9 @@ def narrar(texto, salida):
                 break
         return mejor, sr_
 
-    for i, (t, parrafo) in enumerate(trozos_de(texto, con_parrafo=True)):
-        mejor, sr = mejor_de(t, TOMAS)
+    def decir(t, base=0):
+        """Mejor toma de un trozo, ya pulida: (nota, toma, info, audio)."""
+        mejor, sr = mejor_de(t, TOMAS, base)
         frases = frases_de(t)
         if mejor[0] >= 1 and len(frases) > 1:
             # 16/12: frases muy cortas juntas ("Theo. Just one.", "Clouds. Blue.") salen pegadas en todas las tomas:
@@ -333,7 +334,23 @@ def narrar(texto, salida):
             # el final del trozo sube frente al tono de todo el trozo (lo que mide la escucha), aunque la frase sola no
             y = bajar_final(y, sr)
         nota, info = _nota(w, y, sr, t)
-        mejor = (nota, mejor[1], info, y)
+        return (nota, mejor[1], info, y), sr
+
+    for i, (t, parrafo) in enumerate(trozos_de(texto, con_parrafo=True)):
+        mejor, sr = decir(t)
+        # 23/12 (paper-planes y giant-rocks se pararon): los fallos cuentan ya pulidos. Si queda alguno, dos intentos más con
+        # tomas nuevas y, si sigue, el trozo partido en dos por la frase del medio
+        for base in (TOMAS, 2 * TOMAS):
+            if mejor[0] < 0.4: break
+            otra, sr = decir(t, base)
+            if otra[0] < mejor[0]: mejor = otra
+        frases = frases_de(t)
+        if mejor[0] >= 0.4 and len(frases) > 1:
+            m2 = len(frases) // 2
+            mitades = [decir(' '.join(x))[0] for x in (frases[:m2], frases[m2:])]
+            y = np.concatenate([mitades[0][3], np.zeros(int(sr * PAUSA), dtype=np.float32), mitades[1][3]])
+            nota, info = _nota(w, y, sr, t)
+            if nota < mejor[0]: mejor = (nota, 'en dos', info, y)
         informe.append({'trozo': i, 'texto': t, 'toma': mejor[1], 'nota': round(mejor[0], 2), **mejor[2]})
         print(f"  escucha {i}: toma {mejor[1]} nota {mejor[0]:.2f} oído: {mejor[2]['oido'][:70]} | wer {mejor[2]['wer']} pal/s {mejor[2]['pal_s']} hueco {mejor[2]['hueco_max']} final {mejor[2]['final']} {mejor[2]['avisos']}", flush=True)
         if i: partes.append(np.zeros(int(sr * (PAUSA_PARRAFO if parrafo else PAUSA)), dtype=np.float32))

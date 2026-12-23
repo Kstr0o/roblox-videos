@@ -20,6 +20,14 @@ texto = open(guion, encoding='utf-8').read().strip()
 # una frase por tramo, como en los canales: el ritmo de la skill es un plano por frase
 frases = [f.strip() for f in re.split(r'(?<=[.!?…])\s+', texto) if f.strip()]
 os.makedirs(os.path.dirname(os.path.abspath(salida)), exist_ok=True)
+lista = os.path.join(os.path.dirname(os.path.abspath(guion)), 'voz_lista.ogg')
+if os.path.exists(lista):  # 23/12: narración ya hecha y escuchada en el PC (con voz_lista.txt, el guion que dice)
+    if open(lista[:-3] + 'txt', encoding='utf-8').read().split() != texto.split():
+        sys.exit('voz: voz_lista.ogg no dice el guion actual: bórrala o rehazla')
+    import subprocess
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', lista, '-ac', '1', '-ar', '44100', salida], check=True)
+    print('voz: narrador, ya hecha (voz_lista.ogg)')
+    sys.exit(0)
 for motor in ('narrador', 'qwen', 'supertonic'):
     try:
         if motor == 'narrador':
