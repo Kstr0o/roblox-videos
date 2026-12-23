@@ -32,6 +32,27 @@ win = 320; n = len(audio) // win
 rms = np.sqrt((audio[:n * win].reshape(n, win) ** 2).mean(axis=1) + 1e-12)
 loud = np.nonzero(20 * np.log10(rms) > -40)[0]
 speech_end = float((loud[-1] + 1) * win / 16000) if len(loud) else len(audio) / 16000
+# 23/12: whisper often starts a sentence too early, inside the pause before it (or before the pause). The cut and the caption go by that time, so
+# each sentence start is moved to where the voice really comes back after the longest silence around it
+quiet, moved = 20 * np.log10(rms) < -44, 0
+for i in range(1, len(script)):
+    if script[i - 1].rstrip("\"'”’)")[-1:] not in ".!?…": continue
+    k0, k1 = int(times[i - 1][0] * 50) + 2, min(n, int(times[i][1] * 50)); best = (0, 0); k = k0
+    while k < k1:
+        j = k
+        while j < k1 and quiet[j]: j += 1
+        if j - k > best[1] - best[0]: best = (k, j)
+        k = max(j, k + 1)
+    if best[1] - best[0] < 5: continue                      # under 0.1 s it is not a pause
+    ini, fin = best[0] * 0.02, best[1] * 0.02
+    if abs(fin - times[i][0]) > 0.05: moved += 1
+    times[i - 1] = (times[i - 1][0], max(times[i - 1][0] + 0.06, ini)); times[i] = (fin, max(times[i][1], fin + 0.08))
+    m = i + 1                                                # words left behind the new start share the time up to the first one that is not
+    while m < len(script) and times[m][0] < fin + 0.07 * (m - i): m += 1
+    if m > i + 1:
+        end = max(times[m - 1][1], fin + 0.07 * (m - i)); step = (end - fin) / (m - i)
+        for q in range(i, m): times[q] = (fin + (q - i) * step, fin + (q - i + 1) * step)
+print(f"sentence starts moved to the voice: {moved}")
 json.dump({"speech_end": round(speech_end, 3), "words": [{"w": w, "t": round(t[0], 3), "end": round(t[1], 3)} for w, t in zip(script, times)]}, open(out, "w", encoding="utf-8"), indent=1)
 print(f"{len(script)} script words, {len(heard)} heard, {len(missing)} interpolated{': ' + ', '.join(script[i] for i in missing) if missing else ''}; speech ends at {speech_end:.2f} s")
 # 23/12: about 1 s of silence before the big hit, only when meta.json asks for it ("pausa_golpe")
