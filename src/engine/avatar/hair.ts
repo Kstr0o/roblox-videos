@@ -1,5 +1,6 @@
 // Hair and hats: separate faceted low-poly meshes sitting on the head (head: radius 0.6, height 1.2, origin at the chin).
 import * as THREE from "three";
+import { roundBox } from "../quality/polish";
 
 export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "bald" | "beanie" | "rainHat" | "cap" | "pigtails" | "afro" | "crown"
   | "blockSpiky" | "blockLong" | "blockSwept"
@@ -12,8 +13,11 @@ const capGeo = (r: number, h: number, seg = 9, rows = 4) => {
   return g;
 };
 const add = (grp: THREE.Group, geo: THREE.BufferGeometry, mat: THREE.Material, p: [number, number, number], rot: [number, number, number] = [0, 0, 0], s: [number, number, number] = [1, 1, 1]) => {
-  const m = new THREE.Mesh(geo, mat);
-  m.position.set(...p); m.rotation.set(...rot); m.scale.set(...s);
+  const round = roundBox(geo, new THREE.Vector3(...s)); // boxes are built at their real size, so the round edge is even
+  const m = new THREE.Mesh(round ?? geo, mat);
+  m.position.set(...p); m.rotation.set(...rot);
+  if (!round) m.scale.set(...s);
+  mat.userData.kind ??= "hair";
   m.castShadow = true;
   grp.add(m);
   return m;

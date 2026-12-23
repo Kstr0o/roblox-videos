@@ -97,6 +97,11 @@ lo de este canal:
        nivel es fijo: escenario, reparto y forma de mostrar el poder cambian en cada historia.
        Para que el render llegue a su hora: sacudidas de cámara largas solo con `motionBlur` en los 5 primeros
        fotogramas de cada golpe (ver catálogo, sección 9); sin eso un plano tarda 3 o 4 veces más.
+   - **Calidad de imagen y planos (23/12, pedido del dueño: más calidad, detalle y mejores planos sin cambiar nada más).** El
+     motor pone solo el detalle (telas, pelo, césped, tejados, cantos redondeados, fondo desenfocado) y se pinta a 1080x1920.
+     - `close()` y `med()` van cambiando solos de ángulo; `plano="front"` solo cuando haga falta verlo de frente. Los planos
+       escritos a mano con `cam()` también buscan tres cuartos, contrapicado o recorrido: no dos seguidos de frente y quietos.
+     - Conversaciones: alternar `hombro(a, b)` con primeros planos. Sitios nuevos: `grua(x, z)` o `drone(x, z)`.
    - **Luz, plano 0 y tarjetas (21/12, OK del dueño; 9 historias de referencia medidas segundo a segundo).** Nota en el vault:
      `Juegos/Referencias Roblox/2026-12-21 - calidad visual historias (tanda 8 videos).md`.
      - **Día por defecto:** fuera, `DAY_BLUE` (cielo azul con nubes, sol duro, calima azul a lo lejos); dentro,

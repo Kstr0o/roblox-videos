@@ -63,23 +63,48 @@ def cam(p0, t0, p1=None, t1=None, fov=47, shake=None, ease="linear"):
     return c
 
 
-def close(x, z, side=1.0, push=0.06, y=4.0, dist=8.6, fov=38, shake=None, face=0):
+# (23/12) how close() and med() film: degrees round the subject at the start and at the end (towards the hand of `side`),
+# how much the camera drops (-) or rises (+), and how near it is. Each shot takes the next one, so two close-ups in a row
+# never look the same. `plano=` picks one; "front" is the flat frontal framing used until 22/12.
+PLANOS = {"front": (0, 0, 0, 1), "tres_cuartos": (24, 18, 0, 0.97), "contrapicado": (13, 17, -1.7, 0.96), "arco": (32, 15, 0.3, 1),
+          "detalle": (12, 9, 0.1, 0.8), "picado": (17, 21, 1.5, 1)}
+CICLO_CERCA = ("tres_cuartos", "contrapicado", "detalle", "arco", "tres_cuartos", "picado")
+CICLO_MEDIO = ("contrapicado", "arco", "tres_cuartos", "picado")
+
+
+def sujeto(x, z, side, push, y, up, dist, fov, shake, face, plano, drift):
+    a0, a1, rise, near = PLANOS[plano]
+    sign, d0 = (-1 if side < 0 else 1), dist * near
+    def pos(turn, d, sd):
+        r = math.radians(face + sign * turn)
+        return (x + math.sin(r) * d + math.cos(r) * sd, y + up + rise * dist / 8.6, z + math.cos(r) * d - math.sin(r) * sd)
+    return cam(pos(a0, d0, side), (x, y, z), pos(a1, d0 * (1 - push), side * drift), (x, y, z), fov, shake)
+
+
+def close(x, z, side=1.0, push=0.06, y=4.0, dist=8.6, fov=38, shake=None, face=0, plano=None):
     """close-up of someone at (x, z); `face` = the way the camera looks from (degrees, 0 = from +Z)"""
-    r = math.radians(face)
-    dx, dz = math.sin(r), math.cos(r)
-    sx, sz = math.cos(r), -math.sin(r)
-    p0 = (x + dx * dist + sx * side, y + 0.25, z + dz * dist + sz * side)
-    p1 = (x + dx * dist * (1 - push) + sx * side * 0.8, y + 0.25, z + dz * dist * (1 - push) + sz * side * 0.8)
-    return cam(p0, (x, y, z), p1, (x, y, z), fov, shake)
+    return sujeto(x, z, side, push, y, 0.25, dist, fov, shake, face, plano or CICLO_CERCA[len(shots) % len(CICLO_CERCA)], 0.8)
 
 
-def med(x, z, side=0.0, push=0.15, y=3.9, dist=13.5, fov=44, shake=None, face=0):
-    r = math.radians(face)
-    dx, dz = math.sin(r), math.cos(r)
-    sx, sz = math.cos(r), -math.sin(r)
-    p0 = (x + dx * dist + sx * side, y + 0.8, z + dz * dist + sz * side)
-    p1 = (x + dx * dist * (1 - push) + sx * side * 0.7, y + 0.8, z + dz * dist * (1 - push) + sz * side * 0.7)
-    return cam(p0, (x, y, z), p1, (x, y, z), fov, shake)
+def med(x, z, side=0.0, push=0.15, y=3.9, dist=13.5, fov=44, shake=None, face=0, plano=None):
+    return sujeto(x, z, side, push, y, 0.8, dist, fov, shake, face, plano or CICLO_MEDIO[len(shots) % len(CICLO_MEDIO)], 0.7)
+
+
+def hombro(a, b, side=1.0, push=0.08, y=4.2, fov=36):
+    """over the shoulder of the one at `a` (x, z), looking at the one at `b`: for two people talking (they should be 5 or more
+    apart and `a` should have its back to the camera). `side` = which shoulder"""
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(dx, dz)
+    dx, dz = dx / n, dz / n
+    p = lambda k: (a[0] - dx * 5.6 * k - dz * 2.6 * side, y + 1.1, a[1] - dz * 5.6 * k + dx * 2.6 * side)
+    return cam(p(1), (b[0], y, b[1]), p(1 - push), (b[0], y, b[1]), fov)
+
+
+def grua(x, z, face=0, low=1.6, high=11, dist=15, y=3.9, fov=48):
+    """crane: starts at ankle height in front of the subject and rises over it, so the place behind is revealed"""
+    r = math.radians(face + 14)
+    p = lambda d, h: (x + math.sin(r) * d, h, z + math.cos(r) * d)
+    return cam(p(dist * 0.72, low), (x, y, z), p(dist, high), (x, y * 0.8, z), fov, ease="easeInOutSine")
 
 
 def drone(x, z, face=0, high=38, back=50, land=42, dist=13.5, y=3.9, fov=50, ahead=25):

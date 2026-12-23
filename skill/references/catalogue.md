@@ -258,6 +258,10 @@ The hit and whoosh are synthesised. Recordings come from `scripts/sfx_fetch.py` 
 ## 8. Camera recipes
 
 - **Aerial opening (21/12):** `drone(x, z)` in `historia_kit.py`: from 38 up and 50 back, looking over the set (higher only on big sets such as `aerialKingdoms`: the small sets end in a fog band), it dives onto a medium shot of the hero by frame 42 (1.4 s), then creeps in.
+- **Close-ups and medium shots (23/12):** `close()` and `med()` in `historia_kit.py` take turns between a three-quarter view, a low angle, a tight detail, a slow arc and a high angle, always turning towards the side of `side`. `plano="tres_cuartos" | "contrapicado" | "detalle" | "arco" | "picado" | "front"` picks one ("front" = the flat framing used until 22/12: for a sign or a prop that must be read head-on).
+- **Two people talking:** `hombro(a, b, side)`, over the shoulder of the one at `a` looking at the one at `b` (5 or more apart, facing each other). **Showing a place:** `grua(x, z)`, from the ground up and over the subject.
+- **Focus:** the engine keeps the person nearest to the camera's aim sharp and softens what lies far behind; there is nothing to set.
+
 Every recipe is two or three keys. `H` = the subject's head position, about [x, 4.3, z] for a standing avatar.
 
 | Move | Keys | Use for |

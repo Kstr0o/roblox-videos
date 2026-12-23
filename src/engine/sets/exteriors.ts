@@ -6,17 +6,22 @@ import { vfx, type Vfx } from "../vfx";
 import { at, ball, bench, box, car, cyl, facade, ground, house, lamppost, lit, matte, noisy, palm, pine, shiny, tree } from "./kit";
 
 const P = <T extends object>(d: T, p: Record<string, unknown>) => ({ ...d, ...(p as Partial<T>) });
-const GRASS = () => noisy("#5a8a3e", "#7aac52", [40, 40], 2, 0.95, 16);
+const GRASS = () => { const m = noisy("#5a8a3e", "#7aac52", [40, 40], 2, 0.95, 16); m.userData.grass = "#6a9b48"; return m; }; // polish() plants blades on it
 
 // ---------- suburb street ----------
 export const SUBURB = { walls: ["#f2e6c8", "#c8dcef", "#f2c8c0", "#d8ecd0", "#f4f2ee", "#e8d0f0"], roofs: ["#a84a3a", "#4a5a7a", "#6a4a3a", "#3a3a40"], cars: ["#c83a3a", "#3a6ab8", "#f4f2ee", "#2a2a30"], lamps: false, length: 160 };
 export const buildSuburb = (scene: THREE.Scene, q: Record<string, unknown>) => {
   const p = P(SUBURB, q), L = p.length;
   ground(scene, 400, L + 200, GRASS(), 0, -L / 2);
-  ground(scene, 12, L + 120, noisy("#3a3a40", "#55555c", [3, 40], 3, 0.9, 30), 0, -L / 2 + 20, 0.02);
+  ground(scene, 12, L + 120, noisy("#414147", "#505057", [3, 40], 3, 0.9, 30), 0, -L / 2 + 20, 0.02);
   for (let z = 10; z > -L; z -= 8) box(scene, [0.4, 0.03, 3.5], [0, 0.03, z], matte("#f2efe4", 0.6));
   const kerb = noisy("#a8a49c", "#c8c4bc", [2, 40], 4, 0.9, 20);
-  for (const sx of [-1, 1]) box(scene, [4, 0.35, L + 120], [sx * 8, 0, -L / 2 + 20], kerb);
+  const joint = matte("#8a867e", 0.95), edge = matte("#d4d0c8", 0.85);
+  for (const sx of [-1, 1]) {
+    box(scene, [4, 0.35, L + 120], [sx * 8, 0, -L / 2 + 20], kerb);
+    box(scene, [0.5, 0.42, L + 120], [sx * 6.2, 0, -L / 2 + 20], edge); // kerb stone, then the paving slabs' joints
+    for (let z = 26; z > -L; z -= 4) box(scene, [3.5, 0.02, 0.09], [sx * 8.2, 0.345, z], joint);
+  }
   const r = rng(7);
   let k = 0;
   for (const sx of [-1, 1]) for (let z = -6; z > -L; z -= 24) {
@@ -68,7 +73,9 @@ export const buildPark = (scene: THREE.Scene, q: Record<string, unknown>) => {
 export const BEACH = { sand: "#ecd8a8", sea: "#4ab8d8", umbrellas: ["#e05a4a", "#f2c230", "#3a8ae0", "#4ab06a"], tower: true };
 export const buildBeach = (scene: THREE.Scene, q: Record<string, unknown>) => {
   const p = P(BEACH, q);
-  ground(scene, 500, 120, noisy("#d4bc88", p.sand, [50, 12], 4, 1, 24), 0, 10);
+  const sand = noisy("#d4bc88", p.sand, [50, 12], 4, 1, 24), tint = new THREE.Color(p.sand);
+  if (tint.g > tint.r * 1.15) sand.userData.grass = p.sand; // the set used as a green field (22/12)
+  ground(scene, 500, 120, sand, 0, 10);
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 400), new THREE.MeshStandardMaterial({ color: p.sea, roughness: 0.35 }));
   sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.05, -250); scene.add(sea);
   box(scene, [600, 0.08, 2.2], [0, 0.02, -50], matte("#f4f8f8", 0.6)); // foam where the waves land
