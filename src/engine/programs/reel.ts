@@ -117,6 +117,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
         // 23/12: a gesture grows out of the one before it instead of dropping the arms first
         const next = evalClip(c.clip, t), d = local - c.at, w = c.at > 0 && d < 6 ? 1 - ease("smooth", d / 6) : 0, tr = clips.get(c.clip).tracks;
         if (w > 0) for (const ch of Object.keys(next)) next[ch] = tr[ch][0].v === 0 ? next[ch] + (pose[ch] ?? 0) * w : next[ch] * (1 - w) + (pose[ch] ?? 0) * w;
+        if (c.clip === "rest") for (const ch of Object.keys(pose)) if (!(ch in next)) next[ch] = pose[ch] * w;   // rest lets go of everything, not only the arms' pitch
         Object.assign(pose, next);
       }
       // anticipation and follow-through on every gesture that starts inside the shot: the body gathers for 4 frames, stretches on the hit and settles; the head arrives late

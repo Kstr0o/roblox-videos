@@ -36,7 +36,7 @@ export const characterDef = z.object({
   outfit: z.object({
     torso,
     sleeves: z.object({ color: hex, length: z.number().min(0).max(1).optional(), cuff: hex.optional() }).strict().optional(),
-    legs: z.object({ color: hex, length: z.number().min(0).max(1).optional(), shoes: hex.optional() }).strict(),
+    legs: z.object({ color: hex, length: z.number().min(0).max(1).optional(), shoes: hex.optional(), /** no shoes: striped socks up the shin, [colour, stripes] (23/12) */ socks: z.tuple([hex, hex]).optional() }).strict(),
   }).strict(),
   /** 3D add-ons: cape (behind, colour = extraColor), tail, wings (bat wings), ghost (no legs, floats, sheet hem, see-through) */
   extras: z.array(z.enum(EXTRAS)).optional(),

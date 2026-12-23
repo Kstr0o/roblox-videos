@@ -25,7 +25,7 @@ export type TorsoPrint =
 export type Outfit = {
   torso: TorsoPrint;
   sleeves?: { color: string; length?: number; cuff?: string }; // length 0..1 of the arm covered (default 1); cuff = varsity-style striped cuff colour
-  legs: { color: string; length?: number; shoes?: string }; // length < 1 = shorts (rest is skin)
+  legs: { color: string; length?: number; shoes?: string; socks?: [string, string] }; // length < 1 = shorts (rest is skin)
 };
 
 const cache = new Map<string, THREE.Texture>();
@@ -203,6 +203,12 @@ export const legSide = (o: Outfit, skin: string) =>
     g.fillStyle = "rgba(20,8,24,0.25)"; g.fillRect(0, 256 * len - 10, 128, 1.4); g.fillRect(0, 9, 128, 1.4); if (len < 1) g.fillRect(0, 256 * len, 128, 5); // hem and waistband stitches
     if (len > 0.1) tailor(g, 128, 256, "leg", len);
     g.fillStyle = o.legs.shoes ?? "#0c0a0e"; g.fillRect(0, 256 * 0.9, 128, 256 * 0.1);
+    if (o.legs.socks) { // striped sock with a folded ribbed top
+      const [a, b] = o.legs.socks, y0 = 256 * 0.6; g.fillStyle = a; g.fillRect(0, y0, 128, 256 - y0);
+      g.fillStyle = b; for (let y = y0 + 20; y < 256; y += 24) g.fillRect(0, y, 128, 11);
+      g.fillStyle = a; g.fillRect(0, y0, 128, 13); g.fillStyle = "rgba(20,8,24,0.22)"; g.fillRect(0, y0 + 13, 128, 2); g.fillRect(0, y0 - 3, 128, 3);
+      for (let x = 3; x < 128; x += 7) g.fillRect(x, y0, 1.6, 13);
+    }
   });
 
 /**

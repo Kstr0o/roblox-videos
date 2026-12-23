@@ -320,3 +320,28 @@ What makes a power scene look expensive is not one effect but several at once, i
 | `spirit` | `espiritu("golem", x, z, color, appear)` | any giant of the library made of living energy; it rises out of the ground |
 
 Recipe: `look_=noche_de_poder(color)` + `contraluz` + `chispas` in every power shot; `poder` goes up a level on each number; `onda` lands with `SHAKE_HIT` and the `motionBlur` that `S()` sets. `beam` and `power` read best against a dark sky; by day keep `poder` for the peak only. Keep `stream` paths at 3 studs or more from the camera.
+
+## 11. Winter town, characters of light and shadow, full-body acting (23/12)
+
+Full example: `projects/sun-under-bed/make_story.py` (72 shots, helpers `sol`, `gente`, `night`, `ks`, `shake`, `w` at the top; copy them).
+
+**Sets** (looks `WINTER_NIGHT`, `WINTER_DAWN`, `NIGHT_ROOM`): `winterStreet` (street of cottages with lamps; `dark` 0 to 1 = windows out, `lampsOut` = how many lamps are off), `winterGarden` (one house seen from its garden, front wall at z -7.5, fence at z 22), `winterRoofs` (actors stand on a flat snowy roof, more roofs behind for crowds), `winterRoom` (attic bedroom: gap under the bed at x -1.6..6.6, y 0..1.9, z -7.4..-2.4; window at x -6.2, y 3.4..9.2, z -8; `lamp: false`, `sky`).
+Every wall, roof and floor uses `surface(kind, color, {zoom})` from `sets/kit.ts`: `rock`, `brick`, `cobble`, `plank`, `shingle`, `snow`, `metal`... with relief. Use it in new sets instead of flat colours.
+
+**Effects** (options above each one in `src/engine/vfx/night.ts`): keys take `f`, or `word` + `plus`, or `u` (0 to 1 of the shot).
+
+| vfx | What it does |
+|---|---|
+| `littleSun` | a ball of light with a face that hops, squashes, talks, grows and shrinks. `light` on snow: 2 to 6 (more burns the snow white); indoors 14 to 30 |
+| `longNight` | a giant window into a starry night with antlers, hands and a mouth; `keys` move body, head, eyes, arms. By day give it `haze` with the colour of the sky |
+| `nightHand` | only its hand, close to the camera (`pinch` 0 to 1) |
+| `shades` | a crowd of shadow creatures with lit eyes; `sink: [f0, f1]` sinks them, reversed makes them rise |
+| `lampLights`, `morning`, `nightClouds`, `inhale`, `snowfall`, `snowJump` | lamps that go out one by one, dawn sweeping the scene, clouds round a giant, air pulled into a mouth, snow, snow thrown off the roofs |
+
+**Clips that act with the whole body**: `throwUp`, `lookUnder` (hands and knees), `startle`, `freezing`, `yell`, `heroStance`, `lookUpAwe`, `shield`, `bangDoor`, `oneClap` (hands meet at frame 9), `clapHard`, `ovation`, `laughHard`, `carry` (put it after `walk` in the list). They wind up, hit and settle, so give them 20 frames or more.
+**A bare number in `clips` is a WORD of the script, not a frame**: `("throwUp", 0)` starts at word 0, so by shot 23 it ended long ago and the actor stands frozen. Use `at_frame(n)` for frame n of the shot, `W("...")` for a word, a negative number for "already doing it".
+
+**Crowds**: people keep their distance and differ in height; `y` puts them on a flat roof.
+**Music** (`meta.json`): `momentos` is a list of turns; `vuelve` brings the music back after `silencio`.
+
+Framing rules learnt here: the caption sits at 68 % of the height, so faces and small characters stay above it; a big glow never crosses a face; before the full render, watch a strip of frames per shot (every 7 to 9 frames), because a middle frame hides frozen gestures.

@@ -69,8 +69,8 @@ export class Avatar {
     hand.userData.kind = "skin";
     const legM = mat({ map: legSide(outfit, skin) }), legTop = mat({ color: outfit.legs.color }), sole = mat({ color: outfit.legs.shoes ?? "#0c0a0e" });
     legM.userData.kind = legTop.userData.kind = "denim";
-    const shoe = mat({ color: outfit.legs.shoes ?? "#1c1a22", roughness: 0.55 }), rubber = mat({ color: "#e8e4dc", roughness: 0.6 }); // a real shoe over the painted one (23/12)
-    shoe.userData.kind = rubber.userData.kind = "skin";
+    const socks = outfit.legs.socks, shoe = mat({ color: socks?.[0] ?? outfit.legs.shoes ?? "#1c1a22", roughness: socks ? 0.95 : 0.55 }), rubber = mat({ color: socks?.[1] ?? "#e8e4dc", roughness: socks ? 0.95 : 0.6 }); // a real shoe over the painted one (23/12)
+    shoe.userData.kind = rubber.userData.kind = socks ? "denim" : "skin";
     for (const s of ["L", "R"] as const) {
       const sx = s === "L" ? 1 : -1;
       // shoulder pivot at the top corner of the torso; the arm box hangs outside it
@@ -86,7 +86,7 @@ export class Avatar {
       this.hip[s].add(leg);
       const upper = shadow(new THREE.Mesh(SHOE, shoe)), base = shadow(new THREE.Mesh(SOLE, rubber)), lace = new THREE.Mesh(LACE, rubber);
       upper.position.set(0, -1.77, 0.05); base.position.set(0, -1.945, 0.06); this.hip[s].add(upper, base);
-      for (const z of [0.3, 0.44]) { const l = lace.clone(); l.position.set(0, -1.565, z); this.hip[s].add(l); }
+      if (!socks) for (const z of [0.3, 0.44]) { const l = lace.clone(); l.position.set(0, -1.565, z); this.hip[s].add(l); }
       this.lean.add(this.hip[s]);
     }
 

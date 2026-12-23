@@ -46,6 +46,8 @@ export type CrowdSpec = {
   slope?: [number, number];
   /** height of a flat floor (a roof, a deck), without the rows of `slope` (23/12) */
   y?: number;
+  /** people pop up from below the floor, one by one, between these two frames (climbing out onto a roof) */
+  rise?: [number, number];
   /** shirt colours instead of the palette's */
   shirts?: string[];
 };
@@ -120,6 +122,11 @@ export const buildCrowd = (spec: CrowdSpec) => {
     im.setMatrixAt(i, out.multiplyMatrices(base, local));
   };
   const wrap = (v: number, lo: number, span: number) => lo + ((((v - lo) % span) + span) % span);
+  const climb = (i: number, f: number) => {
+    if (!spec.rise) return 0;
+    const [a, b] = spec.rise, t = Math.min(1, Math.max(0, (f - a - hash01(i, seed + 9) * Math.max(0, b - a - 12)) / 12)), k = t - 1; // small overshoot, then the feet land
+    return -6.2 * (k * k * k * 2.2 + k * k * 1.2);
+  };
   const update = (f: number) => {
     for (const w of who) {
       let up = 0, upR = 0, bob = 0, swing = 0, x = w.x, z = w.z, yaw = w.yaw;
@@ -141,7 +148,7 @@ export const buildCrowd = (spec: CrowdSpec) => {
       const rows = Math.max(1, Math.round(D / 3)), row = Math.min(rows - 1, Math.floor(((z1 - z) / D) * rows));
       const gy = spec.slope ? spec.slope[0] + (spec.slope[1] - spec.slope[0]) * (rows > 1 ? row / (rows - 1) : 0) : 0;
       if (spec.slope) z = z1 - (row + 0.5) * (D / rows);   // snap to the step
-      base.makeRotationY(yaw).setPosition(x, bob + gy + (spec.y ?? 0), z); base.scale(size.setScalar(0.86 + 0.24 * hash01(w.i, seed + 5)));
+      base.makeRotationY(yaw).setPosition(x, bob + gy + (spec.y ?? 0) - climb(w.i, f), z); base.scale(size.setScalar(0.86 + 0.24 * hash01(w.i, seed + 5)));
       if (w.walking && spec.run) base.multiply(tilt.makeRotationX(0.42)); // lean into the run
       put(legL, w.i, 0.5, 2, 0, -swing); put(legR, w.i, -0.5, 2, 0, swing);
       put(torso, w.i, 0, 3, 0); put(hair, w.i, 0, 4.72, 0);

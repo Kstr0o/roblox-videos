@@ -21,6 +21,14 @@ ROOFS = [(-20, -5, 13, 11, -1.6), (19, -8, 12, 11, -0.8), (-11, -24, 13, 10, -2.
 w = lambda i, plus=0, **kw: {"word": i, "plus": plus, **kw}
 
 
+_S = S
+def S(*a, **k):
+    """inside the house Pip wears no shoes: that is why the sun can see the socks"""
+    if k.get("set") == "winterRoom":
+        for q in a[2]:
+            if q["character"] == "pip":
+                q["character"] = "pip_socks"
+    return _S(*a, **k)
 def sol(keys, faces="smile", talk=None, **kw):
     """the little sun: keys [(frame or {"word"}, pos, size, extras)]; faces: one name or [(word, name)] after the first name"""
     ks = []
@@ -46,6 +54,7 @@ def gente(n, which, seed=1, cheer=0.0, mood="worried", facing=0, **kw):
 TECHOS = [[x, y + 0.2, z, a, d] for x, z, a, d, y in ROOFS] + [[0, 0.1, -5.6, 17, 3.5]]
 BED = (2.5, 0.86, -4.2)     # under the bed, at the front
 DEEP = (2.6, 0.8, -5.4)     # under the bed, against the wall
+vaho = lambda *at, **kw: {"type": "breath", "at": [list(q) for q in at], **kw}
 night = lambda keys, **kw: {"type": "longNight", "keys": keys, **kw}
 shake = lambda f0, f1, a=0.5: {"f0": f0, "f1": f1, "ampDeg": [a * 0.6, a], "mode": "alt", "decay": 0.9}
 ks = lambda *k: {"keys": [dict(zip(("f", "pos", "target", "ease"), q)) if not isinstance(q[0], dict) else {**q[0], **dict(zip(("pos", "target", "ease"), q[1:]))} for q in k]}
@@ -66,7 +75,7 @@ S("02_him", "to get him", [], cam((1.4, 1.0, 0.8), (2.4, 0.5, -4.4), (1.6, 0.95,
 
 # ================================================================== how he came
 c = W("He came in")
-S("03_window", c, [A("pip", 0.2, -0.9, -112, "eyesClosedTalk", clips=[("startle", W("window last night"))], faces=[(W("my window"), "hollowShock")])],
+S("03_window", c, [A("pip", -0.3, -0.9, -112, "eyesClosedTalk", clips=[("startle", W("window last night"))], faces=[(W("my window"), "hollowShock")])],
   cam((-0.6, 4.6, 11.4), (-2.7, 4.3, -5), (-0.8, 4.2, 10.2), (-2.5, 3.6, -5), 54),
   vfx=[sol([(0, (-11, 17, -34), 0.7), (w(W("window last night"), 2), (-6.2, 6.2, -7.6), 0.72, {"ease": "easeInQuad"}), (w(W("window last night"), 14), (-5.0, 0.72, -2.4), 0.72, {"ease": "easeInQuad"}), (w(W("window last night"), 28), (-3.6, 0.72, -0.6), 0.72, {"hop": 2.2})], ["shock"], shadow=True, light=30, squash=[]),
        chispas("#ffb050", (-3, 3, -2), (10, 7, 9), 60)], sfx=[{"type": "whoosh_air", "at": 0}, {"type": "bell_pop", "word": W("last night")}], punch=[W("window last night")], **ROOM)
@@ -75,7 +84,7 @@ S("04_size", c, [], cam((-1.4, 1.9, 7.4), (-1.5, 0.6, 0.8), (-1.3, 1.6, 6.4), (-
   vfx=[sol([(0, (-3.4, 0.72, -0.2), 0.72, {"tilt": 40}), (11, (-2.2, 0.72, 0.6), 0.72, {"hop": 1.6, "tilt": -10}), (21, (-1.4, 0.72, 0.9), 0.72, {"hop": 0.8, "tilt": 0}), (29, (-1.2, 0.72, 1.0), 0.72, {"hop": 0.25})], ["shock", (W("of a basketball"), "smile")], shadow=True, squash=[11, 21])],
   sfx=[{"type": "extra/pop", "at": 11}, {"type": "pop_soft", "at": 21}], **ROOM)
 c = W("You can't be here")
-S("05_cant", c, [A("pip", 0, 0, 0, "hollowShock", talk=True, clips=[("startle", -20)])], close(0, 0, -0.9, plano="contrapicado"),
+S("05_cant", c, [A("pip", 0, 0, 0, "hollowShock", talk=True, clips=[("startle", at_frame(0)), ("shrugOut", W("be here")), ("rest", W("I said"))])], close(0, 0, -0.9, plano="contrapicado"),
   vfx=[{"type": "backlight", "color": "#ffb050", "intensity": 1.2}, chispas("#ffb050", (0, 3, 2), (10, 6, 6), 30)], **ROOM)
 c = W("You're the sun")
 S("06_sun", c, [A("pip", 2.0, -0.4, -58, "worried", talk=True, clips=[("pointYou", -2)])], cam((0.2, 3.6, 12.4), (0.4, 2.4, 0), (0.3, 3.4, 11.2), (0.4, 2.4, 0), 42),
@@ -84,8 +93,8 @@ c = W("He looked around")
 S("07_looks", c, [], cam((-1.9, 1.6, 7.0), (-2.0, 0.45, 1.0), (-1.9, 1.4, 6.2), (-2.0, 0.42, 1.0), 34),
   vfx=[sol([(0, (-2.0, 0.76, 1.0), 0.76, {"turn": -30}), (12, (-2.0, 0.76, 1.0), 0.76, {"turn": -34}), (20, (-2.0, 0.76, 1.0), 0.76, {"turn": 32}), (40, (-2.0, 0.76, 1.0), 0.76, {"turn": 30, "nod": -6})], ["small"], shadow=True, looks=[{"f": 0, "v": [-1, 0]}, {"f": 16, "v": [1, 0]}, {"f": 28, "v": [1, -0.8]}])], **ROOM)
 c = W("Nice socks")
-S("08_socks", c, [A("pip", 1.3, -0.4, -40, "deadpan")], cam((-3.2, 1.7, 8.0), (-0.5, 0.75, 0.6), (-2.8, 1.5, 7.2), (-0.3, 0.7, 0.6), 38),
-  vfx=[sol([(0, (-1.6, 0.76, 1.2), 0.76, {"turn": 26}), (30, (-1.4, 0.76, 1.2), 0.76, {"turn": 22})], ["deadpan", (W("he said", 0), "smirk")], talk=[c, c + 1], shadow=True, looks=[{"f": 0, "v": [0.9, 0.7]}])], punch=[W("socks")], **ROOM)
+S("08_socks", c, [A("pip", 1.0, 0.2, -14, "deadpan")], cam((-0.5, 1.2, 10.4), (-0.15, 1.0, 0.6), (-0.4, 1.1, 9.2), (-0.1, 0.95, 0.6), 44),
+  vfx=[sol([(0, (-1.5, 0.76, 0.6), 0.76, {"turn": 34}), (30, (-1.4, 0.76, 0.6), 0.76, {"turn": 24})], ["deadpan", (W("he said", 0), "smirk")], talk=[c, c + 1], shadow=True, light=13, looks=[{"f": 0, "v": [0.9, 0.7]}])], punch=[W("socks")], **ROOM)
 c = W("Then he rolled")
 S("09_rolls", c, [A("pip", -1.3, 0.2, 144, "blank", clips=[("lookUnder", at_frame(14))])], cam((1.6, 1.3, 7.6), (1.4, 1.1, -3), (1.8, 1.1, 6.4), (1.7, 0.95, -4), 44),
   vfx=[sol([(0, (-1.4, 0.76, 0.8), 0.76, {"tilt": 0}), (4, (-1.6, 0.76, 0.9), 0.76, {"tilt": 25}), (24, (1.9, 0.76, -3.4), 0.76, {"tilt": -560, "ease": "easeInOutSine"}), (32, DEEP, 0.74, {"tilt": -720})], ["squeeze", ((26,), "small")], shadow=True)], sfx=[{"type": "whoosh_short", "at": 4}, {"type": "pop_soft", "at": 27}], **ROOM)
@@ -101,7 +110,7 @@ c = W("the things that live")
 S("12_eyes", c, [], cam((0.2, 3.4, 21), (0, 3.0, 10), (0.1, 3.2, 17.5), (0, 3.0, 10), 40),
   vfx=[{"type": "shades", "count": 120, "area": [-13, -6, 13, 12.6], "look": [0, 3, 40], "gap": 1.0, "tiltWord": W("don't go home")}, nieve()], punch=[W("don't go home")], **GARDEN)
 c = W("By breakfast")
-S("13_three", c, [], cam((-3, 14, -4.6), (0, 0, 14), (-1, 17, -4.8), (0, 0, 15), 54), vfx=[{"type": "shades", "count": 300, "area": [-16, -3, 16, 38], "look": [0, 12, -8], "free": [[1.4, -6, 4.6, 24]]}, nieve(centre=[0, 10, 10])],
+S("13_three", c, [], {"fov": 54, **ks((0, (-2.6, 5.6, -3.4), (0.4, 4.0, 14)), ({"u": 0.62}, (-1, 17.5, -4.8), (0, 0, 14.5), "easeInOutSine"), ({"u": 1}, (-0.6, 18.4, -4.9), (0, 0, 15.5)))}, vfx=[{"type": "shades", "count": 300, "area": [-16, -3, 16, 38], "look": [0, 12, -8], "free": [[1.4, -6, 4.6, 24]]}, nieve(centre=[0, 10, 10])],
   sound="hit", **{**GARDEN, "setParams": {"view": 3.14, "moon": [200, 330, 900]}})
 hud("three hundred", "in our garden", "300", HUD_DANGER, 1.5)
 c = W("staring at my window")
@@ -120,7 +129,7 @@ S("17_nana", c, [A("nana", 1.5, -0.5, -30, "worried", talk=[W("that's the bad"),
 # ================================================================== he won't go up
 c = W("Please go up")
 S("18_please", c, [A("pip", 2.7, 0.7, 184, "puppyEyes", talk=[c, c + 2], clips=[("lookUnder", -24)])], cam((1.6, 0.95, -7.5), (1.95, 0.62, -3), (1.7, 0.9, -7.3), (1.95, 0.62, -3), 56),
-  vfx=[sol([(0, (1.35, 0.55, -4.7), 0.52, {"turn": 0}), ({"u": 1}, (1.35, 0.55, -4.7), 0.52, {"turn": 14})], ["sad"], shadow=True, looks=[{"f": 0, "v": [0.7, 0.6]}], light=16)], **DARKROOM)
+  vfx=[sol([(0, (1.35, 0.55, -4.7), 0.52, {"turn": 0}), ({"u": 1}, (1.35, 0.55, -4.7), 0.52, {"turn": 14})], ["sad"], shadow=True, looks=[{"f": 0, "v": [0.7, 0.6]}], light=9, rays=0.12)], **DARKROOM)
 c = W("He only asked me")
 S("19_asks", c, [], cam((2.0, 0.95, 1.2), (2.5, 0.42, -4.6), (2.2, 0.9, 0.2), (2.5, 0.42, -4.6), 34),
   vfx=[sol([(0, DEEP, 0.7), (w(W("Is anybody awake")), DEEP, 0.7), (w(W("Is anybody awake"), 8), (2.4, 0.76, -4.6), 0.72)], ["small", (W("Is anybody awake"), "sad")], talk=[W("Is anybody awake"), W("awake") ], shadow=True, looks=[{"f": 0, "v": [-0.7, 0.4]}, {"word": W("Is anybody awake"), "v": [0, -0.3]}])], **DARKROOM)
@@ -133,7 +142,7 @@ S("21_wall", c, [], cam((1.4, 1.0, 0.6), (2.6, 0.5, -5), (1.2, 1.05, 1.6), (2.5,
 # ================================================================== the throw
 c = W("So I carried him")
 S("22_carry", c, [A("pip", 0, 0, 0, "grittedAngry", clips=[("carry", -10), ("walk", -6)], path=[{"u": 0, "pos": [2.6, -2.6]}, {"u": 1, "pos": [0, 2.6]}])], cam((-3.8, 3.6, 13), (0.6, 3.4, 0), (-3.0, 3.4, 12), (0.2, 3.4, 2), 44),
-  vfx=[{**sol([(0, (0, 3.25, 1.75), 0.74)], ["worried"], light=8), "follow": 0}, nieve()], sound="whoosh", **ROOF)
+  vfx=[{**sol([(0, (0, 3.25, 1.75), 0.74)], ["worried"], light=6, rays=0.22), "follow": 0}, nieve()], sound="whoosh", **ROOF)
 c = W("and I threw him")
 T = 14
 S("23_throw", c, [A("pip", 0, 2, 12, "grittedAngry", clips=[("throwUp", at_frame(0)), ("lookUpAwe", at_frame(40))], faces=[(W("as hard as"), "scream"), (W("I could"), "bigHappy")])], {"fov": 50, **ks((0, (3.0, 1.6, 11.5), (0, 3.2, 1)), (12, (2.8, 1.4, 11), (0, 3.4, 1)), (26, (2.6, 1.4, 12.0), (0, 6.6, 0), "easeOutQuad"), ({"u": 1}, (2.5, 1.4, 12.2), (0, 7.0, 0))), "shake": [shake(13, 25, 0.9)]},
@@ -148,8 +157,8 @@ S("25_sky", c, [], {"fov": 60, **ks((0, (0, 3, 24), (0, 14, -30)), ({"u": 1}, (0
 hud("ninety-three million", "to the sky", "93,000,000 miles", HUD_DANGER, 1.8)
 c = W("I was a little")
 S("26_short", c, [A("pip", -1.5, 0.4, 6, "hollowShock", faces=[(W("bit short"), "deadpan")])], cam((0.4, 3.4, 12.8), (0.3, 2.7, 0), (0.4, 3.3, 12.2), (0.3, 2.6, 0), 44),
-  vfx=[sol([(0, (2.0, 15, 1.6), 0.8), (w(W("bit short"), 2), (1.9, 0.45, 1.8), 0.78, {"ease": "easeInQuad"})], ["shock", (W("bit short"), "squeeze")], squashWords=[W("bit short") + 1]),
-       {"type": "snowJump", "atWord": W("bit short"), "roofs": [[1.9, 0.1, 1.8, 2.2, 2.0]], "count": 40, "power": 0.45, "dustGain": 0.4}, nieve()], sfx=[{"type": "hit", "word": W("bit short")}], **ROOF)
+  vfx=[sol([(0, (2.0, 15, 1.6), 0.8), (w(W("bit short"), 2), (1.9, 0.45, 1.8), 0.78, {"ease": "easeInQuad"})], ["shock", (W("bit short"), "squeeze")], squashWords=[W("bit short") + 1], light=5, rays=0.5),
+       {"type": "snowJump", "atWord": W("bit short"), "roofs": [[1.9, 0.1, 1.8, 2.2, 2.0]], "count": 40, "power": 0.45, "dustGain": 0.35}, nieve()], sfx=[{"type": "hit", "word": W("bit short")}], **ROOF)
 c = W("Good arm")
 S("27_arm", c, [], cam((2.6, 1.7, 7.6), (2.4, 0.3, 1.8), (2.5, 1.6, 7.0), (2.4, 0.3, 1.8), 34), vfx=[sol([(0, (2.4, 0.5, 1.8), 0.78, {"tilt": 16})], ["deadpan", (c + 2, "smirk")], talk=[c, c + 1], light=4), nieve()], punch=[c + 1], **ROOF)
 
@@ -165,16 +174,17 @@ c = W("Now he was as big")
 S("30_car", c, [A("pip", -2.7, 1.8, 60, "bigHappy", clips=[("armsUp", W("a car"))])], cam((-5.0, 2.6, 15.5), (0.4, 3.2, -1), (-3.8, 2.4, 14.4), (0.6, 3.2, -1), 52),
   vfx=[sol([(0, (2.4, 3.2, -1.6), 2.6), (8, (2.4, 3.9, -1.8), 3.4, {"ease": "backOut"})], ["happy", (W("a car"), "laugh")], light=3, rays=0.45, squash=[8]), nieve()], sfx=[{"type": "riser_burst", "at": 0, "gain": -6}], **ROOF)
 c = W("and you could see us")
-S("31_world", c, [], cam((-26, 40, 96), (0, 10, -20), (-34, 52, 128), (0, 14, -20), 48), vfx=[sol([(0, (0, 8, -2), 4.2), ({"u": 1}, (0, 9, -2), 5.4)], ["laugh"], light=8, rays=1.4), haz(0, -2, "#ffb050", start=0), nieve(box=[150, 90, 150], centre=[-20, 40, 40], count=900, size=0.25)], sound="whoosh", **ROOF)
+S("31_world", c, [], {"fov": 48, **ks((0, (5, 7, 30), (0, 8, -2)), ({"u": 0.2}, (3, 9, 36), (0, 8, -2), "easeInQuad"), ({"u": 0.8}, (-30, 88, 150), (0, 6, -22), "easeInOutSine"), ({"u": 1}, (-34, 98, 162), (0, 6, -22), "easeOutQuad"))}, vfx=[sol([(0, (0, 8, -2), 4.2), ({"u": 1}, (0, 9, -2), 6.5)], ["laugh"], light=8, rays=1.3), nieve(box=[150, 90, 150], centre=[-20, 40, 40], count=900, size=0.25)], sound="whoosh", **ROOF)
 c = W("That was a mistake")
 S("32_mistake", c, [A("pip", -2.3, 1.6, 12, "blank", faces=[(W("mistake"), "hollowShock")])], cam((0, 3.8, 16.4), (0, 3.2, 0), (0, 3.8, 15.8), (0, 3.2, 0), 46), vfx=[sol([(0, (2.6, 3.7, -1.2), 3.0, {"power": 1}), (10, (2.6, 3.7, -1.2), 3.0, {"power": 1}), (13, (2.6, 3.7, -1.2), 2.9, {"power": 0.55}), (17, (2.6, 3.7, -1.2), 2.9, {"power": 0.9}), (21, (2.6, 3.6, -1.2), 2.6, {"power": 0.6})], ["smile", (W("mistake"), "shock")], light=2.5), nieve()], sound="hit", **ROOF)
 
 # ================================================================== the Long Night
 c = W("Then every streetlight")
 L1 = W("one by one")
-S("33_lights", c, [], cam((-3.0, 4.4, 15), (1.4, 5.4, -30), (-2.2, 4.2, 12.6), (1.0, 5.4, -30), 46),
-  vfx=[{"type": "lampLights", "lamps": [{"pos": [-7.5, 0, 1], "offWord": L1 + 2}, {"pos": [7.5, 0, -12], "offWord": L1 + 1}, {"pos": [-7.5, 0, -25], "offWord": L1}, {"pos": [7.5, 0, -38], "offWord": c + 3, "light": 0}, {"pos": [-7.5, 0, -51], "offWord": c + 2, "light": 0}]}, nieve()],
-  setParams={"lamps": False, "moon": None, "dark": 0.55}, sfx=[{"type": "click", "word": c + 2}, {"type": "click", "word": c + 3}, {"type": "click", "word": L1}, {"type": "click", "word": L1 + 1}, {"type": "click", "word": L1 + 2}], **STREET)
+S("33_lights", c, [], cam((0.6, 6.0, 29), (0, 8.2, -30), (0.2, 5.6, 25), (0, 8.2, -30), 54),
+  vfx=[{"type": "lampLights", "halo": 1.5, "lamps": [{"pos": [-7.5, 0, 1], "offWord": L1 + 2, "light": 70}, {"pos": [7.5, 0, -12], "offWord": L1 + 1, "light": 60}, {"pos": [-7.5, 0, -25], "offWord": L1, "light": 60}, {"pos": [7.5, 0, -38], "offWord": c + 3, "light": 40}, {"pos": [-7.5, 0, -51], "offWord": c + 2, "light": 0}]}, nieve()],
+  look_={"lights": {"hemi": {"sky": "#5f80d0", "ground": "#28345c", "intensity": 0.42}, "key": {"color": "#a8c0ff", "intensity": 0.9, "from": [-0.62, 0.72, -0.42], "shadow": True}}},
+  setParams={"lamps": False, "moon": None, "dark": 0.8}, sfx=[{"type": "click", "word": c + 2}, {"type": "click", "word": c + 3}, {"type": "click", "word": L1}, {"type": "click", "word": L1 + 1}, {"type": "click", "word": L1 + 2}], **STREET)
 c = W("I finally saw")
 S("34_saw", c, [A("pip", 0, 1, 0, "worried", clips=[("lookUpAwe", at_frame(2))], faces=[(W("the big one"), "hollowShock")])], cam((1.4, 2.4, 9.4), (0, 4.2, 0), (1.0, 2.0, 7.4), (0, 4.6, 0), 42), vfx=[sol([(0, (3.0, 3.0, -3), 1.8), ({"u": 1}, (1.8, 1.4, -1.4), 0.9)], ["shock"], light=4), nieve(up=26, rise=7)], sfx=[{"type": "riser_fear", "at": 0, "gain": -6}], **ROOFX)
 c = W("The Long Night")
@@ -189,24 +199,24 @@ S("37_pinch", c, [], {"fov": 42, **ks((0, (-0.5, 5.6, 5), (6.6, 9.6, -12)), ({"u
   vfx=[{"type": "lampLights", "lamps": [{"pos": [7.5, 0, -12], "offWord": q + 1}, {"pos": [-7.5, 0, -25], "off": -30, "light": 0}]}, {"type": "nightHand", "size": 1.9, "keys": [{"f": 0, "pos": [7.5, 20, -12], "pinch": 0.05}, {"word": q, "plus": -6, "pos": [7.5, 9.4, -12], "pinch": 0.15}, {"word": q + 1, "pos": [7.5, 8.2, -12], "pinch": 1, "ease": "easeInQuad"}, {"word": q + 1, "plus": 8, "pos": [7.5, 8.3, -12], "pinch": 1}, {"word": q + 1, "plus": 24, "pos": [7.5, 14, -12], "pinch": 0.8}]}, nieve()],
   setParams={"lamps": False, "moon": None, "dark": 0.4}, sfx=[{"type": "extra/hiss", "word": q + 1, "gain": -4}, {"type": "click", "word": q + 1}], **STREET)
 c = W("It wanted to blow")
-S("38_candle", c, [A("pip", -2.0, 0.4, 180, "grittedAngry", clips=[("shield", W("like a birthday"))])], cam((2.2, 2.4, 15), (0.2, 6.6, -10), (1.9, 2.2, 14), (0.2, 7.2, -10), 56),
-  vfx=[sol([(0, (1.6, 1.0, 2.6), 0.9), (w(W("blow him out"), 0), (1.6, 1.0, 2.6), 0.9, {"power": 1}), (w(W("birthday candle"), 0), (1.8, 0.9, 3.0), 0.75, {"power": 0.45, "tilt": -16, "shake": 0.08}), ({"u": 1}, (1.8, 0.9, 3.0), 0.75, {"power": 0.7, "tilt": -10})], ["shock"], light=6, face=[2, 2, 14]),
-       night([{"f": 0, "pos": [0, -32, -58], "scale": 0.62, "lean": 24, "head": 22, "R": [-24, 50, 26], "L": [24, 50, 26], "mouth": 0}, {"word": W("blow him out"), "mouth": 0.1}, {"word": W("birthday candle"), "pos": [0, -34, -52], "lean": 29, "head": 14, "mouth": 0.42}]), nieve(wind=[2, 7])], sfx=[{"type": "whoosh_air", "word": W("birthday candle")}], **ROOFX)
+S("38_candle", c, [A("pip", -2.0, 0.4, 180, "grittedAngry", clips=[("shield", W("like a birthday"))])], cam((2.2, 3.6, 15), (0.2, 3.0, -10), (1.9, 3.4, 14), (0.2, 3.5, -10), 56),
+  vfx=[sol([(0, (1.9, 1.0, -3.6), 1.0), (w(W("blow him out"), 0), (1.9, 1.0, -3.6), 1.0, {"power": 1}), (w(W("birthday candle"), 0), (2.1, 0.9, -3.2), 0.85, {"power": 0.45, "tilt": -16, "shake": 0.08}), ({"u": 1}, (2.1, 0.9, -3.2), 0.85, {"power": 0.7, "tilt": -10})], ["shock"], light=6, face=[2, 2, 14]),
+       night([{"f": 0, "pos": [0, -34, -58], "scale": 0.62, "lean": 24, "head": 22, "R": [-24, 50, 26], "L": [24, 50, 26], "mouth": 0}, {"word": W("blow him out"), "mouth": 0.1}, {"word": W("birthday candle"), "pos": [0, -36, -52], "lean": 29, "head": 14, "mouth": 0.42}]), nieve(wind=[2, 7])], sfx=[{"type": "whoosh_air", "word": W("birthday candle")}], **ROOFX)
 
 # ================================================================== why
 c = W("Why won't you")
-S("39_why", c, [A("pip", 0, 0, 24, "angryTalk", talk=[c, W("I yelled") - 1], clips=[("yell", at_frame(0))])], close(0, 0, 0.8, plano="tres_cuartos", dist=9), vfx=[contraluz("#6a8cff", 1.6), nieve()], punch=[W("go home", 1)], **ROOFX)
+S("39_why", c, [A("pip", 0, 0, 24, "grittedAngry", faces=[(c + 1, "scream"), (c + 2, "grittedAngry"), (W("go home", 1), "scream"), (W("I yelled"), "worried")], clips=[("yell", at_frame(0)), ("yell", W("go home", 1))])], close(0, 0, 0.8, plano="tres_cuartos", dist=9), vfx=[contraluz("#6a8cff", 1.6), vaho((0.4, 3.65, 1.0), every=22), nieve()], punch=[W("go home", 1)], **ROOFX)
 c = W("He got very small")
 S("40_small", c, [A("pip", -1.4, 0, 56, "angryFrown", faces=[(W("small again"), "worried")])], cam((2.0, 3.4, 12.8), (0, 1.8, 0.6), (1.7, 2.6, 11.4), (0.2, 0.95, 0.8), 42),
   vfx=[sol([(0, (1.5, 1.0, 1.2), 0.95), (8, (1.5, 1.0, 1.2), 0.95), (w(W("small again"), 12), (1.4, 0.42, 1.3), 0.42)], ["sad"], light=5, looks=[{"f": 0, "v": [0, 0.9]}]), nieve()], sfx=[{"type": "pop_soft", "word": W("small again")}], **ROOFX)
 c = W("You know when")
-S("41_pictures", c, [], cam((1.5, 1.1, 5.8), (1.4, 0.3, 1.3), (1.45, 1.0, 5.0), (1.4, 0.3, 1.3), 34), vfx=[sol([(0, (1.4, 0.42, 1.3), 0.42, {"tilt": 6})], ["small"], talk=[c, W("he said", 2) - 1], light=6, looks=[{"f": 0, "v": [0, 0.7]}, {"word": W("pictures of me"), "v": [0, 0]}]), nieve()], **ROOFX)
+S("41_pictures", c, [], cam((1.5, 1.1, 5.8), (1.4, 0.3, 1.3), (1.45, 1.0, 5.0), (1.4, 0.3, 1.3), 34), vfx=[sol([(0, (1.4, 0.42, 1.3), 0.42, {"tilt": 6, "turn": -14}), (22, (1.4, 0.42, 1.3), 0.42, {"tilt": -4, "turn": -18}), (w(W("pictures of me"), 0), (1.4, 0.42, 1.3), 0.42, {"tilt": 0, "turn": 0}), (w(W("pictures of me"), 7), (1.4, 0.42, 1.3), 0.46, {"tilt": 9, "hop": 0.12}), ({"u": 1}, (1.4, 0.42, 1.3), 0.41, {"tilt": -5, "nod": 8})], ["small"], talk=[c, W("he said", 2) - 1], light=6, looks=[{"f": 0, "v": [0, 0.7]}, {"word": W("pictures of me"), "v": [0, 0]}]), nieve()], **ROOFX)
 c = W("When I'm leaving")
 SUNSET = dict(set="beach", lookName="GOLDEN_HOUR")
 gold = [{"palette": "fire", "count": 46, "area": [-17, -34, 17, -18], "facing": 180, "cheer": 0.0, "seed": 4, "mood": "calm", "shirts": ["#e8604a", "#f2c230", "#4ab0b8", "#f2ead8", "#8a5ab0"]}]
 S("42_leaving", c, [], cam((-2, 9.5, -4), (0, 9.4, -100), (-1.2, 9.0, -8), (0, 8.4, -100), 46), vfx=[sol([(0, (0, 15, -190), 21), ({"u": 1}, (0, 10, -190), 21)], ["sleepy"], light=0.0001, rays=0.5)], crowds=[{**gold[0], "area": [-15, -41, 15, -24], "count": 40}], sfx=[{"type": "camera_shutter", "at": 3}, {"type": "camera_shutter", "at": 16, "gain": -4}], **{**SUNSET, "setParams": {"umbrellas": []}})
 c = W("They sit on")
-S("43_clap", c, [A("anna", -1.7, -36, 176, "happyArcs", clips=[("sitFloor", -10), ("clapHard", W("they clap"))]), A("tom", 1.7, -36.4, 184, "happyArcs", clips=[("sitFloor", -10), ("clapHard", W("they clap") + 1)])], cam((0, 5.5, -49), (0, 2.6, -30), (0, 2.2, -47), (0, 1.5, -34), 46),
+S("43_clap", c, [A("anna", -1.7, -36, 176, "happyArcs", clips=[("sitFloor", -10), ("clapLoop", W("they clap"))]), A("tom", 1.7, -36.4, 184, "happyArcs", clips=[("sitFloor", -10), ("clapLoop", W("they clap") + 1)])], cam((0, 5.5, -49), (0, 2.6, -30), (0, 2.2, -47), (0, 1.5, -34), 46),
   vfx=[chispas("#ffc060", (0, 4, -40), (16, 8, 10), 40)], crowds=[{**gold[0], "area": [-16, -31, 16, -20], "count": 48, "cheer": 0.45, "mood": "cheer"}], sfx=[{"type": "crowd_cheer", "word": W("they clap"), "dur": 1.4, "gain": -4}], lookName="GOLDEN_HOUR", set="beach", setParams={"umbrellas": []}, look_={"lights": {"hemi": {"sky": "#ffd0a0", "ground": "#a87850", "intensity": 1.3}, "key": {"color": "#ffb060", "intensity": 3.4, "from": [0.1, 0.3, -1], "shadow": True}}}, shadow={"focus": [0, 0, -32], "extent": 40})
 c = W("He looked at me")
 S("44_looked", c, [], cam((1.3, 0.95, 5.0), (1.4, 0.3, 1.3), (1.35, 0.9, 4.4), (1.4, 0.3, 1.3), 32), vfx=[sol([(0, (1.4, 0.42, 1.3), 0.42)], ["small", (c + 2, "sad")], light=6, looks=[{"f": 0, "v": [0.8, 0.8]}, {"word": c + 2, "v": [0, -0.4]}]), nieve()], **ROOFX)
@@ -217,7 +227,7 @@ S("45_nobody", c, [], cam((0, 5.4, 2), (0, 6, -100), (0, 6.6, 8), (0, 6, -100), 
 
 # ================================================================== everybody up
 c = W("I looked at Poppy")
-S("46_look", c, [A("pip", -1.4, 1.4, 40, "worried", faces=[(c + 2, "grittedAngry")]), A("poppy", 2.3, -1.6, -24, "blank", scale=KID, clips=[("freezing", -9)])], cam((-3.0, 4.2, 12.4), (0.6, 2.9, 0), (-2.4, 4.0, 11.2), (0.7, 2.9, -0.4), 42), vfx=[nieve()], **ROOF)
+S("46_look", c, [A("pip", -1.4, 1.4, 40, "worried", faces=[(c + 2, "grittedAngry")]), A("poppy", 2.3, -1.6, -24, "blank", scale=KID, clips=[("freezing", -9)])], cam((-3.0, 4.2, 12.4), (0.6, 2.9, 0), (-2.4, 4.0, 11.2), (0.7, 2.9, -0.4), 42), vfx=[vaho((-0.9, 3.65, 2.1), (2.1, 2.5, -1.0)), nieve()], **ROOF)
 c = W("And I ran")
 S("47_ran", c, [A("pip", 0, 0, None, "grittedAngry", clips=[("runLeaning", -8)], path=[{"u": 0, "pos": [-0.6, -14]}, {"u": 1, "pos": [0.6, -1]}])], {"fov": 50, **ks((0, (-3.2, 1.6, 2), (0, 3, -14)), ({"u": 1}, (-2.0, 1.6, 9), (0.4, 3, -2)))}, vfx=[nieve(wind=[-3, -8])], sound="whoosh", **STREET)
 c = W("I rang every")
@@ -226,29 +236,29 @@ c = W("doorbell in town")
 S("49_doors", c, [A("pip", 0, 0, None, "scream", clips=[("runLeaning", -8)], path=[{"u": 0, "pos": [4.6, -16]}, {"u": 1, "pos": [-3.4, -3]}])], cam((-4.6, 5.8, 13), (0.6, 4.6, -16), (-4.2, 5.4, 11.8), (0.6, 4.4, -14), 50), vfx=[nieve()], sfx=[{"type": "bell_pop", "at": 0}, {"type": "bell_pop", "word": W("in town", 0), "gain": -3}], **{**STREET, "setParams": {"dark": 0}})
 c = W("Four hundred people climbed")
 ALL = range(9)
-S("50_climb", c, [], cam((-3, 5.5, -3), (0, -2.5, -34), (4, 9.5, -2), (0, -4, -36), 54), vfx=[nieve(box=[90, 40, 80], centre=[0, 12, -15], count=1500)], crowds=gente(26, ALL), sound="whoosh", **ROOFX)
+S("50_climb", c, [], cam((-3, 6.0, -8.4), (0, -2.0, -36), (3.4, 10.5, -8.4), (0, -4, -38), 56), vfx=[nieve(box=[90, 40, 80], centre=[0, 12, -15], count=1500)], crowds=gente(26, ALL, rise=[2, 58]), sound="whoosh", **ROOFX)
 hud("Four hundred people climbed", "on the roofs", "400", HUD_OK, 1.4)
 c = W("In the dark")
-S("51_dark", c, [A("tom", -2.2, 0, 14, "worried", clips=[("freezing", -20)]), A("anna", 2.0, -0.6, -12, "nervous", clips=[("freezing", -14)])], cam((0.4, 3.0, 12.6), (0, 3.0, 0), (0.3, 3.0, 12.0), (0, 3.0, 0), 42), vfx=[nieve()], crowds=gente(26, [2, 3, 6]), **ROOFX)
+S("51_dark", c, [A("tom", -2.2, 0, 14, "worried", clips=[("freezing", -20)]), A("anna", 2.0, -0.6, -12, "nervous", clips=[("freezing", -14)])], cam((0.4, 3.0, 12.6), (0, 3.0, 0), (0.3, 3.0, 12.0), (0, 3.0, 0), 42), vfx=[vaho((-2.0, 3.65, 0.9), (1.8, 3.65, 0.4)), nieve()], crowds=gente(26, [2, 3, 6]), **ROOFX)
 c = W("In pajamas")
-S("52_pajamas", c, [A("baker", 0, 0, 0, "awkward", clips=[("freezing", -8)])], cam((0.8, 1.2, 9.6), (0, 2.6, 0), (0.6, 2.4, 9.2), (0, 3.6, 0), 40), vfx=[nieve()], crowds=gente(26, [2, 3]), punch=[c + 1], **ROOFX)
+S("52_pajamas", c, [A("baker", 0, 0, 0, "awkward", clips=[("freezing", -8)])], cam((0.8, 1.2, 9.6), (0, 2.6, 0), (0.6, 2.4, 9.2), (0, 3.6, 0), 40), vfx=[vaho((0, 3.65, 0.9)), nieve()], crowds=gente(26, [2, 3]), punch=[c + 1], **ROOFX)
 c = W("At minus sixty")
-S("53_sixty", c, [A("nana", 0, 0, 0, "deadpan", scale=OLD)], close(0, 0, 0.7, y=3.8, plano="contrapicado"), vfx=[nieve(count=2200, wind=[14, 3], size=0.15)], crowds=gente(26, [2, 3]), sfx=[{"type": "whoosh_air", "at": 0}], **ROOFX)
+S("53_sixty", c, [A("nana", 0, 0, 0, "blank", scale=OLD, faces=[(c + 1, "angryTalk"), (c + 2, "grittedAngry")], clips=[("freezing", -20), ("heroStance", c + 1)])], close(0, 0, 0.7, y=3.8, plano="contrapicado"), vfx=[vaho((0, 3.65, 0.9), every=30), nieve(count=2200, wind=[14, 3], size=0.15)], crowds=gente(26, [2, 3]), sfx=[{"type": "whoosh_air", "at": 0}], **ROOFX)
 hud("minus sixty", "outside", "-60°", "#6AC8FF", 1.0)
 c = W("The Long Night bent")
 S("54_bent", c, [], {"fov": 56, **ks((0, (3, 6, 26), (0, 16, -40)), ({"u": 1}, (2, 5, 23), (0, 12, -36), "easeInOutSine")), "shake": [shake(4, 40, 0.5)]},
   vfx=[night([{"f": 0, "pos": [0, -34, -110], "lean": 8, "head": 16, "R": [-28, 34, 28], "L": [28, 34, 28]}, {"word": W("over all"), "plus": 6, "pos": [0, -40, -104], "lean": 40, "head": 8, "R": [-38, 24, 22], "L": [38, 24, 22]}]), nieve(box=[60, 30, 60], centre=[0, 12, 0])], crowds=gente(26, ALL, facing=180), sfx=[{"type": "riser_fear", "at": 0, "gain": -4}], **ROOFX)
 c = W("and it took one")
 b = W("deep breath")
-S("55_breath", c, [A("pip", -2.1, 2.4, 176, "scream", clips=[("shield", -10)])], {"fov": 52, **ks((0, (1.6, 2.6, 15), (0, 13, -40)), ({"u": 1}, (1.0, 2.4, 11.6), (0, 12.6, -40))), "shake": [{"f0": 10, "f1": 90, "ampDeg": [0.25, 0.5], "mode": "random"}]},
+S("55_breath", c, [A("pip", -3.0, 2.0, 176, "scream", clips=[("shield", -10)])], {"fov": 52, **ks((0, (1.6, 2.6, 15), (0, 13, -40)), ({"u": 1}, (1.0, 2.4, 11.6), (0, 12.6, -40))), "shake": [{"f0": 10, "f1": 90, "ampDeg": [0.25, 0.5], "mode": "random"}]},
   vfx=[night([{"f": 0, "pos": [0, -48, -72], "scale": 0.86, "lean": 30, "head": 12, "R": [-34, 40, 30], "L": [34, 40, 30], "mouth": 0, "chest": 0}, {"word": W("very deep"), "mouth": 0.15}, {"word": b + 1, "plus": 8, "mouth": 1.0, "chest": 1.5, "lean": 22}]), {"type": "inhale", "to": [0, 12, -36], "at": 14, "dur": 200, "count": 300, "centre": [0, 0, -4], "box": [44, 8, 40]},
        sol([(0, (2.0, 0.55, 4.4), 0.5, {"power": 1}), (w(b), (2.0, 0.55, 4.4), 0.45, {"power": 0.4, "shake": 0.1})], ["shock"], light=6, face=[2, 1, 14]), nieve(up=20, rise=9)], sfx=[{"type": "riser_burst", "word": b + 1, "lead": 1.9}], **ROOFX)
 # the clap: everything stops
 c = W("Clap. It was")
 S("56_clap", c, [A("poppy", 0, 1, 0, "neutralTalk", scale=KID, clips=[("oneClap", -8)])], cam((0.8, 2.9, 9.6), (0, 2.35, 1), (0.6, 2.8, 8.8), (0, 2.35, 1), 32),
-  vfx=[{"type": "burst", "pos": [0, 2.35, 2.9], "color": "#ffd890", "at": 1, "gain": 0.26}, nieve(count=300, fall=0.4, wind=[0.1, 0.1])], sfx=[{"type": "clap_mitten", "at": 1, "gain": 3}], **ROOFX)
+  vfx=[{"type": "burst", "pos": [0, 2.35, 2.9], "color": "#ffd890", "at": 1, "gain": 0.15}, nieve(count=300, fall=0.4, wind=[0.1, 0.1])], sfx=[{"type": "clap_mitten", "at": 1, "gain": 3}], **ROOFX)
 c = W("It was Poppy")
-S("57_poppy", c, [A("poppy", 0, 1, 0, "grittedAngry", scale=KID, clips=[("freezing", -20), ("oneClap", W("tiny mittens"))])], cam((3.0, 6.5, 17), (0, 2.6, -2), (2.0, 4.4, 11.5), (0, 2.6, 0), 44), vfx=[nieve(count=400, fall=0.6, wind=[0.2, 0.1])], crowds=gente(26, [0, 1, 2, 3, 6], facing=0, mood="stunned"), sfx=[{"type": "clap_mitten", "word": W("tiny mittens"), "gain": -1}], punch=[W("tiny mittens")], **ROOFX)
+S("57_poppy", c, [A("poppy", 0, 1, 0, "grittedAngry", scale=KID, clips=[("freezing", -20), ("oneClap", W("tiny mittens"))])], cam((3.0, 6.5, 17), (0, 2.6, -2), (2.0, 4.4, 11.5), (0, 2.6, 0), 44), vfx=[vaho((0, 2.45, 1.8), size=0.8), nieve(count=400, fall=0.6, wind=[0.2, 0.1])], crowds=gente(26, [0, 1, 2, 3, 6], facing=0, mood="stunned"), sfx=[{"type": "clap_mitten", "word": W("tiny mittens"), "gain": -1}], punch=[W("tiny mittens")], **ROOFX)
 c = W("Then Nana")
 S("58_nana", c, [A("nana", 0, 0, -14, "angryFrown", scale=OLD, clips=[("oneClap", -4), ("clapHard", at_frame(12))])], close(0, 0, -0.7, y=3.7, plano="contrapicado"), vfx=[nieve()], crowds=gente(26, [2, 3]), sfx=[{"type": "pop_b", "at": 5}], **ROOFX)
 c = W("Then the baker")
@@ -262,7 +272,7 @@ S("61_goal", c, [], cam((5, 5.5, -5), (0, -2, -34), (-4, 8, -3), (0, -3, -34), 5
 # ================================================================== the sun stands up
 c = W("And the sun stood")
 S("62_stood", c, [A("pip", -3.4, 2.2, 70, "starStruck", clips=[("lookUpAwe", at_frame(14))])], cam((1.6, 1.8, 10), (1.0, 2.0, 0.6), (2.6, 2.4, 13.6), (0.8, 3.8, -0.6), 44),
-  vfx=[sol([(0, (1.4, 0.45, 1.3), 0.45, {"nod": 30, "power": 0.7}), (w(c + 1), (1.4, 0.45, 1.3), 0.45, {"nod": 26, "power": 0.8}), (w(c + 3), (1.6, 2.2, 0.6), 1.4, {"nod": 0, "power": 1.1, "ease": "backOut"}), (w(c + 3, 20), (2.0, 4.0, -1.4), 3.0, {"power": 1.25, "ease": "backOut"})], ["sad", (c + 1, "shock"), (c + 3, "brave")], light=3, rays=0.6, squashWords=[c + 3]), onda(1.8, 0.4, "#ffb050", at=40, size=0.8, **roca), chispas("#ffb84a", (1, 4, 1), (14, 9, 8), 120), nieve()],
+  vfx=[sol([(0, (1.4, 0.45, 1.3), 0.45, {"nod": 30, "power": 0.7}), (w(c + 1), (1.4, 0.45, 1.3), 0.45, {"nod": 26, "power": 0.8}), (w(c + 3), (1.6, 2.2, 0.6), 1.4, {"nod": 0, "power": 1.1, "ease": "backOut"}), (w(c + 3, 20), (2.0, 4.0, -1.4), 3.0, {"power": 1.25, "ease": "backOut"})], ["sad", (c + 1, "shock"), (c + 3, "brave")], light=1.6, rays=0.6, squashWords=[c + 3]), onda(1.8, 0.4, "#ffb050", at=40, size=0.8, **roca), chispas("#ffb84a", (1, 4, 1), (14, 9, 8), 120), nieve()],
   crowds=gente(26, [2, 3], cheer=1.0, mood="cheer"), sfx=[{"type": "riser_burst", "at": 0}, {"type": "hit", "word": c + 3}], **ROOFX)
 c = W("He hit the sky")
 h = W("so hard")
@@ -295,8 +305,8 @@ S("70_window", c, [A("pip", 0.5, -0.9, -104, "bigHappy", clips=[("wave", at_fram
   set="winterRoom", lookName="WINTER_DAWN", setParams={"lamp": False, "sky": DAWNP}, sfx=[{"type": "whoosh_air", "at": 4}, {"type": "extra/pop", "at": 34}])
 c = W("And he always checks")
 u = W("under my bed", 2)
-S("71_checks", c, [], {"fov": 38, **ks((0, (1.0, 1.15, 3.6), (1.7, 0.75, -5)), ({"word": u}, (1.5, 1.0, 1.4), (1.8, 0.5, -5.4), "easeInOutSine"), ({"u": 1}, (1.9, 0.9, 0.2), (2.05, 0.5, -5.6), "easeInOutSine"))},
-  vfx=[sol([(0, (-1.6, 0.8, -2.6), 0.62, {"tilt": 120}), (16, (0.6, 0.64, -5.0), 0.62, {"tilt": 0}), ({"u": 1}, (0.7, 0.64, -5.0), 0.62, {"tilt": -8})], ["grin", (W("who's hiding"), "small"), (u, "smirk")], light=3.5, gain=0.8, rays=0.05, shadow=True, looks=[{"f": 0, "v": [1, 0]}], face=[2.6, 0.9, 0]),
+S("71_checks", c, [], {"fov": 38, **ks((0, (1.0, 1.15, 3.6), (1.7, 0.75, -5)), ({"word": u}, (1.55, 1.0, 2.0), (1.78, 0.55, -5.4), "easeInOutSine"), ({"u": 1}, (1.72, 0.92, 1.3), (1.82, 0.55, -5.4), "easeInOutSine"))},
+  vfx=[sol([(0, (-1.6, 0.8, -2.6), 0.62, {"tilt": 120}), (16, (0.9, 0.58, -5.0), 0.56, {"tilt": 0}), ({"u": 1}, (0.96, 0.58, -5.0), 0.56, {"tilt": -8})], ["grin", (W("who's hiding"), "small"), (u, "smirk")], light=3.5, gain=0.8, rays=0.05, shadow=True, looks=[{"f": 0, "v": [1, 0]}], face=[2.6, 0.9, 0]),
        night([{"f": 0, "pos": [2.75, 0, -5.3], "scale": 0.0145, "head": 0, "turn": -14, "eyes": 0, "R": [-13, 50, 18], "L": [13, 50, 18]}, {"word": u, "plus": -6, "eyes": 0}, {"word": u, "plus": 2, "eyes": 1, "ease": "backOut", "R": [-13, 50, 18]}, {"word": u + 2, "plus": 8, "R": [-24, 92, 10], "tilt": 0}, {"word": u + 2, "plus": 13, "R": [-32, 90, 10], "tilt": 7}, {"word": u + 2, "plus": 18, "R": [-20, 94, 10]}, {"word": u + 2, "plus": 23, "R": [-32, 90, 10]}, {"word": u + 2, "plus": 28, "R": [-20, 94, 10]}, {"word": u + 2, "plus": 33, "R": [-26, 92, 10], "tilt": 7}], rim=0.55, haze="#05070f", hazeTop=-5.9, wisp=0.25, handSize=6, pinchR=0)],
   sfx=[{"type": "pop_soft", "word": u}, {"type": "bell_pop", "word": u + 2}], punch=[u], set="winterRoom", lookName="NIGHT_ROOM", setParams={"lamp": False, "sky": DAWNP})
 

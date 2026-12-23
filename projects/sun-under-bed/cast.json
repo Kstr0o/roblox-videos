@@ -149,5 +149,32 @@
     "shoes": "#f8f0f8"
    }
   }
+ },
+ "pip_socks": {
+  "style": "anime",
+  "eyeColor": "#d9962a",
+  "skin": "#d9a27a",
+  "hair": {
+   "style": "blockSpiky",
+   "color": "#c8241c",
+   "streaks": "#ff8c1a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#f2c230"
+   },
+   "sleeves": {
+    "color": "#f2c230",
+    "cuff": "#2b3a67"
+   },
+   "legs": {
+    "color": "#2b3a67",
+    "socks": [
+     "#2fb8a6",
+     "#ff6fa8"
+    ]
+   }
+  }
  }
 }

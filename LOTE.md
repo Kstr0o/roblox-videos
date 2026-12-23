@@ -101,6 +101,11 @@ lo de este canal:
        cara. Sube por niveles (1, 2, 3) y cada subida cae en la palabra del número.
      - **Un color por bando** en toda la historia (el de Pip y el del rival), y ese color ilumina el suelo y el borde del cuerpo:
        `contraluz()`. Las escenas de poder, oscuras: `look_ = noche_de_poder(color)`. De día los efectos se ven la mitad.
+     - **Personajes de cuerpo entero y gestos vivos (23/12):** las poses nuevas cogen impulso, golpean y asientan (catálogo,
+       sección 11). En `clips`, un número suelto es una PALABRA del guion: para un fotograma del plano, `at_frame(n)`. Antes
+       de pintar entero, mirar una tira de cada plano (uno de cada 7 a 9 fotogramas): la foto del medio no enseña si se congela.
+     - **Decorados con superficies de verdad** (`surface()`), no colores planos, y un personaje no humano propio cuando la
+       historia lo pida (`littleSun`, `longNight`, `shades` son el ejemplo; diseños nuevos en cada historia).
      - **El aire nunca está vacío** en exteriores de noche, cuevas y clímax: `chispas()` (o `polvo()` en interiores con luz).
      - **El golpe grande va en cuatro tiempos**: pose de antes, silencio, `onda()` con sacudida corta, y un plano de lo que queda.
      - **Escala**: en el clímax, algo enorme en el mismo plano que Pip (`espiritu("golem", ...)`, gigantes, multitud) y algo

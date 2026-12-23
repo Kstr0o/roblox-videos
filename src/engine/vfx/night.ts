@@ -2,6 +2,7 @@
 //   littleSun   a sun with a face that travels, grows, talks and lights the room        shades      a crowd of night creatures with glowing eyes
 //   longNight   a giant made of night sky: bends down, pinches lights out, breathes in  nightHand   only its hand, for close shots
 //   morning     the dawn sweeping across a night sky        snowfall / snowJump          lampLights  street lights that go out one by one
+//   breath      little clouds from the mouth in the cold: at [[x, y, z], ...]
 //   inhale      everything loose flies toward a mouth
 // Pure functions of (frame, seed). Keys are lists of { f, ... }: numbers and vectors move smoothly from one key to the next.
 import * as THREE from "three";
@@ -264,7 +265,7 @@ export const addNight = (vfx: Registry<VfxBuilder>) => {
     const eyeM = shader(`varying vec2 q; void main() { q = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       `uniform float uOpen, uK; uniform vec3 uColor; varying vec2 q; void main() { vec2 e = q * 2.2; float lid = 1.0 - uOpen; float moon = smoothstep(1.0, 0.92, length(e)) * smoothstep(0.84, 0.95, length(e - vec2(0.0, 0.2 + 0.5 * uOpen))); float g0 = pow(max(0.0, 1.0 - length(q)), 3.0) * 0.08; gl_FragColor = vec4(uColor * (moon * 0.62 + g0) * uK * step(0.02, uOpen), 1.0); }`,
       { uOpen: { value: 1 }, uK: { value: 1 }, uColor: { value: new THREE.Color(p.eyeColor ?? "#cfe4ff").multiplyScalar(1.5) } }), eyes = [-1, 1].map((s) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), eyeM); m.position.set(s * 3.7, 10.8, 7.6); m.rotation.set(-0.06, s * 0.2, s * 0.16); m.renderOrder = 6; head.add(m); return m; });
-    const mouthM = new THREE.MeshBasicMaterial({ color: "#02030a", fog: false }), lip = shader(`varying vec2 q; void main() { q = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`, `uniform float uK; varying vec2 q; void main() { float r = length(q); gl_FragColor = vec4(vec3(0.4, 0.55, 1.2) * smoothstep(0.16, 0.0, abs(r - 0.82)) * uK, 1.0); }`, { uK: { value: 0 } });
+    const mouthM = new THREE.MeshBasicMaterial({ color: "#02030a", fog: false }), lip = shader(`varying vec2 q; void main() { q = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`, `uniform float uK, uT; varying vec2 q; void main() { float r = length(q), a = atan(q.y, q.x); float rim = smoothstep(0.3, 0.0, abs(r - 0.86)) * 0.16, swirl = pow(max(0.0, sin(a * 5.0 + r * 9.0 - uT * 0.5)), 3.0) * smoothstep(0.12, 0.45, r) * smoothstep(0.86, 0.6, r) * 0.3; gl_FragColor = vec4(vec3(0.35, 0.45, 1.1) * (rim * 1.6 + swirl * 1.8) * uK, 1.0); }`, { uK: { value: 0 }, uT: { value: 0 } });
     const mouth = new THREE.Mesh(new THREE.CircleGeometry(1, 32), mouthM), ring = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), lip); mouth.position.set(0, 3.4, 7.0); ring.position.set(0, 3.4, 7.1); ring.renderOrder = 6; head.add(mouth, ring);
     const arms = [new Limb(30, 14), new Limb(30, 14)], hands = [new Hand(mat, 1), new Hand(mat, -1)]; for (const a of arms) up.add(solid(a.geo)); for (const h of hands) up.add(...h.parts);
     g.add(up); const A = new THREE.Vector3();
@@ -272,7 +273,7 @@ export const addNight = (vfx: Registry<VfxBuilder>) => {
       vec(keys, "pos", f, [0, -20, -160], g.position); const s = num(keys, "scale", f, 1), t = f / 30; g.scale.setScalar(s); g.rotation.y = (num(keys, "turn", f, p.yaw ?? 0) * Math.PI) / 180;
       up.rotation.x = ((num(keys, "lean", f, 0) + Math.sin(t * 0.9) * 0.7) * Math.PI) / 180; up.rotation.z = Math.sin(t * 0.6) * 0.008; neck.rotation.x = (num(keys, "head", f, 0) * Math.PI) / 180; neck.rotation.z = (num(keys, "tilt", f, 0) * Math.PI) / 180;
       const open = num(keys, "eyes", f, 1), m = num(keys, "mouth", f, 0), breath = num(keys, "chest", f, 0); eyeM.uniforms.uOpen.value = open; eyeM.uniforms.uK.value = num(keys, "gaze", f, 1); for (const e of eyes) e.visible = open > 0.02;
-      mouth.visible = ring.visible = m > 0.02; mouth.scale.set(0.3 + m * 3.0, 0.1 + m * 4.0, 1); ring.scale.set(0.3 + m * 3.0, 0.1 + m * 4.0, 1); lip.uniforms.uK.value = m; up.scale.set(1 + breath * 0.12, 1 + breath * 0.03, 1 + breath * 0.18);
+      mouth.visible = ring.visible = m > 0.02; mouth.scale.set(0.3 + m * 3.0, 0.1 + m * 4.0, 1); ring.scale.set(0.3 + m * 3.0, 0.1 + m * 4.0, 1); lip.uniforms.uK.value = m; lip.uniforms.uT.value = f; up.scale.set(1 + breath * 0.12, 1 + breath * 0.03, 1 + breath * 0.18);
       mat.uniforms.uT.value = wm.uniforms.uT.value = f; wm.uniforms.uOut.value = p.wisp ?? 2.6; mat.uniforms.uTop.value = p.hazeTop ?? 14;
       for (const [i, n] of [[0, "R"], [1, "L"]] as const) { // his right hand is on the viewer's left
         const sd = i ? 1 : -1, H = vec(keys, n, f, [sd * 21, 20 + Math.sin(t * 0.8 + i) * 1.2, 9], A).clone(), S0 = new THREE.Vector3(sd * 15, 69, 0), mid = S0.clone().lerp(H, 0.5).add(new THREE.Vector3(sd * 9, -3, -4)), pin = num(keys, "pinch" + n, f, 0.12);
@@ -298,7 +299,7 @@ export const addNight = (vfx: Registry<VfxBuilder>) => {
   vfx.add("lampLights", (p, seed) => {
     const g = new THREE.Group(), L = ((p.lamps ?? []) as { pos: V3; off?: number; light?: number }[]).map((l) => {
       const a = new THREE.Group(); a.position.set(...l.pos); const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.35, 1.06, 6), new THREE.MeshBasicMaterial({ color: "#ffd084", fog: false })); glass.position.y = 7.85;
-      const h = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), glowQuad("#ff9c4a", 0.5, 2.2)); h.position.y = 7.85; const pool = new THREE.Mesh(new THREE.PlaneGeometry(15, 15).rotateX(-Math.PI / 2), glowQuad("#ff9c4a", 0.42, 1.5)); pool.position.y = 0.08; pool.renderOrder = 1; h.renderOrder = 4;
+      const h = new THREE.Mesh(new THREE.PlaneGeometry(9 * (p.halo ?? 1), 9 * (p.halo ?? 1)), glowQuad("#ff9c4a", 0.5 * (p.halo ?? 1), 2.2)); h.position.y = 7.85; const pool = new THREE.Mesh(new THREE.PlaneGeometry(15, 15).rotateX(-Math.PI / 2), glowQuad("#ff9c4a", 0.42, 1.5)); pool.position.y = 0.08; pool.renderOrder = 1; h.renderOrder = 4;
       const pl = l.light === 0 ? null : new THREE.PointLight("#ffa85a", l.light ?? 26, 26, 1.7); if (pl) { pl.position.y = 7.6; a.add(pl); } a.add(glass, h, pool); g.add(a); return { l, glass, h, pool, pl };
     }), smoke = new Sparks(L.length * 8, "#8a9ac8", 0.35); g.add(smoke.mesh);
     return { object: g, update: (f, camera) => {
@@ -308,6 +309,18 @@ export const addNight = (vfx: Registry<VfxBuilder>) => {
       }
       smoke.update(camera, (i, s) => { const { l } = L[Math.floor(i / 8)]; if (l.off === undefined) return; const t = (f - l.off - (i % 8) * 1.5) / 40; if (t < 0 || t > 1) return; s.x = l.pos[0] + Math.sin(t * 5 + i) * 0.4 * t; s.y = l.pos[1] + 8.4 + t * 4; s.z = l.pos[2]; s.w = s.h = 0.4 + t * 1.6; s.a = (1 - t) * Math.min(1, t * 8); });
     } };
+  });
+
+  // ---------------------------------------------------------------- breath: at [[x, y, z], ...] (the mouths), every (38 frames), size, gain
+  vfx.add("breath", (p, seed) => {
+    const g = new THREE.Group(), at = (p.at ?? [[0, 4.4, 0.7]]) as V3[], N = 6, every = p.every ?? 38, S = p.size ?? 1;
+    const q = at.flatMap((m, i) => Array.from({ length: N }, (_, k) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), glowQuad("#a9c2f5", p.gain ?? 0.11, 1.6)); o.renderOrder = 5; g.add(o); return { o, m, i, k }; }));
+    return { object: g, update: (f, camera) => { for (const { o, m, i, k } of q) {
+      const local = f + hash01(i, seed) * every, n = Math.floor(local / every), t = (local - n * every - k * 1.6) / 26, on = t > 0 && t < 1; o.visible = on; if (!on) continue;
+      const e = 1 - (1 - t) * (1 - t), a = hash01(k * 7 + n, seed + i) - 0.5, b = hash01(k * 13 + n, seed + i + 4) - 0.5;
+      o.position.set(m[0] + (0.25 + e * (p.side ?? 1.5) + a * e * 0.7) * S, m[1] + (e * 0.3 + b * e * 0.4) * S, m[2] + e * (0.8 + k * 0.12) * S); o.quaternion.copy(camera.quaternion); o.scale.setScalar((0.16 + e * 0.5) * S);
+      (o.material as THREE.ShaderMaterial).uniforms.uK.value = Math.min(1, t * 6) * (1 - t) * (1 - t) * 1.4;
+    } } };
   });
 
   // ---------------------------------------------------------------- snowfall: a box of flakes around `centre` that never ends. up: frame when it starts to rise; wind; calm
@@ -329,7 +342,7 @@ export const addNight = (vfx: Registry<VfxBuilder>) => {
     const roofs = (p.roofs ?? [[0, 0, 0, 12, 10]]) as number[][], per = p.count ?? 70, N = roofs.length * per, at = p.at ?? 0, power = p.power ?? 1, g = new THREE.Group(), geo = new THREE.IcosahedronGeometry(1, 3), q = geo.getAttribute("position");
     for (let i = 0; i < q.count; i++) { const k = 0.86 + 0.28 * hash01(Math.round(q.getX(i) * 2.2) * 7 + Math.round(q.getY(i) * 2.2) * 13 + Math.round(q.getZ(i) * 2.2) * 29, 3); const x = q.getX(i), y = q.getY(i), z = q.getZ(i); q.setXYZ(i, x * k, y * k * 0.75, z * k); geo.getAttribute("normal").setXYZ(i, x, y, z); }
     const mat = new THREE.MeshStandardMaterial({ color: "#eef3ff", roughness: 0.9 }); mat.userData.kind = "snow"; const im = new THREE.InstancedMesh(geo, mat, N); im.castShadow = true; im.frustumCulled = false; g.add(im);
-    const dust = new Sparks(roofs.length * 26, p.dust ?? "#e8f0ff", p.dustGain ?? 0.5); g.add(dust.mesh); const O = new THREE.Object3D(), h = (i: number, k: number) => hash01(i * 11 + k, seed);
+    const dust = new Sparks(roofs.length * 26, p.dust ?? "#e8f0ff", (p.dustGain ?? 0.5) * Math.min(1, Math.sqrt(roofs.reduce((m, q) => Math.max(m, q[3] * q[4]), 0) / 100))); g.add(dust.mesh); const O = new THREE.Object3D(), h = (i: number, k: number) => hash01(i * 11 + k, seed);
     return { object: g, update: (f, camera) => {
       for (let i = 0; i < N; i++) { const [x, y, z, w, d] = roofs[i % roofs.length], t = (f - at - h(i, 1) * 4) / 30, vy = (7 + h(i, 2) * 13) * power, fall = 15; const Y = t > 0 ? vy * t - 0.5 * fall * t * t : 0, live = t > 0 && Y > -14; O.position.set(x + (h(i, 3) - 0.5) * w + (h(i, 4) - 0.5) * 5 * Math.max(0, t), y + 0.3 + Y, z + (h(i, 5) - 0.5) * d + (h(i, 6) - 0.5) * 5 * Math.max(0, t)); O.rotation.set(t * 5 * h(i, 7), t * 4, t * 3 * h(i, 8)); O.scale.setScalar(live ? 0.16 + h(i, 9) * h(i, 9) * 0.85 : 0.0001); O.updateMatrix(); im.setMatrixAt(i, O.matrix); }
       im.instanceMatrix.needsUpdate = true;
