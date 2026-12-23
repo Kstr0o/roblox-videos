@@ -31,9 +31,10 @@ export const squareHeadGeometry = () => {
 };
 const LIMB = new THREE.BoxGeometry(1, 2, 1);
 const LEG = new THREE.BoxGeometry(0.975, 2, 1); // the two legs touch; a hairline gap reads as the seam
+const SHOE = new THREE.BoxGeometry(1.0, 0.4, 1.16), SOLE = new THREE.BoxGeometry(1.03, 0.13, 1.22), LACE = new THREE.BoxGeometry(0.5, 0.05, 0.06);
 const TORSO = new THREE.BoxGeometry(2, 2, 1);
 const ROUGH = 0.85; // avatars are matte: no visible specular in the reference
-const mat = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: ROUGH, metalness: 0, ...o });
+const mat = (o: THREE.MeshStandardMaterialParameters) => { const m = new THREE.MeshStandardMaterial({ roughness: ROUGH, metalness: 0, ...o }); m.userData.kind = "cloth"; return m; };
 const d2r = Math.PI / 180;
 const UP = new THREE.Vector3(0, 1, 0), YAW = new THREE.Quaternion();
 
@@ -63,7 +64,11 @@ export class Avatar {
     this.lean.add(torso);
 
     const armM = mat({ map: armSide(outfit, skin) }), armTop = mat({ color: outfit.sleeves?.color ?? outfit.torso.color }), hand = mat({ color: skin });
+    hand.userData.kind = "skin";
     const legM = mat({ map: legSide(outfit, skin) }), legTop = mat({ color: outfit.legs.color }), sole = mat({ color: outfit.legs.shoes ?? "#0c0a0e" });
+    legM.userData.kind = legTop.userData.kind = "denim";
+    const shoe = mat({ color: outfit.legs.shoes ?? "#1c1a22", roughness: 0.55 }), rubber = mat({ color: "#e8e4dc", roughness: 0.6 }); // a real shoe over the painted one (23/12)
+    shoe.userData.kind = rubber.userData.kind = "skin";
     for (const s of ["L", "R"] as const) {
       const sx = s === "L" ? 1 : -1;
       // shoulder pivot at the top corner of the torso; the arm box hangs outside it
@@ -77,11 +82,15 @@ export class Avatar {
       const leg = shadow(new THREE.Mesh(LEG, [legM, legM, legTop, sole, legM, legM]));
       leg.position.y = -1;
       this.hip[s].add(leg);
+      const upper = shadow(new THREE.Mesh(SHOE, shoe)), base = shadow(new THREE.Mesh(SOLE, rubber)), lace = new THREE.Mesh(LACE, rubber);
+      upper.position.set(0, -1.77, 0.05); base.position.set(0, -1.945, 0.06); this.hip[s].add(upper, base);
+      for (const z of [0.3, 0.44]) { const l = lace.clone(); l.position.set(0, -1.565, z); this.hip[s].add(l); }
       this.lean.add(this.hip[s]);
     }
 
     this.head.position.set(0, 3.96, 0);
     this.headMat = mat({ roughness: 0.7 });
+    this.headMat.userData.kind = "skin";
     const anime = def.style === "anime";
     if (anime) { this.faceOpts = { iris: def.eyeColor ?? "#6a4a2a", lashes: def.lashes, mustache: def.mustache }; this.head.scale.set(1.3, 1.2, 1.22); this.headMat.roughness = 0.6; }
     else if (def.mustache) this.faceOpts = { mustache: def.mustache };

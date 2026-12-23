@@ -43,6 +43,35 @@ const tex = (key: string, w: number, h: number, draw: (g: CanvasRenderingContext
   return t;
 };
 
+/** tailoring drawn over any print (23/12): soft folds, side shading, collar and hem ribbing, stitches */
+const tailor = (g: CanvasRenderingContext2D, w: number, h: number, part: "front" | "side" | "sleeve" | "leg", len = 1) => {
+  const H = h * len, soft = (x: number, y: number, x2: number, y2: number, cx: number, cy: number, wide: number, a: number) => { // one fold: a shadow with a lit lip
+    g.lineCap = "round"; g.filter = `blur(${w * wide * 0.7 * g.getTransform().a}px)`;
+    g.strokeStyle = `rgba(20,8,24,${a * 1.5})`; g.lineWidth = w * wide; g.beginPath(); g.moveTo(x * w, y * H); g.quadraticCurveTo(cx * w, cy * H, x2 * w, y2 * H); g.stroke();
+    g.strokeStyle = `rgba(255,255,255,${a * 0.9})`; g.lineWidth = w * wide * 0.6; g.beginPath(); g.moveTo(x * w, y * H + w * wide * 0.9); g.quadraticCurveTo(cx * w, cy * H + w * wide * 0.9, x2 * w, y2 * H + w * wide * 0.9); g.stroke();
+    g.filter = "none";
+  };
+  g.save(); g.beginPath(); g.rect(0, 0, w, H); g.clip();
+  const side = g.createLinearGradient(0, 0, w, 0); side.addColorStop(0, "rgba(20,8,24,0.16)"); side.addColorStop(0.16, "rgba(20,8,24,0)"); side.addColorStop(0.84, "rgba(20,8,24,0)"); side.addColorStop(1, "rgba(20,8,24,0.16)");
+  g.fillStyle = side; g.fillRect(0, 0, w, H);
+  const down = g.createLinearGradient(0, 0, 0, H); down.addColorStop(0, "rgba(255,255,255,0.07)"); down.addColorStop(0.5, "rgba(255,255,255,0)"); down.addColorStop(1, "rgba(20,8,24,0.15)");
+  g.fillStyle = down; g.fillRect(0, 0, w, H);
+  if (part === "front") {
+    soft(0.0, 0.16, 0.3, 0.34, 0.12, 0.3, 0.022, 0.13); soft(1.0, 0.18, 0.72, 0.38, 0.88, 0.33, 0.022, 0.13);
+    soft(0.04, 0.74, 0.42, 0.82, 0.2, 0.84, 0.02, 0.12); soft(0.97, 0.68, 0.6, 0.8, 0.8, 0.8, 0.02, 0.12); soft(0.2, 0.88, 0.66, 0.9, 0.42, 0.94, 0.018, 0.1);
+  } else if (part === "side") soft(0.1, 0.3, 0.8, 0.42, 0.4, 0.44, 0.03, 0.1);
+  else if (part === "sleeve") { soft(0.0, 0.5, 0.75, 0.56, 0.4, 0.62, 0.05, 0.14); soft(1.0, 0.42, 0.35, 0.47, 0.7, 0.5, 0.04, 0.12); soft(0.05, 0.76, 0.7, 0.8, 0.35, 0.84, 0.04, 0.1); }
+  else { soft(0.0, 0.08, 0.6, 0.16, 0.25, 0.17, 0.045, 0.14); soft(0.06, 0.48, 0.92, 0.5, 0.5, 0.56, 0.05, 0.13); soft(1.0, 0.56, 0.3, 0.6, 0.65, 0.62, 0.04, 0.11); soft(0.0, 0.84, 0.85, 0.85, 0.45, 0.9, 0.045, 0.12); }
+  g.restore();
+};
+/** knitted neck band, hem band and seams for plain tops */
+const knitBands = (g: CanvasRenderingContext2D, S: number) => {
+  const ribs = (x0: number, x1: number, y0: number, y1: number) => { g.fillStyle = "rgba(20,8,24,0.16)"; for (let x = x0; x < x1; x += S * 0.018) g.fillRect(x, y0, S * 0.007, y1 - y0); };
+  g.fillStyle = "rgba(20,8,24,0.13)"; g.fillRect(0, S * 0.925, S, S * 0.075); ribs(0, S, S * 0.932, S); g.fillStyle = "rgba(20,8,24,0.3)"; g.fillRect(0, S * 0.92, S, S * 0.007);
+  g.lineWidth = S * 0.05; g.strokeStyle = "rgba(20,8,24,0.17)"; g.beginPath(); g.ellipse(S * 0.5, -S * 0.02, S * 0.25, S * 0.12, 0, 0, Math.PI); g.stroke();
+  g.lineWidth = S * 0.008; g.strokeStyle = "rgba(20,8,24,0.32)"; g.beginPath(); g.ellipse(S * 0.5, -S * 0.02, S * 0.275, S * 0.145, 0, 0, Math.PI); g.stroke();
+};
+
 const hem = (g: CanvasRenderingContext2D, S: number, trim: string, u0 = 0, u1 = 1) => {
   g.fillStyle = trim;
   g.fillRect(u0 * S, 0.935 * S, (u1 - u0) * S, 0.012 * S);
@@ -65,9 +94,10 @@ const body = (g: CanvasRenderingContext2D, S: number, p: TorsoPrint) => {
 
 /** torso front (2x2 studs). Varsity layout measured on the reference hero (report B 1.6). */
 export const torsoFront = (p: TorsoPrint) =>
-  tex("tf" + JSON.stringify(p), 512, 512, (g) => {
-    const S = 512;
+  tex("tf" + JSON.stringify(p), 1024, 1024, (g) => {
+    const S = 1024;
     body(g, S, p);
+    if (p.kind === "plain" || p.kind === "stripes" || p.kind === "plaid") knitBands(g, S);
     if (p.kind === "varsity") {
       const trim = p.trim ?? "#f2efec";
       g.fillStyle = p.strip; g.fillRect(0.38 * S, 0, 0.205 * S, S);
@@ -109,6 +139,7 @@ export const torsoFront = (p: TorsoPrint) =>
       g.fillStyle = p.trim; g.fillRect(0, P(0.93), S, P(0.014)); g.fillRect(0, P(0.965), S, P(0.014));           // hem
     }
     libraryFront(g, S, p);
+    tailor(g, S, S, "front");
   });
 
 /** library prints (10/12): suit and hoodie fronts */
@@ -136,33 +167,41 @@ const libraryFront = (g: CanvasRenderingContext2D, S: number, p: TorsoPrint) => 
 };
 
 export const torsoSide = (p: TorsoPrint) =>
-  tex("ts" + JSON.stringify(p), 256, 256, (g) => {
+  tex("ts" + JSON.stringify(p), 512, 512, (g) => {
+    g.scale(2, 2);
     body(g, 256, p);
     if (p.kind === "varsity") hem(g, 256, p.trim ?? "#f2efec");
     if (p.kind === "coat") { g.fillStyle = "rgba(0,0,0,0.28)"; g.fillRect(0, 0.6 * 256, 256, 0.085 * 256); }
     if (p.kind === "uniform") { g.fillStyle = p.trim; g.fillRect(0, 0.93 * 256, 256, 0.014 * 256); g.fillRect(0, 0.965 * 256, 256, 0.014 * 256); }
+    if (p.kind === "plain" || p.kind === "stripes" || p.kind === "plaid") { g.fillStyle = "rgba(20,8,24,0.13)"; g.fillRect(0, 0.925 * 256, 256, 0.075 * 256); }
+    tailor(g, 256, 256, "side");
   });
 
 /** one arm side face (1x2 studs, v = 0 at the shoulder) */
 export const armSide = (o: Outfit, skin: string) => {
   const s = o.sleeves ?? { color: o.torso.color };
-  return tex("as" + JSON.stringify(s) + skin, 128, 256, (g) => {
+  return tex("as" + JSON.stringify(s) + skin, 512, 1024, (g) => {
+    g.scale(4, 4);
     const len = s.length ?? 1;
     g.fillStyle = skin; g.fillRect(0, 0, 128, 256);
     g.fillStyle = s.color; g.fillRect(0, 0, 128, 256 * len);
     if (s.cuff) {
       g.fillStyle = s.cuff; g.fillRect(0, 256 * 0.87, 128, 256 * 0.13);
       g.fillStyle = s.color; g.fillRect(0, 256 * 0.905, 128, 4); g.fillRect(0, 256 * 0.95, 128, 4);
-    }
+    } else if (len > 0.1) { g.fillStyle = "rgba(20,8,24,0.28)"; g.fillRect(0, 256 * len - 9, 128, 1.4); g.fillStyle = "rgba(20,8,24,0.3)"; if (len < 1) g.fillRect(0, 256 * len, 128, 4); }
+    if (len > 0.1) tailor(g, 128, 256, "sleeve", len);
   });
 };
 
 /** one leg side face (1x2 studs, v = 0 at the hip) */
 export const legSide = (o: Outfit, skin: string) =>
-  tex("ls" + JSON.stringify(o.legs) + skin, 128, 256, (g) => {
+  tex("ls" + JSON.stringify(o.legs) + skin, 512, 1024, (g) => {
+    g.scale(4, 4);
     const len = o.legs.length ?? 1;
     g.fillStyle = skin; g.fillRect(0, 0, 128, 256);
     g.fillStyle = o.legs.color; g.fillRect(0, 0, 128, 256 * len);
+    g.fillStyle = "rgba(20,8,24,0.25)"; g.fillRect(0, 256 * len - 10, 128, 1.4); g.fillRect(0, 9, 128, 1.4); if (len < 1) g.fillRect(0, 256 * len, 128, 5); // hem and waistband stitches
+    if (len > 0.1) tailor(g, 128, 256, "leg", len);
     g.fillStyle = o.legs.shoes ?? "#0c0a0e"; g.fillRect(0, 256 * 0.9, 128, 256 * 0.1);
   });
 
@@ -171,7 +210,8 @@ export const legSide = (o: Outfit, skin: string) =>
  * front half so that it looks like the flat drawing when seen from the front (x_projected = sin(angle)).
  */
 export const headTexture = (skin: string, expression: string, opts?: FaceOpts) =>
-  tex("hd" + skin + faceKey(expression, opts), 1024, 512, (g) => {
+  tex("hd" + skin + faceKey(expression, opts), 2048, 1024, (g) => {
+    g.scale(2, 2);
     const spec = EXPRESSIONS[expression];
     if (!spec) throw new Error(`unknown expression "${expression}". Known: ${Object.keys(EXPRESSIONS).join(", ")}`);
     g.fillStyle = skin; g.fillRect(0, 0, 1024, 512);
@@ -179,15 +219,15 @@ export const headTexture = (skin: string, expression: string, opts?: FaceOpts) =
     for (let x = 0; x < 1024; x += 4) { const ang = Math.abs((x / 1024 - 0.5) * Math.PI * 2), k = Math.min(1, Math.max(0, (ang - 0.75) / 1.3)); g.fillStyle = `rgba(70,30,22,${(0.3 * k * k).toFixed(3)})`; g.fillRect(x, 0, 4, 512); }
     const top = g.createLinearGradient(0, 0, 0, 150); top.addColorStop(0, "rgba(60,25,18,0.34)"); top.addColorStop(1, "rgba(60,25,18,0)"); g.fillStyle = top; g.fillRect(0, 0, 1024, 150);
     const chin = g.createLinearGradient(0, 430, 0, 512); chin.addColorStop(0, "rgba(60,25,18,0)"); chin.addColorStop(1, "rgba(60,25,18,0.36)"); g.fillStyle = chin; g.fillRect(0, 430, 1024, 82);
-    const F = 512, face = document.createElement("canvas");
+    const F = 1024, face = document.createElement("canvas");
     face.width = face.height = F;
     drawFace(face.getContext("2d")!, F, spec, opts);
     // columns covering angles -80..80 degrees around the front
-    for (let x = 0; x < 1024; x++) {
+    for (let x = 0; x < 1024; x += 0.5) {
       const ang = (x / 1024 - 0.5) * Math.PI * 2;
       if (Math.abs(ang) > 1.4) continue;
       const sx = (0.5 + Math.sin(ang) / 2) * F;
-      g.drawImage(face, sx, 0, 1, F, x, 0, 1, 512);
+      g.drawImage(face, sx, 0, 1, F, x, 0, 0.5, 512);
     }
   });
 

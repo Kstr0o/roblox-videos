@@ -1,12 +1,12 @@
 // Post chain: scene (HDR, linear, MSAA x4) -> selective bloom -> tone map + sRGB -> display-space grade.
-// No vignette, grain, chromatic aberration or depth of field: the reference has none.
+// Behind a close subject the background goes softly out of focus (23/12). No grain or chromatic aberration.
 import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
+import { FocusPass, ScenePass } from "./focus";
 export interface PostParams {
   /** "none" | "aces" | "agx" | "neutral" | "reinhard" */
   toneMapping: string;
@@ -91,11 +91,12 @@ export function makePipeline(
 ): EffectComposer {
   applyToneMapping(gl, post);
 
-  const target = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples: 4 });
+  const target = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType });
   const composer = new EffectComposer(gl, target);
   composer.setPixelRatio(1);
   composer.setSize(width, height);
-  composer.addPass(new RenderPass(scene, camera));
+  const picture = new ScenePass(scene, camera, width, height);
+  composer.addPass(picture);
   if (post.ao && post.ao.intensity > 0) {
     // The pass builds its sampling-noise texture from Math.random, which differs in every render tab. Feed it a
     // seeded generator while it is constructed so every tab gets the same texture.
@@ -126,6 +127,7 @@ export function makePipeline(
     ao.blendIntensity = post.ao.intensity;
     composer.addPass(ao);
   }
+  composer.addPass(new FocusPass(picture.target.depthTexture!, camera as THREE.PerspectiveCamera, width, height));
   if (post.bloom.strength > 0) {
     composer.addPass(
       new UnrealBloomPass(new THREE.Vector2(width, height), post.bloom.strength, post.bloom.radius, post.bloom.threshold),

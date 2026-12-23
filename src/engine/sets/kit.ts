@@ -17,7 +17,7 @@ const fromCanvas = (c: HTMLCanvasElement, rep: [number, number], rough: number, 
   new THREE.MeshStandardMaterial({ map: toTexture(c, rep), bumpMap: toTexture(c, rep), bumpScale: bump, roughness: rough });
 /** soft two-tone noise: plaster, concrete, grass, sand, carpet */
 export const noisy = (dark: string, light: string, rep: [number, number], seed = 1, rough = 0.85, cells = 10) =>
-  fromCanvas(noiseCanvas({ size: 256, seed, dark, light, baseCells: cells, octaves: 4, contrast: 1.2, grain: 0.3 }), rep, rough);
+  fromCanvas(noiseCanvas({ size: 512, seed, dark, light, baseCells: cells, octaves: 4, contrast: 1.2, grain: 0.3 }), rep, rough);
 /** wooden planks running along u, with joints and grain */
 export const planks = (color: string, rep: [number, number], seed = 1, rows = 8) => {
   const S = 512, { canvas, ctx } = makeCanvas(S), r = rng(seed), h = S / rows;
@@ -211,17 +211,59 @@ export const shelf = (g: THREE.Object3D, w: number, h: number, frame: string, it
   }
   return g;
 };
-/** low-poly tree: trunk and two or three faceted blobs */
+/** a leafy blob (radius 1): a bumpy core covered with leaves, lit at the top and dark underneath. Four shapes, shared by every tree */
+const blobs: THREE.BufferGeometry[] = [];
+const leafBlob = (seed: number) => {
+  const n = seed % 4;
+  if (blobs[n]) return blobs[n];
+  const r = rng(900 + n), pos: number[] = [], nor: number[] = [], col: number[] = [], a = new THREE.Vector3(), t = new THREE.Vector3(), u = new THREE.Vector3(), v = new THREE.Vector3();
+  const vert = (p: THREE.Vector3, d: THREE.Vector3, k: number) => { pos.push(p.x, p.y, p.z); nor.push(d.x, d.y, d.z); col.push(k, k, k); };
+  const bump = (d: THREE.Vector3) => 0.86 + 0.08 * Math.sin(d.x * 5 + n) + 0.08 * Math.sin(d.y * 6 + n * 2) + 0.07 * Math.sin(d.z * 5.5 + n * 3);
+  const core = new THREE.IcosahedronGeometry(1, 3).getAttribute("position");
+  for (let i = 0; i < core.count; i++) { a.fromBufferAttribute(core, i).normalize(); vert(a.clone().multiplyScalar(bump(a) * 0.93), a, 0.5 + 0.22 * a.y); }
+  for (let i = 0; i < 620; i++) { // leaves: small tilted diamonds standing off the surface
+    const y = 1 - (2 * (i + 0.5)) / 620, w = Math.sqrt(1 - y * y), f = i * 2.39996;
+    a.set(Math.cos(f) * w, y, Math.sin(f) * w); t.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(a).normalize(); u.crossVectors(a, t);
+    const s = 0.1 + r() * 0.07, tip = 0.5 + r() * 0.5, c = a.clone().multiplyScalar(bump(a) * (0.93 + r() * 0.08)), k = (0.82 + 0.26 * y) * (0.84 + r() * 0.34);
+    const p0 = c.clone().addScaledVector(t, -s), p1 = c.clone().addScaledVector(u, s * 0.6).addScaledVector(a, s * 0.35), p2 = c.clone().addScaledVector(t, s).addScaledVector(a, s * tip), p3 = c.clone().addScaledVector(u, -s * 0.6).addScaledVector(a, s * 0.35);
+    v.copy(a).addScaledVector(t, (r() - 0.5) * 0.7).normalize();
+    for (const p of [p0, p1, p2, p0, p2, p3]) vert(p, v, p === p2 ? k * 1.18 : k);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  return (blobs[n] = g);
+};
+const leafMat = (leaf: string) => { const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(leaf).multiplyScalar(1.15), roughness: 0.85, vertexColors: true, side: THREE.DoubleSide }); m.userData.kind = "leaf"; return m; };
+/** tree: trunk with two branches and a crown of three to five leafy blobs (23/12: same size and place as the old low-poly one) */
 export const tree = (g: THREE.Object3D, leaf: string, seed: number, size = 1) => {
-  const r = rng(seed), lm = new THREE.MeshStandardMaterial({ color: leaf, roughness: 0.9, flatShading: true });
-  cyl(g, 0.45 * size, 5 * size, [0, 0, 0], matte("#6a4a32", 0.9), 7, 0.32 * size);
-  for (let i = 0; i < 3; i++) ball(g, (2.1 + r() * 0.9) * size, [(r() - 0.5) * 2 * size, (5.4 + r() * 1.6) * size, (r() - 0.5) * 2 * size], lm, 0);
+  const r = rng(seed), lm = leafMat(leaf), bark = matte("#6a4a32", 0.9);
+  cyl(g, 0.5 * size, 5 * size, [0, 0, 0], bark, 12, 0.3 * size);
+  for (const sx of [-1, 1]) { const b = cyl(g, 0.2 * size, 2.4 * size, [sx * 0.7 * size, 3.2 * size, 0], bark, 8, 0.12 * size); b.rotation.z = -sx * 0.6; }
+  for (let i = 0; i < 3; i++) {
+    const R = (2.1 + r() * 0.9) * size, m = put(g, leafBlob(seed + i), lm, [(r() - 0.5) * 2 * size, (5.4 + r() * 1.6) * size, (r() - 0.5) * 2 * size]);
+    m.scale.setScalar(R); m.rotation.y = seed + i * 2;
+  }
   return g;
 };
+/** one skirt of pine branches (radius 1, height 1): drooping needled tips all round */
+let SKIRT: THREE.BufferGeometry | null = null;
+const pineSkirt = () => {
+  if (SKIRT) return SKIRT;
+  const pos: number[] = [], col: number[] = [], r = rng(41), N = 26;
+  for (let ring = 0; ring < 3; ring++) for (let i = 0; i < N; i++) {
+    const a = ((i + ring / 3) / N) * Math.PI * 2, w = Math.PI / N * 1.5, y1 = 1 - ring * 0.3, R = (0.42 + ring * 0.29) * (0.88 + r() * 0.24), y0 = y1 - 0.62, k = 0.72 + r() * 0.35;
+    pos.push(0, y1, 0, Math.cos(a + w) * R * 0.72, y0 + 0.14, Math.sin(a + w) * R * 0.72, Math.cos(a) * R, y0, Math.sin(a) * R, 0, y1, 0, Math.cos(a) * R, y0, Math.sin(a) * R, Math.cos(a - w) * R * 0.72, y0 + 0.14, Math.sin(a - w) * R * 0.72);
+    for (const q of [0.55, k, k * 1.35, 0.55, k * 1.35, k]) col.push(q, q, q);
+  }
+  SKIRT = new THREE.BufferGeometry();
+  SKIRT.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); SKIRT.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  SKIRT.computeVertexNormals();
+  return SKIRT;
+};
 export const pine = (g: THREE.Object3D, leaf: string, size = 1) => {
-  const lm = new THREE.MeshStandardMaterial({ color: leaf, roughness: 0.9, flatShading: true });
-  cyl(g, 0.4 * size, 3 * size, [0, 0, 0], matte("#5a3e2a", 0.9), 7);
-  for (let i = 0; i < 3; i++) put(g, new THREE.ConeGeometry((3.2 - i * 0.8) * size, 4 * size, 8), lm, [0, (4 + i * 2.4) * size, 0]);
+  const lm = leafMat(leaf);
+  cyl(g, 0.4 * size, 5 * size, [0, 0, 0], matte("#5a3e2a", 0.9), 10, 0.25 * size);
+  for (let i = 0; i < 5; i++) { const R = (3.4 - i * 0.62) * size, m = put(g, pineSkirt(), lm, [0, (1.9 + i * 1.65) * size, 0]); m.scale.set(R, 3.1 * size, R); m.rotation.y = i * 1.7; }
   return g;
 };
 export const palm = (g: THREE.Object3D, seed: number) => {
@@ -244,20 +286,60 @@ export const house = (g: THREE.Object3D, w: number, d: number, h: number, wall: 
   const roofGeo = new THREE.ExtrudeGeometry(shape, { depth: d + 1.2, bevelEnabled: false });
   const rm = new THREE.Mesh(roofGeo, noisy(shade(roof, 0.7), roof, [2, 2], seed + 1, 0.8, 8));
   rm.position.set(0, h, -d / 2 - 0.6); rm.castShadow = true; g.add(rm);
-  box(g, [2.2, 4.6, 0.2], [w * (r() < 0.5 ? -0.22 : 0.22), 0, d / 2], matte(door, 0.6));
-  const glass = matte("#3a4658", 0.3), frame = matte("#f2efe8", 0.6);
+  const dx = w * (r() < 0.5 ? -0.22 : 0.22), frame = matte("#f2efe8", 0.6), dim = matte(shade(roof, 0.6), 0.8), glass = new THREE.MeshStandardMaterial({ map: paneMap(), roughness: 0.15, metalness: 0.1 });
+  // door with frame, panels, knob, step and lamp (23/12: the same house with the details a close camera asks for)
+  box(g, [2.8, 4.95, 0.22], [dx, 0, d / 2], frame); box(g, [2.2, 4.6, 0.34], [dx, 0, d / 2], matte(door, 0.5));
+  for (const [px, py, ph] of [[-0.5, 0.5, 1.5], [0.5, 0.5, 1.5], [-0.5, 2.4, 1.7], [0.5, 2.4, 1.7]]) box(g, [0.72, ph, 0.42], [dx + px, py, d / 2], matte(shade(door, 0.86), 0.5));
+  ball(g, 0.12, [dx + 0.85, 2.2, d / 2 + 0.28], shiny("#e0b85a", 0.7), 2);
+  box(g, [3.6, 0.35, 1.6], [dx, 0, d / 2 + 0.7], matte("#b8b2a8", 0.9)); box(g, [3.4, 0.2, 1.3], [dx, 5.2, d / 2 + 0.5], dim);
+  box(g, [0.35, 0.6, 0.35], [dx + 1.9, 3.7, d / 2 + 0.2], lit("#ffe6b0", 0.95));
+  // base, corner boards, eaves and chimney
+  box(g, [w + 0.3, 0.8, d + 0.3], [0, 0, 0], matte("#8e8880", 0.95));
+  for (const sx of [-1, 1]) { box(g, [0.45, h, 0.45], [sx * (w / 2 - 0.1), 0, d / 2 - 0.1], frame); box(g, [0.4, 0.4, d + 1.4], [sx * (w / 2 + 0.5), h - 0.25, 0], frame); }
+  const rise = Math.atan2(h * 0.45, w / 2 + 0.6), len = Math.hypot(h * 0.45, w / 2 + 0.6);
+  for (const sx of [-1, 1]) {
+    const b = put(g, new THREE.BoxGeometry(len, 0.4, 0.3), frame, [sx * (w / 4 + 0.3), h * 1.225 - 0.12, d / 2 + 0.62]); b.rotation.z = -sx * rise;
+    for (let i = 0; i < 9; i++) { // rows of roof tiles
+      const u = (i + 0.5) / 9, t = put(g, new THREE.BoxGeometry(len / 9 + 0.12, 0.16, d + 1.3), rm.material as THREE.Material, [sx * (w / 2 + 0.6) * (1 - u), h + h * 0.45 * u + 0.12, 0]); t.rotation.z = -sx * (rise - 0.1);
+    }
+  }
+  box(g, [1.5, 3.4, 1.5], [w * 0.24, h + h * 0.18, -d * 0.12], noisy("#8a4a3a", "#a86450", [1, 1], 3)); box(g, [1.8, 0.35, 1.8], [w * 0.24, h + h * 0.18 + 3.4, -d * 0.12], matte("#c8c0b4", 0.9));
   for (const sx of [-1, 1]) for (const y of h > 11 ? [2.4, 7.6] : [2.6]) {
-    box(g, [2.8, 2.6, 0.3], [sx * w * 0.3, y, d / 2], frame);
-    box(g, [2.3, 2.1, 0.32], [sx * w * 0.3, y + 0.25, d / 2], glass);
+    const x = sx * w * 0.3; if (Math.abs(x - dx) < 2.9 && y < 5.4) continue; // no window behind the door
+    box(g, [2.8, 2.6, 0.3], [x, y, d / 2], frame); put(g, new THREE.PlaneGeometry(2.3, 2.1), glass, [x, y + 1.3, d / 2 + 0.17]);
+    box(g, [0.12, 2.1, 0.12], [x, y + 0.25, d / 2 + 0.17], frame); box(g, [2.3, 0.12, 0.12], [x, y + 1.24, d / 2 + 0.17], frame);
+    box(g, [3.2, 0.25, 0.7], [x, y - 0.2, d / 2 + 0.25], frame);
+    for (const k of [-1, 1]) box(g, [0.7, 2.7, 0.2], [x + k * 1.8, y - 0.05, d / 2 + 0.05], dim); // shutters
+    if (y < 4) { box(g, [2.6, 0.55, 0.6], [x, y - 0.75, d / 2 + 0.4], matte("#7a5236", 0.9)); for (let i = 0; i < 6; i++) ball(g, 0.3, [x - 1.05 + i * 0.42, y - 0.08 + (i % 2) * 0.1, d / 2 + 0.45], matte(["#e85a6a", "#4a8a3a", "#f2c23a"][(i + seed) % 3], 0.8), 1); }
   }
   return g;
 };
+/** window glass: sky reflected at the top, curtains and a dark room behind */
+let PANE: THREE.CanvasTexture | null = null;
+const paneMap = () => {
+  if (PANE) return PANE;
+  const { canvas, ctx } = makeCanvas(256), g = ctx.createLinearGradient(0, 0, 90, 256);
+  g.addColorStop(0, "#9cc4e8"); g.addColorStop(0.42, "#5f86ac"); g.addColorStop(0.46, "#34465c"); g.addColorStop(1, "#26303e");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+  for (const s of [0, 1]) for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? "rgba(240,232,216,0.75)" : "rgba(214,204,188,0.75)"; ctx.fillRect(s ? 256 - (i + 1) * 13 : i * 13, 0, 13, 256); }
+  ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.beginPath(); ctx.moveTo(120, 0); ctx.lineTo(170, 0); ctx.lineTo(70, 256); ctx.lineTo(20, 256); ctx.fill();
+  return (PANE = toTexture(canvas));
+};
 export const car = (g: THREE.Object3D, color: string) => {
-  const m = shiny(color, 0.3), glass = matte("#24303c", 0.2), tyre = matte("#141414", 0.9);
-  box(g, [4, 1.6, 8.5], [0, 0.6, 0], m);
-  box(g, [3.6, 1.4, 4.4], [0, 2.2, -0.4], m);
-  box(g, [3.66, 1.0, 4.0], [0, 2.4, -0.4], glass);
-  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const w = cyl(g, 0.8, 0.6, [x * 1.9, 0, z * 2.8], tyre, 12); w.rotation.z = Math.PI / 2; w.position.y = 0.8; }
+  const m = shiny(color, 0.3), glass = new THREE.MeshStandardMaterial({ color: "#24303c", roughness: 0.12, metalness: 0.2 }), tyre = matte("#141414", 0.9), chrome = shiny("#c8ccd4", 0.8), black = matte("#1a1a1e", 0.6);
+  box(g, [4, 1.5, 8.5], [0, 0.7, 0], m); box(g, [3.8, 0.5, 8.1], [0, 1.9, 0], m); // body with a shoulder line
+  box(g, [3.3, 1.35, 4.0], [0, 2.3, -0.4], glass); box(g, [3.4, 0.28, 3.7], [0, 3.5, -0.4], m);
+  for (const x of [-1, 1]) for (const z of [-2.3, -0.4, 1.5]) box(g, [0.16, 1.3, 0.22], [x * 1.62, 2.3, z], m); // pillars
+  for (const z of [-1, 1]) { box(g, [4.1, 0.5, 0.35], [0, 0.6, z * 4.25], black); box(g, [1.2, 0.35, 0.08], [0, 1.15, z * 4.28], matte("#f4f2ea", 0.5)); } // bumpers and plates
+  box(g, [1.7, 0.4, 0.1], [0, 1.6, 4.24], black);
+  for (const x of [-1, 1]) {
+    box(g, [0.5, 0.3, 0.25], [x * 2.1, 2.3, 1.5], m); box(g, [0.08, 0.1, 0.5], [x * 2.02, 1.75, 0.3], chrome); box(g, [0.04, 1.1, 0.05], [x * 2.0, 0.9, 1.4], black); box(g, [0.04, 1.1, 0.05], [x * 2.0, 0.9, -1.2], black);
+    box(g, [0.7, 0.35, 0.1], [x * 1.45, 1.55, -4.24], lit("#e03a30", 0.8));
+  }
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const w = cyl(g, 0.85, 0.6, [x * 1.85, 0, z * 2.8], tyre, 28); w.rotation.z = Math.PI / 2; w.position.y = 0.85;
+    const hub = cyl(g, 0.5, 0.64, [x * 1.85, 0, z * 2.8], chrome, 10); hub.rotation.z = Math.PI / 2; hub.position.y = 0.85;
+  }
   for (const x of [-1, 1]) box(g, [0.7, 0.4, 0.1], [x * 1.4, 1.4, 4.26], lit("#fff4d0", 0.9));
   return g;
 };
@@ -269,6 +351,6 @@ export const lamppost = (g: THREE.Object3D, on = false) => {
 };
 export const plant = (g: THREE.Object3D, size = 1) => {
   cyl(g, 0.6 * size, 1.2 * size, [0, 0, 0], matte("#b86a48", 0.8), 10, 0.75 * size);
-  ball(g, 1.1 * size, [0, 2.0 * size, 0], new THREE.MeshStandardMaterial({ color: "#4a8a46", roughness: 0.9, flatShading: true }), 0);
+  put(g, leafBlob(1), leafMat("#4a8a46"), [0, 2.0 * size, 0]).scale.setScalar(1.1 * size);
   return g;
 };

@@ -16,6 +16,7 @@ import { sets } from "../sets";
 import { buildCrowd } from "../avatar/crowd";
 import { vfx } from "../vfx";
 import { hash01 } from "../core/rng";
+import { polish } from "../quality/polish";
 import type { Mouth } from "../avatar/faces";
 
 const STRIDE: Record<string, number> = { walk: 4.6, runLeaning: 6.5 }; // studs covered by one loop of the clip
@@ -97,6 +98,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     scene.add(built.object);
     return built;
   });
+  polish(scene, new THREE.Color(look.sky.haze).lerp(new THREE.Color(look.lights.key.color), 0.5), focus);
   const update = (local: number) => {
     actors.forEach(({ av, a, at, blob, path }, ai) => {
       const [x, z, dist, heading] = at(local);
@@ -132,6 +134,15 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       av.setExpression(a.faces?.length ? evalStep(a.faces, k) : "neutralTalk", mouth || blink || a.look ? { mouth, blink, look: a.look } : undefined);
     });
     evalCamera(camera, spec.camera, local, seed);
+    // the lens focuses on the person nearest to where the camera looks; with nobody in the shot, on what it looks at
+    const ks = spec.camera.keys, aim = new THREE.Vector3(...ks[ks.length - 1].target), view = camera.getWorldDirection(new THREE.Vector3());
+    let far = Infinity;
+    camera.userData.focus = Math.max(3, aim.sub(camera.position).dot(view));
+    for (const { av } of actors) {
+      const d = av.root.position.clone().sub(camera.position), along = d.dot(view), off = d.addScaledVector(view, -along).length();
+      if (along > 1 && off < along * 0.6 && off < far) { far = off; camera.userData.focus = along; }
+    }
+    for (const { av } of actors) { const along = av.root.position.clone().sub(camera.position).dot(view); if (along > camera.userData.focus && along < camera.userData.focus * 1.6) camera.userData.focus = along; } // two people talking: both sharp
     if (spec.punch?.length) {
       // punch-in: the field of view snaps tighter over 3 frames on the action word, then eases back over about 20
       const base = (camera.userData.baseFov as number) ?? camera.fov;
