@@ -63,23 +63,31 @@
   },
   {
    "proyecto": "warm-snowman",
-   "estado": "listo",
-   "nota": "lote 15/12, formato academia/anime nuevo"
+   "estado": "subido",
+   "nota": "lote 15/12, formato academia/anime nuevo",
+   "id": "T8Wp5D_-U0w",
+   "publicar": "2026-12-23T16:00:00Z"
   },
   {
    "proyecto": "minute-shop",
-   "estado": "listo",
-   "nota": "lote 22/12"
+   "estado": "subido",
+   "nota": "lote 22/12",
+   "id": "ao1a37LFsJQ",
+   "publicar": "2026-12-24T16:00:00Z"
   },
   {
    "proyecto": "paper-planes",
-   "estado": "listo",
-   "nota": "lote 22/12"
+   "estado": "subido",
+   "nota": "lote 22/12",
+   "id": "hR78EaifKWc",
+   "publicar": "2026-12-25T16:00:00Z"
   },
   {
    "proyecto": "giant-rocks",
-   "estado": "listo",
-   "nota": "lote 22/12"
+   "estado": "subido",
+   "nota": "lote 22/12",
+   "id": "GKcAUaJ1lns",
+   "publicar": "2026-12-26T16:00:00Z"
   },
   {
    "proyecto": "one-second",
@@ -88,13 +96,17 @@
   },
   {
    "proyecto": "im-fine",
-   "estado": "listo",
-   "nota": "lote 22/12"
+   "estado": "subido",
+   "nota": "lote 22/12",
+   "id": "kjxhnxkwq2E",
+   "publicar": "2026-12-28T16:00:00Z"
   },
   {
    "proyecto": "losing-carnival",
-   "estado": "listo",
-   "nota": "lote 22/12"
+   "estado": "subido",
+   "nota": "lote 22/12",
+   "id": "XEYVOrAtBvg",
+   "publicar": "2026-12-29T16:00:00Z"
   }
  ]
 }
