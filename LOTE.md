@@ -12,7 +12,7 @@ lo de este canal:
      gancho en los 2 primeros segundos. Luego 6 o 7 personas conocidas (padre, profe, abusón, desconocido, abuela...) y
      cada una en 4 tiempos: planteamiento, poder, resultado, reacción. Uno de los casos sale mal (el poder falla o se
      vuelve en contra). Acaba en el último caso, sin pregunta final (cambiado el 22/12). Planos de 1-2 s,
-     cada corte sobre una palabra. La voz va acelerada x1,35 sola (`meta.json` → `"formato": "corto"`). `script_check.py`
+     cada corte sobre una palabra. La voz va a su ritmo natural (`meta.json` → `"formato": "corto"`). `script_check.py`
      no se aplica en longitud ni estructura (son de las historias largas), pero sí la comprobación de frases copiadas.
 2. **Cómo:** seguir `skill/SKILL.md` de la fase 1 a la 5 sin pararse en las aprobaciones (el dueño da un solo OK
    semanal al lote). Antes de nada leer `lab/lessons.md`. Reglas fijas del dueño:
@@ -30,9 +30,10 @@ lo de este canal:
      - El primer plano ya enseña la regla con el protagonista grande y claro antes de 1,5 s (nunca un plano vacío).
      - Un cartel o pantalla con texto dentro del mundo en los momentos clave (la regla, una cuenta atrás, un aviso).
      - La historia se cierra; la última frase es corta. Sin línea para comentar al final (cambiado el 21/12, ver abajo).
-     - Voz del narrador (elegida por el dueño el 15/12): la "voz 2" (`voz/narrador.wav`, diseñada con Qwen VoiceDesign)
-       acelerada x1,38 (unas 3,8 palabras/s, como los virales). El lote la pone por defecto: NO poner `"velocidad"` en
-       `meta.json` salvo que el dueño pida otra. La voz se "escucha" sola (`scripts/narrador.py`: hasta 4 tomas por trozo,
+     - Voz del narrador (elegida por el dueño el 23/12, para TODOS los vídeos): va a su ritmo natural (unas 4,3 palabras/s) y en
+       su tono, sin acelerar. El lote la pone por defecto: `"velocidad"` en `meta.json` ya no le afecta. La referencia NO está
+       en el repo (es público): son los secretos `VOZ_REF_1` y `VOZ_REF_2`; no subirla nunca aquí. La "voz 2" anterior sigue en
+       `voz/narrador.wav`, pero ya no se usa. La voz se "escucha" sola (`scripts/narrador.py`: hasta 4 tomas por trozo,
        transcripción igual al guion, ritmo, sin huecos, entonación del final) y deja `audio/narration_escucha.json`.
        NORMA del dueño: toda narración se comprueba así antes de enseñarla o subirla; si un trozo sale dudoso, rehacerlo.
        En el guion, las frases muy cortas de remate ("The janitor's.") van justo después de la que las prepara.
