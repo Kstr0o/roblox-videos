@@ -107,7 +107,7 @@ S("15_stood", c, [A("pip", 0, 2, 180, "blank", clips=[("lookUpAwe", W("stood up"
   vfx=[gigante([{"f": 0, "pos": [0, -215, -210], "scale": 1.45, "lean": 16, "head": 20, "R": [-36, 30, 20], "L": [36, 30, 20]}, {"word": W("the sky stood"), "pos": [0, -168, -210]}, {"u": 1, "f": 999, "pos": [0, -70, -210]}], "bored", **G0), chispas("#c0a0ff", (0, 8, -6), (40, 18, 30), 90)], sfx=[{"type": "riser_fear", "at": 0, "gain": -3}, {"type": "thunder", "word": W("stood up"), "gain": -4}], **NOMOON)
 H.shots[-1]["vfx"][0]["keys"][2] = {**w(W("It was a giant"), 0), "pos": [0, -58, -190], "lean": 6, "head": 12, "ease": "easeOutQuad"}
 c = W("It was a giant")
-S("16_giant", c, [], {"fov": 60, **ks((0, (-3, 2.6, 16), (0, 7, -40)), ({"u": 1}, (-2.4, 2.2, 14.6), (0, 32, -40), "easeInOutSine"))},
+S("16_giant", c, [], {"fov": 60, **ks((0, (-3, 2.6, 16), (0, 7, -40)), ({"word": W("clouds")}, (-2.4, 2.2, 14.6), (0, 34, -40), "easeOutQuad"))},
   vfx=[gigante([{"f": 0, "pos": [0, -44, -150], "scale": 1.7, "lean": 4, "head": 14, "R": [-37, 18, 14], "L": [37, 18, 14]}, {"f": 60, "pos": [0, -36, -146], "lean": 8, "head": 24}], ["bored"], **G0), {"type": "nightClouds", "y": 66, "centre": [0, -140], "r": 90}], crowds=[gente(30, [-13, -20, 13, -4], 180, "stunned", 8)], sfx=[{"type": "hit", "at": 0}], **NOMOON)
 hud("taller than the clouds", "height", "2,900 ft", HUD_DANGER, 1.2)
 
@@ -140,25 +140,25 @@ S("21_grab", c, [], {"fov": 58, **ks((0, (5, 2.4, 14), (-8, 54, -90)), ({"word":
   vfx=[luna([{"f": 0, "pos": [-43, 108, -139], "size": 15}, {"word": m, "plus": 5, "pos": [-43, 108, -139], "size": 15}, {"word": W("the moon and"), "plus": 12, "pos": [-38.6, 83.4, -134.6], "roll": -16}], light=0),
        gigante([{"f": 0, "pos": [6, -72, -160], "scale": 1.45, "lean": 2, "head": -4, "yawHead": -20, "R": [-38, 40, 20], "L": [36, 18, 14], "pinchR": 0.05, "dirR": [0.05, 1, 0.1], "palmR": [0, 0.1, 1]}, {"word": m, "plus": -3, "R": [-34, 108, 2], "head": -22, "ease": "easeInOutSine"}, {"word": m, "plus": 5, "R": [-34, 110, 2], "pinchR": 0.6}, {"word": W("the moon and"), "plus": 12, "R": [-31, 93, 5], "pinchR": 0.62}], [("bored"), (m, "grin")], handSize=9, **G0)], sfx=[{"type": "whoosh_air", "at": 4}, {"type": "hit", "word": m + 2}], punch=[m + 2], **NOMOON)
 c = W("and threw it at us")
-S("22_throws", c, [], {"fov": 58, **ks((0, (0, 3, 14), (-4, 44, -90)), ({"u": 1}, (0, 2.6, 15), (0, 34, -90))), "shake": [{**shake(8, 60, 1.0), "decay": 0.98}]},
+S("22_throws", c, [], {"fov": 58, **ks((0, (0, 3, 14), (-4, 44, -90)), ({"u": 1}, (0, 2.6, 15), (0, 34, -90))), "shake": [{**shake(8, 60, 0.6), "decay": 0.96}]},
   vfx=[luna([{"f": 0, "pos": [-38.6, 81, -134], "size": 15}, {"f": 7, "pos": [-43, 99, -152], "size": 15}, {"f": 12, "pos": [-10, 62, -86], "size": 17, "ease": "easeInQuad"}, {"f": 34, "pos": [0, 38, -14], "size": 22, "heat": 1, "turn": 60, "ease": "easeInQuad"}, {"f": 9, "heat": 0}], dir=[0, -0.5, 0.86], light=30),
        gigante([{"f": 0, "pos": [6, -72, -160], "scale": 1.45, "lean": -4, "head": 4, "R": [-31, 92, 4], "L": [36, 26, 24], "pinchR": 0.66, "dirR": [0.05, 1, 0.1], "palmR": [0, 0.1, 1]}, {"f": 7, "lean": -12, "R": [-34, 104, -8]}, {"f": 12, "lean": 12, "R": [-14, 66, 44], "pinchR": 0.0, "dirR": [0.2, -0.3, 1], "palmR": [0, -1, -0.2], "ease": "easeInQuad"}, {"f": 22, "lean": 22, "R": [2, 30, 40], "head": 12}], ["gritted", ((13,), "grin")], handSize=9, **G0)], sfx=[{"type": "whoosh_air", "at": 8}, {"type": "riser_burst", "at": 6}], **NOMOON)
 H.shots[-1]["vfx"][0]["keys"].sort(key=lambda k: k.get("f", 0))
-hud("threw it at us", "it weighs", "73 QUINTILLION tons", HUD_DANGER, 1.3)
+hud("grabbed the moon", "the moon weighs", "73 QUINTILLION tons", HUD_DANGER, 1.3)
 
 # ================================================================== everybody runs, except one
 CAE = lambda a, b, n=60, s=34, **kw: luna([{"f": 0, "pos": a, "size": s, "heat": 1}, {"f": n, "pos": b, "turn": 25}], dir=[0, -0.8, 0.6], light=0, **kw)
 c = W("Everybody ran")
-S("23_run", c, [A("mia", -3.4, -6, 0, "scream", clips=[("runLeaning", -8)], path=[{"u": 0, "pos": [-3.4, -7]}, {"u": 1, "pos": [-3.8, 3]}]), A("gus", 3.2, -8, 0, "scream", clips=[("runLeaning", -3)], path=[{"u": 0, "pos": [3.2, -9]}, {"u": 1, "pos": [3.6, 2]}])], cam((0, 2.2, 15), (0, 12, -20), (0, 2.6, 17), (0, 13, -20), 58, [{**shake(0, 60, 0.7), "decay": 0.99}]),
+S("23_run", c, [A("mia", -3.4, -6, 0, "scream", clips=[("runLeaning", -8)], path=[{"u": 0, "pos": [-3.4, -7]}, {"u": 1, "pos": [-3.8, 3]}]), A("gus", 3.2, -8, 0, "scream", clips=[("runLeaning", -3)], path=[{"u": 0, "pos": [3.2, -9]}, {"u": 1, "pos": [3.6, 2]}])], cam((0, 2.2, 15), (0, 12, -20), (0, 2.6, 17), (0, 13, -20), 58, [{**shake(0, 60, 0.45), "decay": 0.98}]),
   vfx=[CAE([0, 92, -170], [0, 84, -150], 40, 46), chispas("#ff9a50", (0, 10, 0), (30, 20, 24), 120)], crowds=[gente(50, [-12, -22, 12, 4], 0, "panic", 4, walk=1, run=True, walkDir=0, speed=8)], sfx=[{"type": "extra/crowd_panic", "at": 0, "dur": 1.8, "gain": -3}], **NOMOON)
 c = W("Brock ran first")
-S("24_brock", c, [A("brock", 0, 4, 0, "scream", clips=[("runLeaning", -8)], path=[{"u": 0, "pos": [0.6, 2]}, {"u": 1, "pos": [-0.8, 14.5]}])], cam((1.6, 1.5, 18.5), (0, 4.0, 4), (1.0, 1.5, 21), (-0.4, 4.2, 10), 50, [{**shake(0, 60, 0.6), "decay": 0.99}]), vfx=[CAE([4, 96, -150], [4, 88, -135], 40, 46), chispas("#ff9a50", (0, 6, 4), (18, 12, 20), 90)], crowds=[gente(34, [-12, -24, 12, -6], 0, "panic", 6, walk=1, run=True, walkDir=0, speed=7)], sfx=[{"type": "whoosh_quick", "at": 6}], **NOMOON)
+S("24_brock", c, [A("brock", 0, 4, 0, "scream", clips=[("runLeaning", -8)], path=[{"u": 0, "pos": [0.6, 2]}, {"u": 1, "pos": [-0.8, 14.5]}])], cam((1.6, 1.5, 18.5), (0, 4.0, 4), (1.0, 1.5, 21), (-0.4, 4.2, 10), 50, [{**shake(0, 60, 0.4), "decay": 0.98}]), vfx=[CAE([4, 96, -150], [4, 88, -135], 40, 46), chispas("#ff9a50", (0, 6, 4), (18, 12, 20), 90)], crowds=[gente(34, [-12, -24, 12, -6], 0, "panic", 6, walk=1, run=True, walkDir=0, speed=7)], sfx=[{"type": "whoosh_quick", "at": 6}], **NOMOON)
 c = W("But my little sister")
 S("25_poppy", c, [A("poppy", 0.6, 0, -8, "blank", scale=KID)], cam((-1.0, 2.6, 9.4), (0.5, 2.9, 0), (-0.8, 2.6, 7.4), (0.5, 2.9, 0), 40), vfx=[contraluz("#ff8a4a", 2.6), chispas("#ff9a50", (0, 4, 1), (14, 8, 10), 60)], crowds=[gente(16, [-9, -14, -2.6, 5], 0, "panic", 3, walk=1, run=True, walkDir=0, speed=7), gente(16, [3.4, -14, 10, 5], 0, "panic", 5, walk=1, run=True, walkDir=0, speed=7)], **NOMOON)
 c = W("You're the goalie")
 S("26_goalie", c, [A("poppy", 1.9, 0.6, -62, "grittedAngry", scale=KID, talk=[c, c + 2], clips=[("pointYou", -6)]), A("pip", -1.7, 0, 58, "worried", faces=[(W("she said"), "grittedAngry")])], cam((-0.6, 3.0, 12.6), (0.1, 3.1, 0), (-0.3, 3.0, 11.2), (0.1, 3.2, 0), 44), vfx=[contraluz("#ff8a4a", 2.6), chispas("#ff9a50", (0, 4, 1), (14, 8, 10), 60)], **NOMOON)
 c = W("So I put my hands")
-S("27_hands", c, [A("pip", 0, 0, 180, "grittedAngry", clips=[("armsUp", W("hands up"))])], {"fov": 62, **ks((0, (1.6, 1.3, 9.6), (0, 12, -14)), ({"u": 1}, (1.2, 1.1, 8.4), (0, 16, -12))), "shake": [{**shake(0, 60, 0.9), "decay": 0.99}]},
+S("27_hands", c, [A("pip", 0, 0, 180, "grittedAngry", clips=[("armsUp", W("hands up"))])], {"fov": 62, **ks((0, (1.6, 1.3, 9.6), (0, 12, -14)), ({"u": 1}, (1.2, 1.1, 8.4), (0, 16, -12))), "shake": [{**shake(0, 60, 0.55), "decay": 0.99}]},
   vfx=[luna([{"f": 0, "pos": [0, 74, -78], "size": R, "heat": 1}, {"f": largo(c, W("The street cracked")), "pos": [0, 33, -6], "size": R, "turn": 20, "ease": "easeInQuad"}], dir=[0, -0.8, 0.6], light=10), chispas("#ffb060", (0, 8, 0), (24, 16, 20), 160)], sfx=[{"type": "riser_burst", "at": 0, "gain": -2}], **NOMOON)
 c = W("The street cracked")
 S("28_crack", c, [A("pip", 0, 0, 0, "scream", clips=[("holdUp", at_frame(0))])], cam((4.6, 3.6, 9.6), (0, 1.6, 0), (4.2, 3.2, 8.6), (0, 1.4, 0), 46, [shake(5, 24, 1.8)]), vfx=[luna([{"f": 0, "pos": [0, HOLD[1] + 4, 0], "size": R, "heat": 0.8}, {"f": 6, "pos": [0, HOLD[1] + 0.35, 0]}, {"f": 10, "pos": HOLD}], dir=[0, -1, 0], light=0), grieta(0, 0, 5, 16, color="#ff9a50", glow=0.7), onda(0, 0, "#c87a40", at=5, size=1.2, rocks=12, cracks=False)], sound="hit", sfx=[{"type": "thunder", "at": 4}], **NOMOON)
@@ -167,6 +167,7 @@ S("29_shoes", c, [A("pip_socks", 0, 0, 0, "scream", clips=[("holdUp", -14)])], c
 c = W("and the moon stopped")
 S("30_stop", c, [A("pip_socks", 0, 0, 0, "grittedAngry", clips=[("holdUp", -30)])], {"fov": 52, **ks((0, (7, 3.4, 42), (0, 7.4, 0)), ({"u": 1}, (6, 4.0, 60), (0, 9.4, 0), "easeOutQuad"))},
   vfx=[luna([{"f": 0, "pos": HOLD, "size": R, "heat": 0.35}, {"f": 14, "heat": 0}], dir=[0, -1, 0], light=0), grieta(0, 0, -30, 18, color="#cfd8ff"), polvo("#d8c8ff", count=60)], **SWEET)
+H.shots[-1]["lead"] = 16     # he is already holding it when the sound drops out
 hud("and the moon", "shots caught", "4,001", HUD_OK, 1.25, value2="dropped: 0", color2="#FFFFFF")
 
 # ================================================================== nice catch
