@@ -1,0 +1,125 @@
+{
+ "pip": {
+  "style": "anime",
+  "eyeColor": "#d9962a",
+  "skin": "#d9a27a",
+  "hair": {
+   "style": "blockSpiky",
+   "color": "#c8241c",
+   "streaks": "#ff8c1a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#f2c230"
+   },
+   "sleeves": {
+    "color": "#f2c230",
+    "cuff": "#2b3a67"
+   },
+   "legs": {
+    "color": "#2b3a67",
+    "shoes": "#141826"
+   }
+  }
+ },
+ "rocco": {
+  "skin": "#a8704a",
+  "hair": {
+   "style": "blockSpiky",
+   "color": "#23242e",
+   "streaks": "#aeb8c8"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "varsity",
+    "color": "#5a6478",
+    "strip": "#d8dce4",
+    "trim": "#d8dce4"
+   },
+   "sleeves": {
+    "color": "#5a6478",
+    "length": 1
+   },
+   "legs": {
+    "color": "#2c303c",
+    "shoes": "#8a5a34"
+   }
+  },
+  "style": "anime",
+  "eyeColor": "#5a8ac0"
+ },
+ "nell": {
+  "skin": "#8a5a40",
+  "hair": {
+   "style": "blockLong",
+   "color": "#3a2230"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "hoodie",
+    "color": "#d86a9a",
+    "trim": "#ffffff"
+   },
+   "sleeves": {
+    "color": "#d86a9a",
+    "length": 1
+   },
+   "legs": {
+    "color": "#f0e4d8",
+    "shoes": "#8a4a5a"
+   }
+  },
+  "style": "anime",
+  "eyeColor": "#9a6a2a",
+  "lashes": true
+ },
+ "baker": {
+  "skin": "#e8b894",
+  "hair": {
+   "style": "blockSwept",
+   "color": "#c8742a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#f4f0e6"
+   },
+   "sleeves": {
+    "color": "#f4f0e6",
+    "length": 1
+   },
+   "legs": {
+    "color": "#7a5a44",
+    "shoes": "#4a3428"
+   }
+  },
+  "style": "anime",
+  "eyeColor": "#4a8a5a"
+ },
+ "gran": {
+  "skin": "#d8a888",
+  "hair": {
+   "style": "blockLong",
+   "color": "#dcdce6"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "hoodie",
+    "color": "#6a8ab8",
+    "trim": "#f0e0c0"
+   },
+   "sleeves": {
+    "color": "#6a8ab8",
+    "length": 1
+   },
+   "legs": {
+    "color": "#5a4a7a",
+    "shoes": "#3a3040"
+   }
+  },
+  "style": "anime",
+  "eyeColor": "#5a7a4a",
+  "lashes": true
+ }
+}

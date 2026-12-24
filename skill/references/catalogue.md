@@ -389,3 +389,20 @@ Full example: `projects/yawn-power/make_story.py` (48 shots; helpers `monte`, `b
 **Clips**: `yawnStretch`, `yawnAt`, `holdYawn`, `dozeStand`, `sleepSitL`, `sleepSitR`, `sleepTable`, `dropBack`, `dropFront`, `dropLeft`, `dropRight`, `climbUp`, `knockSoft`. `pointYou` seen from the front is only a big hand: use `armsCrossed`.
 **Crowds**: `sit`, `asleep`, `drop: {f: [a, b], from: [x, z]}` (they fall asleep in a wave), moods `yawning` and `asleep`.
 **Sounds of our own** (`scripts/sfx_sintesis.py`, no credit needed): `extra/yawn`, `bigyawn`, `snore`, `roar`, `rumble`, `glass`.
+
+## 14. Five worlds from 24/12: weather, bad luck, floating, a gate that talks
+
+Options are written above each piece in its file. All of it is in layers and pure functions of (frame, seed), so it can be reused in any story. New stories get their own set and design; take the pieces, not the whole world.
+
+| Files (`src/engine/...`) | Sets | Effects |
+|---|---|---|
+| `sets/river.ts`, `vfx/weather.ts` (story `rain-on-me`) | `riverTown`, `rainRoom` | `cloudPal` (a cloud with a face), `fireGiant`, `waterShot`, `steamBurst`, `miniSun`, `twister`, `rainbow`, `risingDrops`, `puddles`, `riverWater` |
+| `sets/luckcity.ts`, `vfx/luck.ts` (`bad-luck-long`) | `luckCity`, `luckStadium`, `bowlingHall` | `taker`, `luckProp`, `smash`, `giftOrb`, `boltRain` |
+| `sets/float.ts`, `vfx/float.ts` (`rocks-backpack`) | `danceHall`, `floatHall`, `dentist`, `floatClass`, `skyTown`, `moveStreet` | `floatProp` (backpack, boots, rocks, pigeon, ladder, bunch), `popRise` |
+| `sets/gateTown.ts`, `vfx/gate.ts` (`polite-gate`) | `gateTown` (`feast`, `lamps`, `flags`, `noWall`) | `gatePal` (town gate or, with `small`, a house door), `stoneGiant`, `wolfPack`, `fatCat`, `lostBalls`, `kiteFlock`, `plateHop`, `bigKey` |
+
+- **Something that talks and is not a person** (`cloudPal`, `gatePal`, `floatProp` pigeon): give the words as `talkWords: [first, one after the last]`; the build turns them into frames. `talk` alone is for frames.
+- **A giant** needs something of known size in the same shot (a person, a gate) and a camera near the ground that tilts up. Keep it out of the picture until its moment: a bank of `skyPuffs` over the wall hides one 44 tall.
+- **`glassBurst` on a ceiling or a skylight:** `hole: false`, or the dark broken pane is seen from the other side.
+- **`look_` replaces whole blocks:** when it changes `post`, write all of `toneMapping`, `exposure`, `bloom`, `ao` and `grade`, or the render stops. `RAIN_OVERCAST` alone is grey and foggy; `polite-gate` shows a storm that keeps its colour (`TORMENTA`).
+- **Sounds of our own:** `extra/quack` and `extra/creak` (made by code, no licence needed).

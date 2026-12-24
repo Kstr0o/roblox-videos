@@ -1,0 +1,38 @@
+{
+ "titulo": "Something Huge Is Knocking On Our Gate 🚪",
+ "descripcion": "In my town everyone can talk to something. Rocco talks to wolves. I talk to doors. Then something huge started knocking on the town gate, and the gate told me who it was.\n\nA new story every day on Stud Town Stories.\n\n#shorts #story #animation",
+ "tags": [
+  "story",
+  "animation",
+  "short story",
+  "fantasy",
+  "giant",
+  "talking door",
+  "town",
+  "Stud Town Stories"
+ ],
+ "idioma": "en",
+ "categoria": 24,
+ "tono": "energia",
+ "formato": "largo",
+ "sintetico": true,
+ "musica": "fondo_campanas",
+ "momentos": [
+  {
+   "musica": "tension_b03",
+   "desde": "Then came the first knock",
+   "hasta": "turned the key anyway"
+  },
+  {
+   "musica": "fondo_emocion_piano",
+   "desde": "He got down on",
+   "hasta": "Monsters don't knock"
+  }
+ ],
+ "silencio": "He was taller",
+ "vuelve": {
+  "desde": "Now he comes",
+  "musica": "fondo_campanas"
+ },
+ "pausa_golpe": 0.6
+}

@@ -27,6 +27,12 @@ Measured on the hero and power stories that win on Shorts and TikTok. Nobody len
 7. **47 to 55 s, one act, the new normal, the rival in the hero's old place**, on the framing of the first shot.
 Everything the power does is seen on the hero's body (`arms`), not only around it. Example: `projects/moon-catch`.
 
+**Check before recording (24/12, the owner liked `rocks-backpack` but its script was weaker than `moon-catch`).** Reread the script and answer yes to all four:
+1. **The hero decides.** In the big scene the hero does something nobody else dares to do, and it could go wrong. If things only happen to the hero, or a friend solves it, rewrite.
+2. **Somebody laughs at the hero early, in words that come back.** The same line returns at the end with the roles swapped ("Say hi to the doorknob" / "Say hi to the giant", `polite-gate`).
+3. **Something is lost before it is won**, and it is shown.
+4. **The twist cannot be guessed from the cast.** If only one other character has a name, everybody knows who it was.
+
 ## Shape of a world story as measured in the samples (370 to 435 words, about 2 minutes)
 | Part | Starts at | Job |
 |---|---|---|
