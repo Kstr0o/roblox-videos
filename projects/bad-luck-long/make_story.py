@@ -176,7 +176,7 @@ enmano = lambda **kw: {"type": "flyer", "def": JETT, "keys": [{"f": 0, "pos": [8
 c = W("Then it picked up"); k = fr(W("and it opened"), c)
 S("51_picked", c, [], cam((-8, 6, 12), (4, 21, -18), (-6, 9, 8), (4, 25, -18), 58, [shake(k, k + 20, 0.4)]), vfx=[RELOJ, taker((0, (0, 0, -24), {**AGARRA}), (k, (0, 0, -24), {**AGARRA, "open": 0, "look": 0}), (k + 12, (0, 0, -24), {**AGARRA, "open": 1, "look": 24}), gifts=11), enmano()], sfx=[snd("whoosh_air", 0, 0), snd("extra/roar", k, 0)], shadow=SH(0, -14, 60), **CIUDAD)
 c = W("Somebody Please")
-S("52_please", c, [], cam((6, 30, 5), (8, 27, -9), (6.4, 29.8, 3.4), (8, 27.2, -9), 46), vfx=[taker((0, (0, 0, -24), {**AGARRA, "open": 1, "look": 30}), gifts=11), enmano(talk=[c, c + 1])], shadow=SH(8, -10, 30), **CIUDAD)
+S("52_please", c, [], cam((6, 30, 5), (8, 27, -9), (6.4, 29.8, 3.4), (8, 27.2, -9), 46), vfx=[taker((0, (0, 0, -24), {**AGARRA, "open": 1, "look": 30}), gifts=11), enmano(talkWords=[c, c + 1])], shadow=SH(8, -10, 30), **CIUDAD)
 c = W("Everybody took one step"); k = fr(W("step back I"), c)
 S("53_back", c, [], {"fov": 54, "keys": [{"f": 0, "pos": [-3, 4.6, -8], "target": [0, 4, 6]}, {"f": k, "pos": [-3, 4.6, -8], "target": [0, 4, 6]}, {"f": k + 6, "pos": [-3.2, 5.0, -12.5], "target": [0, 4, 6], "ease": "easeOutQuad"}, {"u": 1, "pos": [-3.2, 5.0, -13], "target": [0, 4, 6]}], "shake": [shake(k + 4, k + 14, 0.4)]}, crowds=[gente(46, [-14, -2, 14, 10], 180, "panic", 4)], sfx=[snd("hit", k + 4, 0)], shadow=SH(0, 6, 40), look_=BACK, **CIUDAD)
 c = W("I took one step forward"); k = fr(W("forward You"), c)

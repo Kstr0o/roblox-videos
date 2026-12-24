@@ -1,0 +1,43 @@
+{
+ "titulo": "My Cloud Only Rains On Me 🌧️",
+ "descripcion": "Everyone in my town is born with some weather. Marlo got sunshine. I got Gary: a small cloud that rains on me, only on me, and never says sorry. Then the river dried up, and a fire came to town. It had legs.\n\nA new story every day on Stud Town Stories.\n\n#shorts #story #animation",
+ "tags": [
+  "story",
+  "animation",
+  "short story",
+  "superpowers",
+  "rain",
+  "cloud",
+  "fire",
+  "Stud Town Stories"
+ ],
+ "idioma": "en",
+ "categoria": 24,
+ "tono": "energia",
+ "formato": "largo",
+ "sintetico": true,
+ "musica": "fondo_campanas",
+ "momentos": [
+  {
+   "musica": "tension_b03",
+   "desde": "and a fire came",
+   "hasta": "only rain on you"
+  },
+  {
+   "musica": "tension_b03",
+   "desde": "So I ran",
+   "hasta": "last flame went out"
+  },
+  {
+   "musica": "fondo_emocion_piano",
+   "desde": "I was dry",
+   "hasta": "began to rise"
+  }
+ ],
+ "silencio": "Nothing there",
+ "vuelve": {
+  "desde": "Now he's a hundred",
+  "musica": "fondo_campanas"
+ },
+ "pausa_golpe": 0.6
+}

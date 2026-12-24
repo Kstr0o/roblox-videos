@@ -1,4 +1,5 @@
 // Set library: a set builds static scenery into a scene from a params object (defaults merged with per-shot overrides).
+import { buildRiverTown, buildRainRoom } from "./river";
 import { buildLuckCity, buildLuckStadium, buildBowlingHall } from "./luckcity";
 import type * as THREE from "three";
 import plazaDefaults from "../../../params/plaza_defaults.json";
@@ -107,3 +108,6 @@ sets.add("winterRoofs", (scene, p) => buildWinterRoofs(scene, p));
 
 // the city where only one boy has accidents (24/12, story "bad-luck-long")
 for (const [n, b] of [["luckCity", buildLuckCity], ["luckStadium", buildLuckStadium], ["bowlingHall", buildBowlingHall]] as const) sets.add(n, (scene, p) => { b(scene, p); });
+
+// the summer town by the river (24/12, story "rain-on-me")
+for (const [n, b] of [["riverTown", buildRiverTown], ["rainRoom", buildRainRoom]] as const) sets.add(n, (scene, p) => { b(scene, p); });
