@@ -1,0 +1,48 @@
+{
+ "titulo": "Nobody Would Stand Next To Me 🎹",
+ "descripcion": "In my city everybody gets a gift when they turn ten. Jett got speed. Dobbs got ducks. I got bad luck: nine lightning strikes, two of them indoors. Then the lake stood up, took every gift in town... and forgot one.\n\nA new story every day on Stud Town Stories.\n\n#shorts #story #animation",
+ "tags": [
+  "story",
+  "animation",
+  "short story",
+  "superpowers",
+  "bad luck",
+  "superhero",
+  "giant",
+  "Stud Town Stories"
+ ],
+ "idioma": "en",
+ "categoria": 24,
+ "tono": "energia",
+ "formato": "largo",
+ "sintetico": true,
+ "musica": "fondo_campanas",
+ "momentos": [
+  {
+   "musica": "tension_b03",
+   "desde": "Then the lake stood",
+   "hasta": "held out my hand"
+  },
+  {
+   "musica": "tension_b03",
+   "desde": "A seagull dropped",
+   "hasta": "luck did you have"
+  },
+  {
+   "musica": "fondo_emocion_piano",
+   "desde": "I looked at the bowling",
+   "hasta": "standing in front"
+  },
+  {
+   "musica": "tension_b03",
+   "desde": "Take it back",
+   "hasta": "landed at once"
+  }
+ ],
+ "silencio": "One second",
+ "vuelve": {
+  "desde": "It popped like a",
+  "musica": "fondo_emocion_piano"
+ },
+ "pausa_golpe": 0.6
+}

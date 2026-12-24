@@ -15,6 +15,8 @@ import { addMoon } from "./moon";
 import { addNight } from "./night";
 import { addMountain } from "./mountain";
 import { addNap } from "./nap";
+import { addWeather } from "./weather";
+import { addLuck } from "./luck";
 
 export type Vfx = { object: THREE.Object3D; update: (f: number, camera: THREE.PerspectiveCamera) => void };
 export type VfxBuilder = (params: Record<string, any>, seed: number) => Vfx;
@@ -480,4 +482,4 @@ addEnergy(vfx);
 addNight(vfx);
 addMoon(vfx);
 addMountain(vfx);
-addNap(vfx);
+addNap(vfx); addWeather(vfx); addLuck(vfx);
