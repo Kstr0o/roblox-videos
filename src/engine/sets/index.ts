@@ -17,6 +17,7 @@ import * as WO from "./worlds";
 import { buildWinterRoom } from "./winterRoom";
 import { buildSeaTown, buildThrowYard } from "./seaTown";
 import { buildWinterGarden, buildWinterRoofs, buildWinterStreet } from "./winter";
+import { buildNapBus, buildNapCinema, buildNapParty, buildValleyField, buildValleyRoom, buildValleyTown } from "./valley";
 import { buildArena } from "./arena";
 import { buildChapel } from "./chapel";
 
@@ -100,4 +101,5 @@ sets.add("winterGarden", (scene, p) => buildWinterGarden(scene, p));
 sets.add("winterRoom", (scene, p) => buildWinterRoom(scene, p));
 sets.add("seaTown", (scene, p) => buildSeaTown(scene, p));
 sets.add("throwYard", (scene, p) => buildThrowYard(scene, p));
+for (const [n, b] of [["valleyTown", buildValleyTown], ["valleyField", buildValleyField], ["valleyRoom", buildValleyRoom], ["napBus", buildNapBus], ["napCinema", buildNapCinema], ["napParty", buildNapParty]] as const) sets.add(n, (scene, p) => { b(scene, p); });
 sets.add("winterRoofs", (scene, p) => buildWinterRoofs(scene, p));

@@ -23,7 +23,7 @@ const STRIDE: Record<string, number> = { walk: 4.6, runLeaning: 6.5 }; // studs 
 const TALK: Mouth[] = ["bigD", "smallD", "o", "smallD"];                 // mouth shapes cycled while a word is spoken, 3 frames each
 
 /** clips that start softly: no gathering before them */
-const CALM = new Set(["rest", "walk", "runLeaning", "sit", "sitFloor", "sadSlump", "thinking", "shyBehind", "hug", "stunned", "lookUpAwe", "freezing", "carry", "presentPlate", "shakeHands", "clapLoop", "cheerLoop", "danceLoop"]);
+const CALM = new Set(["rest", "walk", "runLeaning", "sit", "sitFloor", "sadSlump", "thinking", "shyBehind", "hug", "stunned", "lookUpAwe", "freezing", "carry", "presentPlate", "shakeHands", "clapLoop", "cheerLoop", "danceLoop", "dozeStand", "sleepSitL", "sleepSitR", "sleepTable", "holdYawn", "climbUp"]);
 
 const SAMPLES = 8; // the reference smears into about 8 discrete ghost copies
 const BLUR_DEG = 0.45, BLUR_MOVE = 0.35; // per-frame camera turn (deg) / travel (studs) above which a frame is blurred

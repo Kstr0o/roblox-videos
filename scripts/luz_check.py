@@ -10,7 +10,7 @@ Reglas de story.json:
   - AVISO si el plano 0 no es aéreo (cámara a más de 25 de altura al empezar; helper drone() de historia_kit)."""
 import json, os, subprocess, sys
 
-DIA = {"DAY_BLUE", "YARD_MORNING", "DAY_SUN", "DAY_COOL", "GOLDEN_HOUR", "PEACH_HIGHKEY", "INTERIOR_BRIGHT", "INTERIOR_NEUTRAL", "FIRE_WARM"}
+DIA = {"DAY_BLUE", "YARD_MORNING", "DAY_SUN", "DAY_COOL", "GOLDEN_HOUR", "PEACH_HIGHKEY", "INTERIOR_BRIGHT", "INTERIOR_NEUTRAL", "FIRE_WARM", "VALLEY_DAY", "VALLEY_DAWN", "VALLEY_DUSK", "INSIDE_WARM"}
 
 
 def luma(hexc):

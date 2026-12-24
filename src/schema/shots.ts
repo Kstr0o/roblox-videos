@@ -70,6 +70,7 @@ export const shotSpec = z.object({
     mood: z.string().optional(), walk: z.number().min(0).max(1).optional(), walkDir: z.number().optional(), bothWays: z.boolean().optional(), speed: z.number().optional(), run: z.boolean().optional(),
     /** stands (14/12): height of the ground at the area's front edge (z1) and back edge (z0); members stand on the slope */
     slope: z.tuple([z.number(), z.number()]).optional(), shirts: z.array(z.string()).optional(), y: z.number().optional(), rise: z.tuple([z.number(), z.number()]).optional(),
+    drop: z.object({ f: z.tuple([z.number(), z.number()]), from: z.tuple([z.number(), z.number()]).optional() }).strict().optional(), sit: z.boolean().optional(), asleep: z.boolean().optional(),
   }).strict()).optional(),
   /** per-shot overrides of the look preset (merged per top-level key: sky, fog, lights, post) */
   lookOverrides: z.record(z.unknown()).optional(),

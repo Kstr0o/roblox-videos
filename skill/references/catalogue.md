@@ -365,3 +365,27 @@ Full example: `projects/moon-catch/make_story.py` (44 shots; helpers `tiro`, `lu
 **Clips**: `catchBoth`, `catchLeft`, `catchRight` (contact at frame 3), `pitch` (leaves the hand at frame 12), `holdUp`, `heave` (leaves at frame 16), `lookHands`.
 
 Staging learnt here: something huge over a small hero is read from far away and low (camera 40 to 60 studs back); a throw needs two shots, the wind-up from the front and the flight from behind; a vertical frame has no room for a side view of a throw, film it from behind the throwers. An info card never sits over the thing that matters: move it to the word before or after. A long camera shake stays at 0.6 or less; stronger ones only for the first frames of a hit. Light that burns a face white is worse than no light: lower `halo`, `light` and the arms' `v` until the eyes read.
+
+## 13. A living mountain, sleep, a village in autumn (24/12)
+
+Full example: `projects/yawn-power/make_story.py` (48 shots; helpers `monte`, `buho`, `bostezo`, `fuego`, `volador`, `zetas`, `cristal`, `gente`, `ventanas`, `mano` at the top).
+
+**Sets**: `valleyTown` (looks `VALLEY_NIGHT`, `VALLEY_NIGHT_BACK` when the camera looks toward +Z, `VALLEY_DAY`, `VALLEY_DAWN`; round square with a fountain at 0, 0, the street leaves toward -Z; `y`, `z` move the whole town, `pip: "hole"` leaves a hole where his house was), `valleyField` (`VALLEY_DAY`: a lane with flags every ten feet and the school), `valleyRoom` (`VALLEY_NIGHT`, `VALLEY_DUSK` for the balcony seen from outside; glass doors `open` 0 to 1), `napBus`, `napParty` (`INSIDE_WARM`), `napCinema` (`CINEMA_DARK`; `front: 3` puts a row of seat backs before the shoes).
+
+**Effects** (options above each one in `src/engine/vfx/mountain.ts` and `nap.ts`):
+
+| vfx | What it does |
+|---|---|
+| `mountain` | a mountain with a face: 100 tall, `keys` move eyes, lids, brows, mouth, jaw, nose, breath; faces in `MOUNTAIN_FACES`; two stone hands (`L`, `R`) |
+| `ridgeRing` | its body curled round a town; `heldHouse` a house torn from the ground, with a balcony and people who move with it; `skyPuffs` clouds that can be swallowed; `snore` Zs and a nose bubble |
+| `owl` | a round talking owl with spectacles that dozes, falls, opens its wings |
+| `yawnWave` | rings of soft breath with stars, for any power that makes no noise |
+| `fireBreath` | a long flame between two points; `cover` (0.55) makes it read by day |
+| `glassBurst` | windows that explode; the pane stays broken in its frame |
+| `flyer` | any character of the cast in the air, with its trail |
+| `eyePool`, `feathers`, `flameHat`, `lamp` | a pool under an eye, loose feathers, Vega's hat on its own, a light where the shot needs it |
+
+**Faces**: `yawnStart`, `yawnBig`, `yawnEnd`, `fightYawn`, `drowsy`, `asleep`, `asleepSmile`, `drooling`. `deadpan` has its eyes shut: for a hero who looks at something use `blank`.
+**Clips**: `yawnStretch`, `yawnAt`, `holdYawn`, `dozeStand`, `sleepSitL`, `sleepSitR`, `sleepTable`, `dropBack`, `dropFront`, `dropLeft`, `dropRight`, `climbUp`, `knockSoft`. `pointYou` seen from the front is only a big hand: use `armsCrossed`.
+**Crowds**: `sit`, `asleep`, `drop: {f: [a, b], from: [x, z]}` (they fall asleep in a wave), moods `yawning` and `asleep`.
+**Sounds of our own** (`scripts/sfx_sintesis.py`, no credit needed): `extra/yawn`, `bigyawn`, `snore`, `roar`, `rumble`, `glass`.

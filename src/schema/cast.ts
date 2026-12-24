@@ -6,7 +6,7 @@ export const HAIR_STYLES = ["sidePart", "bob", "long", "ponytail", "tufts", "bun
   // monsters and costumes (10/12, second batch)
   "witchHat", "wolfEars", "horns", "antennae", "mummyWrap", "flatTop", "slickBack", "hood", "spaceHelmet", "pirateHat",
   // anime style (14/12): chunky block hair made for the bigger square head
-  "blockSpiky", "blockLong", "blockSwept"] as const;
+  "blockSpiky", "blockLong", "blockSwept", "blockFlameHat"] as const;
 export const EXTRAS = ["cape", "tail", "wings", "ghost"] as const;
 
 const torso = z.discriminatedUnion("kind", [

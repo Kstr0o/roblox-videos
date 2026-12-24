@@ -19,6 +19,8 @@ export const MOODS: Record<string, string[]> = {
   worried: ["worried", "blank", "nervous", "neutralTalk"],
   panic: ["scream", "worried", "hollowShock", "nervous", "scream"],
   cheer: ["bigHappy", "laugh", "happyArcs", "bigHappy"],
+  yawning: ["yawnBig", "drowsy", "yawnStart", "asleep"],
+  asleep: ["asleep", "drooling", "asleepSmile", "asleep"],
   stunned: ["blank", "hollowShock", "blank", "worried"],
 };
 
@@ -50,6 +52,11 @@ export type CrowdSpec = {
   rise?: [number, number];
   /** shirt colours instead of the palette's */
   shirts?: string[];
+  /** 24/12: they drop asleep one after another between these two frames, from the nearest to `from` to the farthest (a domino) */
+  drop?: { f: [number, number]; from?: [number, number] };
+  /** sitting on something 1.5 high, heads down if `asleep` */
+  sit?: boolean;
+  asleep?: boolean;
 };
 
 export const buildCrowd = (spec: CrowdSpec) => {
@@ -116,9 +123,10 @@ export const buildCrowd = (spec: CrowdSpec) => {
   }
 
   const base = new THREE.Matrix4(), local = new THREE.Matrix4(), rot = new THREE.Matrix4(), out = new THREE.Matrix4(), tilt = new THREE.Matrix4(), size = new THREE.Vector3();
-  const put = (im: THREE.InstancedMesh, i: number, x: number, y: number, z: number, rx = 0) => {
+  const put = (im: THREE.InstancedMesh, i: number, x: number, y: number, z: number, rx = 0, rz = 0) => {
     local.makeTranslation(x, y, z);
     if (rx) local.multiply(rot.makeRotationX(rx));
+    if (rz) local.multiply(rot.makeRotationZ(rz));
     im.setMatrixAt(i, out.multiplyMatrices(base, local));
   };
   const wrap = (v: number, lo: number, span: number) => lo + ((((v - lo) % span) + span) % span);
@@ -147,14 +155,18 @@ export const buildCrowd = (spec: CrowdSpec) => {
       } else if (hash01(w.i, seed) < 0.25) up = upR = 0.1; // a few hold their arms slightly forward
       const rows = Math.max(1, Math.round(D / 3)), row = Math.min(rows - 1, Math.floor(((z1 - z) / D) * rows));
       const gy = spec.slope ? spec.slope[0] + (spec.slope[1] - spec.slope[0]) * (rows > 1 ? row / (rows - 1) : 0) : 0;
+      let lie = 0, down = spec.asleep ? 1 : 0; const side = hash01(w.i, seed + 21) - 0.5;
+      if (spec.drop) { const [a, b] = spec.drop.f, [ox, oz] = spec.drop.from ?? [x0 + W / 2, z1], dm = Math.hypot(W, D), t0 = a + (b - a) * Math.min(1, Math.hypot(w.x - ox, w.z - oz) / dm) + hash01(w.i, seed + 22) * 3, t = (f - t0) / 13; down = Math.min(1, Math.max(0, t * 3 + 1)); lie = t <= 0 ? 0 : t < 1 ? t * t * t * 1.0 : 1 + Math.exp(-(t - 1) * 5) * Math.sin((t - 1) * 13) * 0.06; if (down > 0) { up = upR = -0.12 - lie * 0.5; bob = 0; } }
+      if (spec.sit) { up = upR = 0.45; bob = 0; }
       if (spec.slope) z = z1 - (row + 0.5) * (D / rows);   // snap to the step
       base.makeRotationY(yaw).setPosition(x, bob + gy + (spec.y ?? 0) - climb(w.i, f), z); base.scale(size.setScalar(0.86 + 0.24 * hash01(w.i, seed + 5)));
       if (w.walking && spec.run) base.multiply(tilt.makeRotationX(0.42)); // lean into the run
-      put(legL, w.i, 0.5, 2, 0, -swing); put(legR, w.i, -0.5, 2, 0, swing);
-      put(torso, w.i, 0, 3, 0); put(hair, w.i, 0, 4.72, 0);
+      if (lie > 0) { base.multiply(tilt.makeTranslation(0, 0.5 * Math.min(1, lie), 0)); base.multiply(tilt.makeRotationX(-Math.PI / 2 * lie * 0.98)); base.multiply(tilt.makeRotationZ(side * 0.9 * lie)); }
+      put(legL, w.i, 0.5, 2, 0, spec.sit ? -Math.PI / 2 : -swing); put(legR, w.i, -0.5, 2, 0, spec.sit ? -Math.PI / 2 : swing);
+      put(torso, w.i, 0, 3, 0); const nod = down * (0.34 + 0.05 * Math.sin(f / 30 * 1.7 + w.phase)), rz = down * side * 0.9; put(hair, w.i, 0 - Math.sin(rz) * 0.76, 3.96 + 0.76 * Math.cos(nod), Math.sin(nod) * 0.76, nod, rz);
       put(armL, w.i, 1, 4, 0, -up); put(armR, w.i, -1, 4, 0, -upR);
       const grp = groups.get(w.skin + ":" + w.face)!;
-      put(grp.im, w.slot, 0, 3.96, 0);
+      put(grp.im, w.slot, 0, 3.96, 0, down * (0.34 + 0.05 * Math.sin(f / 30 * 1.7 + w.phase)), down * side * 0.9);
     }
     for (const im of [legL, legR, torso, armL, armR, hair]) im.instanceMatrix.needsUpdate = true;
     const k = Math.ceil(f);

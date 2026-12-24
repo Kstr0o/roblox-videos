@@ -28,7 +28,7 @@ const drift = (w: number, d: number, t: number, seed: number, lump = 0.25) => {
   return g;
 };
 /** snowed ground: flat inside `calm` (a function that says how flat each spot is, 1 = flat), rolling outside */
-const field = (size: number, seg: number, seed: number, high: number, calm: (x: number, z: number) => number) => {
+export const field = (size: number, seg: number, seed: number, high: number, calm: (x: number, z: number) => number) => {
   const g = new THREE.PlaneGeometry(size, size, seg, seg).rotateX(-Math.PI / 2), p = g.getAttribute("position"), n = fbmField(256, seed, 6, 4);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), q = n[(Math.floor((z / size + 0.5) * 1020) & 255) * 256 + (Math.floor((x / size + 0.5) * 1020) & 255)];
@@ -38,7 +38,7 @@ const field = (size: number, seg: number, seed: number, high: number, calm: (x: 
   return g;
 };
 
-export const snowM = () => { const m = surface("snow", "#c9d6ee", { roughness: 0.92 }); m.side = THREE.DoubleSide; return m; };
+export const snowM = () => { const m = surface("snow", "#c9d6ee", { roughness: 0.92 }); m.side = THREE.DoubleSide; m.userData.snowCap = true; return m; };
 /** a window with somebody home: warm light, curtains, the cross of the frame is added as wood */
 const glow: Record<string, THREE.CanvasTexture> = {};
 const windowTex = (seed: number) => {
@@ -51,7 +51,7 @@ const windowTex = (seed: number) => {
   for (const s of [0, 1]) for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? "rgba(214,70,48,0.85)" : "rgba(170,44,34,0.85)"; const w = 8 + r() * 3; ctx.fillRect(s ? 128 - (i + 1) * 9 : i * 9, 0, w, 160); }
   return (glow[k] = toTexture(canvas));
 };
-const winMat = (seed: number, gain: number) => new THREE.MeshBasicMaterial({ map: windowTex(seed), color: new THREE.Color().setScalar(gain) });
+export const winMat = (seed: number, gain: number) => new THREE.MeshBasicMaterial({ map: windowTex(seed), color: new THREE.Color().setScalar(gain) });
 /** a round glow without texture steps (the moon's halo covers half the picture) */
 const halo = (R: number, color: string, k: number, pow = 2.2) => {
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Color(color).multiplyScalar(k) } },
@@ -61,7 +61,7 @@ const halo = (R: number, color: string, k: number, pow = 2.2) => {
 };
 let DISC: THREE.Texture | null = null;
 /** light spilled on the snow: a soft warm pool, cheaper than a lamp for every window */
-const pool = (g: THREE.Object3D, x: number, z: number, w: number, d: number, color: string, k: number, y = 0.05) => {
+export const pool = (g: THREE.Object3D, x: number, z: number, w: number, d: number, color: string, k: number, y = 0.05) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: (DISC ??= softDiscTexture(128, 0.02)), color: new THREE.Color(color).multiplyScalar(k), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 1; m.userData.keep = true; g.add(m); return m;
 };
@@ -71,7 +71,9 @@ const icicles = (g: THREE.Object3D, x0: number, x1: number, y: number, z: number
   for (const c of geo) add(g, c, ice, [0, 0, 0], [0, 0, 0], false);
 };
 let ICEM: THREE.MeshStandardMaterial | null = null;
-const ICE = () => { ICEM = new THREE.MeshStandardMaterial({ color: "#cfe6ff", roughness: 0.16, metalness: 0.1, emissive: "#5a86c0", emissiveIntensity: 0.25 }); return ICEM; };
+const ICE = () => { ICEM = new THREE.MeshStandardMaterial({ color: "#cfe6ff", roughness: 0.16, metalness: 0.1, emissive: "#5a86c0", emissiveIntensity: 0.25 }); ICEM.userData.snowCap = true; return ICEM; };
+/** the same house, lamp or fence in a season without snow: takes off every drift and icicle */
+export const thaw = (g: THREE.Object3D) => { const off: THREE.Object3D[] = []; g.traverse((o) => { if (((o as THREE.Mesh).material as THREE.Material | undefined)?.userData?.snowCap) off.push(o); }); for (const o of off) o.removeFromParent(); return g; };
 
 export type Cottage = { w?: number; d?: number; h?: number; wall?: string; kind?: "plaster" | "plank" | "brick"; roof?: string; timber?: string; seed: number; dark?: number; flat?: boolean; fairy?: boolean; far?: boolean; door?: string; attic?: boolean };
 /** a timber house facing +Z with a stone foot, beams, shutters, a snowed shingle roof, icicles and a brick chimney. flat = a roof terrace at height h */
@@ -151,7 +153,7 @@ export const lampPost = (g: THREE.Object3D, light: number, on = true) => {
   return g;
 };
 /** wooden fence from a to b with snow on every post */
-const fence = (parent: THREE.Object3D, a: [number, number], b: [number, number], seed: number) => {
+export const fence = (parent: THREE.Object3D, a: [number, number], b: [number, number], seed: number) => {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), g = at(parent, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, THREE.MathUtils.radToDeg(-Math.atan2(b[1] - a[1], b[0] - a[0]))), wood = surface("plank", "#6a4c36", { turn: true, zoom: 2 }), rail = surface("plank", "#6a4c36", { zoom: 2 }), snow = snowM(), r = rng(seed);
   g.userData.merge = true;
   for (const y of [0.9, 2.1]) box(g, [L, 0.24, 0.16], [0, y, -0.12], rail);
@@ -169,9 +171,9 @@ const snowman = (g: THREE.Object3D, seed: number) => {
   for (const sx of [-1, 1]) { const a = cyl(g, 0.07, 1.9, [sx * 1.7, 3.0, 0], matte("#4a3426", 0.9), 6, 0.04); a.rotation.z = -sx * (1.0 + (seed % 3) * 0.12); }
   return g;
 };
-const barrel = (g: THREE.Object3D, k = 1) => { const w = surface("plank", "#7a5434", { turn: true, zoom: 2.4 }), i = surface("metal", "#4a4c56"); g.userData.merge = true; cyl(g, 0.75 * k, 1.0 * k, [0, 0, 0], w, 16, 0.95 * k); cyl(g, 0.95 * k, 1.0 * k, [0, k, 0], w, 16, 0.75 * k); for (const y of [0.25, 0.92, 1.6]) cyl(g, (y > 0.5 && y < 1.2 ? 0.98 : 0.86) * k, 0.14 * k, [0, y * k, 0], i, 16); add(g, drift(1.5 * k, 1.5 * k, 0.4 * k, 6), snowM(), [0, 1.98 * k, 0]); return g; };
-const crate = (g: THREE.Object3D, s: number, seed: number) => { const w = surface("plank", "#8a6440", { zoom: 2 }), e = surface("plank", "#5e4028", { zoom: 2 }); g.userData.merge = true; box(g, [s, s, s], [0, 0, 0], w); for (const x of [-1, 1]) for (const z of [-1, 1]) box(g, [0.2, s + 0.06, 0.2], [x * s / 2, 0, z * s / 2], e); for (const y of [0, s - 0.16]) { box(g, [s + 0.14, 0.2, s + 0.14], [0, y, 0], e); } add(g, drift(s + 0.15, s + 0.15, 0.36, seed), snowM(), [0, s + 0.02, 0]); return g; };
-const logs = (g: THREE.Object3D) => { const b = surface("plank", "#5e4430", { zoom: 2 }), e = matte("#c89a66", 0.9); g.userData.merge = true; for (let row = 0; row < 4; row++) for (let i = 0; i < 6 - row; i++) { const x = (i - (5 - row) / 2) * 0.86, y = 0.42 + row * 0.74; add(g, new THREE.CylinderGeometry(0.42, 0.42, 3, 12), b, [x, y, 0], [Math.PI / 2, 0, 0]); add(g, new THREE.CylinderGeometry(0.34, 0.34, 3.06, 12), e, [x, y, 0], [Math.PI / 2, 0, 0]); } add(g, drift(3.2, 3.1, 0.7, 8), snowM(), [0, 3.0, 0]); return g; };
+export const barrel = (g: THREE.Object3D, k = 1) => { const w = surface("plank", "#7a5434", { turn: true, zoom: 2.4 }), i = surface("metal", "#4a4c56"); g.userData.merge = true; cyl(g, 0.75 * k, 1.0 * k, [0, 0, 0], w, 16, 0.95 * k); cyl(g, 0.95 * k, 1.0 * k, [0, k, 0], w, 16, 0.75 * k); for (const y of [0.25, 0.92, 1.6]) cyl(g, (y > 0.5 && y < 1.2 ? 0.98 : 0.86) * k, 0.14 * k, [0, y * k, 0], i, 16); add(g, drift(1.5 * k, 1.5 * k, 0.4 * k, 6), snowM(), [0, 1.98 * k, 0]); return g; };
+export const crate = (g: THREE.Object3D, s: number, seed: number) => { const w = surface("plank", "#8a6440", { zoom: 2 }), e = surface("plank", "#5e4028", { zoom: 2 }); g.userData.merge = true; box(g, [s, s, s], [0, 0, 0], w); for (const x of [-1, 1]) for (const z of [-1, 1]) box(g, [0.2, s + 0.06, 0.2], [x * s / 2, 0, z * s / 2], e); for (const y of [0, s - 0.16]) { box(g, [s + 0.14, 0.2, s + 0.14], [0, y, 0], e); } add(g, drift(s + 0.15, s + 0.15, 0.36, seed), snowM(), [0, s + 0.02, 0]); return g; };
+export const logs = (g: THREE.Object3D) => { const b = surface("plank", "#5e4430", { zoom: 2 }), e = matte("#c89a66", 0.9); g.userData.merge = true; for (let row = 0; row < 4; row++) for (let i = 0; i < 6 - row; i++) { const x = (i - (5 - row) / 2) * 0.86, y = 0.42 + row * 0.74; add(g, new THREE.CylinderGeometry(0.42, 0.42, 3, 12), b, [x, y, 0], [Math.PI / 2, 0, 0]); add(g, new THREE.CylinderGeometry(0.34, 0.34, 3.06, 12), e, [x, y, 0], [Math.PI / 2, 0, 0]); } add(g, drift(3.2, 3.1, 0.7, 8), snowM(), [0, 3.0, 0]); return g; };
 const sled = (g: THREE.Object3D) => { const red = surface("plank", "#b8342c", { zoom: 2, snow: 0.3 }), i = surface("metal", "#8a8e9a"); g.userData.merge = true; for (const x of [-0.8, 0, 0.8]) box(g, [0.62, 0.14, 3.6], [x, 0.8, 0], red); for (const x of [-1, 1]) { box(g, [0.14, 0.14, 4], [x * 0.95, 0.05, 0], i); for (const z of [-1.2, 1.2]) box(g, [0.12, 0.7, 0.12], [x * 0.95, 0.12, z], i); const t = add(g, new THREE.TorusGeometry(0.42, 0.07, 6, 12, Math.PI), i, [x * 0.95, 0.5, 2.0], [0, Math.PI / 2, -Math.PI / 2]); t.rotation.set(0, -Math.PI / 2, -Math.PI / 2); } return g; };
 const footprints = (parent: THREE.Object3D, pts: [number, number][], every = 1.35) => {
   const at0: THREE.Matrix4[] = [], M = new THREE.Object3D(); let side = 1;

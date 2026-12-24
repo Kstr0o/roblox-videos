@@ -13,6 +13,8 @@ import { addRunes } from "./runes";
 import { addEnergy } from "./energy";
 import { addMoon } from "./moon";
 import { addNight } from "./night";
+import { addMountain } from "./mountain";
+import { addNap } from "./nap";
 
 export type Vfx = { object: THREE.Object3D; update: (f: number, camera: THREE.PerspectiveCamera) => void };
 export type VfxBuilder = (params: Record<string, any>, seed: number) => Vfx;
@@ -477,3 +479,5 @@ addRunes(vfx);
 addEnergy(vfx);
 addNight(vfx);
 addMoon(vfx);
+addMountain(vfx);
+addNap(vfx);

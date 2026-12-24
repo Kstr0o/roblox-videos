@@ -2,16 +2,16 @@
 // measured on the reference: eye centres (0.33, 0.44) / (0.67, 0.44), eye radius 0.115, mouth centre (0.5, 0.85),
 // line width 0.022. A face is a combination of eyes + brows + mouth; expressions are named combinations.
 export type Eyes = "open" | "closedWavy" | "arcs" | "hollow" | "halfLid" | "chevron" | "dots" | "lines" | "hearts" | "stars" | "spiral" | "teary" | "sparkly" | "x"
-  | "zombie" | "sockets" | "almond" | "visor" | "slit" | "red";
+  | "shut" | "squeeze" | "zombie" | "sockets" | "almond" | "visor" | "slit" | "red";
 export type Brows = "none" | "angry" | "worried" | "oneArch";
 export type Mouth = "smallD" | "bigD" | "frown" | "dash" | "smirk" | "grit" | "teethGrid" | "zigzag" | "smileU" | "wideU" | "o" | "scream" | "wavy" | "tongue" | "cry"
-  | "fangs" | "stitched" | "jaw" | "grille" | "snarl" | "ghostO";
+  | "yawn" | "yawnHalf" | "drool" | "pressed" | "fangs" | "stitched" | "jaw" | "grille" | "snarl" | "ghostO";
 /** bare: no painted blush or nose shadow (skulls, robots, aliens, ghosts) */
 export type FaceSpec = { eyes: Eyes; brows?: Brows; mouth: Mouth; look?: [number, number]; cheeks?: boolean; blush?: boolean; sweat?: boolean; bare?: boolean };
 /** per-frame changes laid over an expression: a talking mouth, a blink, where the eyes look */
 /** iris: anime eyes (14/12) in that colour: tall eyes with a coloured iris, two highlights and a thick lash line; lashes: longer outer lashes; mustache: a drawn moustache in that colour */
 export type FaceOpts = { mouth?: Mouth; blink?: boolean; look?: [number, number]; iris?: string; lashes?: boolean; mustache?: string };
-const LOCKED_MOUTHS: Mouth[] = ["scream", "grit", "teethGrid", "zigzag", "stitched", "jaw", "grille", "snarl"]; // too specific to be replaced by a talking mouth
+const LOCKED_MOUTHS: Mouth[] = ["yawn", "yawnHalf", "drool", "pressed", "scream", "grit", "teethGrid", "zigzag", "stitched", "jaw", "grille", "snarl"]; // too specific to be replaced by a talking mouth
 const BLINKABLE: Eyes[] = ["open", "halfLid", "hollow", "dots", "sparkly", "zombie", "almond", "slit", "red"];
 export const faceKey = (name: string, o?: FaceOpts) => name + (o?.mouth ?? "") + (o?.blink ? "b" : "") + (o?.look ? o.look.join(",") : "") + (o?.iris ? "i" + o.iris + (o.lashes ? "L" : "") : "") + (o?.mustache ? "m" + o.mustache : "");
 
@@ -45,6 +45,15 @@ export const EXPRESSIONS: Record<string, FaceSpec> = {
   knockedOut: { eyes: "x", mouth: "o" },
   tongueOut: { eyes: "arcs", mouth: "tongue" },
   evilGrin: { eyes: "halfLid", brows: "angry", mouth: "wideU" },
+  // sleep (24/12): a yawn in two sizes, the fight against it, and what comes after
+  yawnStart: { eyes: "halfLid", brows: "worried", mouth: "yawnHalf" },
+  yawnBig: { eyes: "squeeze", brows: "worried", mouth: "yawn" },
+  yawnEnd: { eyes: "halfLid", brows: "worried", mouth: "o" },
+  fightYawn: { eyes: "squeeze", brows: "worried", mouth: "pressed", sweat: true },
+  drowsy: { eyes: "halfLid", brows: "worried", mouth: "dash" },
+  asleep: { eyes: "shut", mouth: "o" },
+  asleepSmile: { eyes: "shut", mouth: "smileU", blush: true },
+  drooling: { eyes: "shut", mouth: "drool" },
   // monsters (10/12, second batch)
   zombieGroan: { eyes: "zombie", mouth: "stitched", bare: true },
   zombieGrowl: { eyes: "zombie", brows: "angry", mouth: "snarl", bare: true },
@@ -136,6 +145,12 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
       case "lines":
         g.beginPath(); g.moveTo(P(cx - 0.08), P(ey)); g.quadraticCurveTo(P(cx), P(ey + 0.012), P(cx + 0.08), P(ey - 0.004)); g.stroke();
         break;
+      case "shut": // asleep: heavy lids resting, lashes down
+        g.lineWidth = lw * 1.15; g.beginPath(); g.moveTo(P(cx - 0.115), P(ey - 0.005)); g.quadraticCurveTo(P(cx), P(ey + 0.095), P(cx + 0.115), P(ey - 0.005)); g.stroke(); g.lineWidth = lw * 0.6;
+        for (const k of [-0.7, 0, 0.7]) line([[cx + k * 0.1, ey + 0.045 * (1 - k * k) + 0.012], [cx + k * 0.135, ey + 0.05 * (1 - k * k) + 0.055]]); g.lineWidth = lw; break;
+      case "squeeze": // shut with force in the middle of a yawn, with a tear in the corner
+        g.lineWidth = lw * 1.15; g.beginPath(); g.moveTo(P(cx - 0.12), P(ey + 0.05)); g.quadraticCurveTo(P(cx), P(ey - 0.035), P(cx + 0.12), P(ey + 0.05)); g.stroke(); g.lineWidth = lw * 0.55; line([[cx - side * 0.07, ey + 0.075], [cx + side * 0.06, ey + 0.075]]); line([[cx + side * 0.13, ey - 0.0], [cx + side * 0.17, ey - 0.03]]); line([[cx + side * 0.135, ey + 0.05], [cx + side * 0.18, ey + 0.045]]); g.lineWidth = lw;
+        g.fillStyle = "#8ccaf4"; g.beginPath(); g.moveTo(P(cx + side * 0.125), P(ey + 0.07)); g.quadraticCurveTo(P(cx + side * 0.175), P(ey + 0.16), P(cx + side * 0.125), P(ey + 0.17)); g.quadraticCurveTo(P(cx + side * 0.075), P(ey + 0.16), P(cx + side * 0.125), P(ey + 0.07)); g.fill(); g.strokeStyle = "#3a7ab8"; g.lineWidth = 0.01 * S; g.stroke(); g.strokeStyle = INK; g.lineWidth = lw; g.fillStyle = INK; break;
       case "arcs":
         g.beginPath(); g.moveTo(P(cx - 0.1), P(ey + 0.03)); g.quadraticCurveTo(P(cx), P(ey - 0.1), P(cx + 0.1), P(ey + 0.03)); g.stroke();
         break;
@@ -269,6 +284,14 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
       }
       g.fillStyle = INK; break;
     }
+    case "yawn": case "yawnHalf": { // the mouth of a yawn: tall and round, teeth on top, tongue at the bottom, a dark throat
+      const big = spec.mouth === "yawn", w = big ? 0.185 : 0.1, h = big ? 0.2 : 0.1, y = big ? 0.775 : 0.83; g.fillStyle = "#3a0c14"; g.beginPath(); g.moveTo(P(mx - w * 0.72), P(y - h * 0.82)); g.quadraticCurveTo(P(mx), P(y - h * 1.24), P(mx + w * 0.72), P(y - h * 0.82)); g.bezierCurveTo(P(mx + w * 1.25), P(y - h * 0.2), P(mx + w * 1.05), P(y + h), P(mx), P(y + h)); g.bezierCurveTo(P(mx - w * 1.05), P(y + h), P(mx - w * 1.25), P(y - h * 0.2), P(mx - w * 0.72), P(y - h * 0.82)); g.closePath(); g.fill(); g.lineWidth = lw * 1.1; g.stroke();
+      g.save(); g.clip(); g.fillStyle = "#14040a"; g.beginPath(); g.ellipse(P(mx), P(y + h * 0.05), P(w * 0.62), P(h * 0.6), 0, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.ellipse(P(mx), P(y - h * 1.12), P(w * 0.86), P(h * 0.42), 0, 0, 7); g.fill(); g.fillStyle = "#e8788e"; g.beginPath(); g.ellipse(P(mx), P(y + h * 0.98), P(w * 0.78), P(h * 0.56), 0, 0, 7); g.fill(); if (big) { g.strokeStyle = "rgba(150,40,64,0.8)"; g.lineWidth = lw * 0.5; line([[mx, y + h * 0.6], [mx, y + h]]); g.fillStyle = "#c84a62"; g.beginPath(); g.ellipse(P(mx), P(y - h * 0.42), P(0.016), P(0.034), 0, 0, 7); g.fill(); } g.restore(); g.strokeStyle = INK; g.lineWidth = lw; g.fillStyle = INK; break;
+    }
+    case "drool":
+      g.fillStyle = "#8ccaf4"; g.beginPath(); g.moveTo(P(mx + 0.045), P(my + 0.01)); g.quadraticCurveTo(P(mx + 0.1), P(my + 0.1), P(mx + 0.062), P(my + 0.125)); g.quadraticCurveTo(P(mx + 0.02), P(my + 0.11), P(mx + 0.045), P(my + 0.01)); g.fill(); g.strokeStyle = "#3a7ab8"; g.lineWidth = 0.01 * S; g.stroke(); g.strokeStyle = INK; g.lineWidth = lw; g.fillStyle = "#3a0c14"; g.beginPath(); g.ellipse(P(mx), P(my - 0.005), P(0.07), P(0.045), 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = INK; break;
+    case "pressed": // lips squeezed shut in a wobble, cheeks full of air
+      g.beginPath(); g.moveTo(P(mx - 0.11), P(my + 0.02)); for (let k = 0; k < 5; k++) g.quadraticCurveTo(P(mx - 0.11 + (k + 0.5) * 0.044), P(my + (k % 2 ? 0.05 : -0.03)), P(mx - 0.11 + (k + 1) * 0.044), P(my + 0.01)); g.stroke(); g.lineWidth = lw * 0.7; for (const s of [-1, 1]) { g.beginPath(); g.arc(P(mx + s * 0.25), P(my - 0.03), P(0.085), s > 0 ? -0.35 * Math.PI : 0.65 * Math.PI, s > 0 ? 0.35 * Math.PI : 1.35 * Math.PI); g.stroke(); } g.lineWidth = lw; break;
     case "tongue":
       g.fillStyle = "#e86a80"; g.beginPath(); g.ellipse(P(mx + 0.02), P(my + 0.035), P(0.045), P(0.05), 0, 0, Math.PI); g.fill(); g.stroke();
       g.beginPath(); g.moveTo(P(mx - 0.1), P(my - 0.03)); g.quadraticCurveTo(P(mx), P(my + 0.05), P(mx + 0.1), P(my - 0.03)); g.stroke();

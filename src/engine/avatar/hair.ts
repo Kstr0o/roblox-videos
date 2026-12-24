@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { roundBox } from "../quality/polish";
 
 export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "bald" | "beanie" | "rainHat" | "cap" | "pigtails" | "afro" | "crown"
-  | "blockSpiky" | "blockLong" | "blockSwept"
+  | "blockSpiky" | "blockLong" | "blockSwept" | "blockFlameHat"
   | "witchHat" | "wolfEars" | "horns" | "antennae" | "mummyWrap" | "flatTop" | "slickBack" | "hood" | "spaceHelmet" | "pirateHat";
 
 const capGeo = (r: number, h: number, seg = 9, rows = 4) => {
@@ -33,9 +33,20 @@ export const squareXZ = (pos: THREE.BufferAttribute | THREE.InterleavedBufferAtt
   }
 };
 
-export const buildHair = (style: HairStyle, color: string, anime = false, streaks?: string) => {
+/** a big soft hat of red felt with a gold band and a feather shaped like a flame (24/12). Origin: where it rests on the head */
+export const buildFlameHat = (color = "#c22a2e", band = "#f0b83a") => {
+  const g = new THREE.Group(), felt = new THREE.MeshStandardMaterial({ color, roughness: 0.92, side: THREE.DoubleSide }), gold = new THREE.MeshStandardMaterial({ color: band, roughness: 0.4, metalness: 0.35 }); felt.userData.kind = "cloth";
+  const brim = new THREE.CylinderGeometry(1.52, 0.8, 0.12, 56, 6, false), p = brim.getAttribute("position"); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x), k = Math.max(0, (r - 0.72) / 0.8); p.setXYZ(i, x * (1 + 0.05 * Math.sin(a * 3) * k), p.getY(i) + k * k * (0.2 * Math.sin(a * 2 + 0.6) + 0.16 + 0.1 * Math.sin(a * 5)), z * (1 + 0.05 * Math.cos(a * 2) * k)); } brim.computeVertexNormals(); add(g, brim, felt, [0, 0.03, 0]);
+  const pts = [[0.8, 0], [0.8, 0.28], [0.76, 0.56], [0.66, 0.84], [0.46, 1.02], [0.2, 1.05], [0.001, 0.97]].map(([x, y]) => new THREE.Vector2(x, y)), crown = new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(20), 40), q = crown.getAttribute("position"); for (let i = 0; i < q.count; i++) { const y = q.getY(i), t = Math.max(0, y - 0.4); q.setXYZ(i, q.getX(i) + t * 0.18, y - Math.exp(-Math.pow(q.getX(i) / 0.22, 2)) * t * 0.32, q.getZ(i) - t * 0.14); } crown.computeVertexNormals(); add(g, crown, felt, [0, 0.06, 0]);
+  add(g, new THREE.CylinderGeometry(0.825, 0.835, 0.2, 40, 1, true), gold, [0, 0.2, 0]); add(g, new THREE.TorusGeometry(0.16, 0.05, 8, 20), gold, [0.5, 0.24, 0.66], [0, 0.6, 0]);
+  const fl = (s: number, c: string, z: number) => { const h = new THREE.Shape(); h.moveTo(0, 0); h.bezierCurveTo(0.62, 0.35, 0.3, 0.95, 0.56, 1.55); h.bezierCurveTo(0.1, 1.35, 0.12, 1.0, -0.08, 1.2); h.bezierCurveTo(-0.5, 0.85, -0.42, 0.3, 0, 0); const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, emissive: c, emissiveIntensity: 0.4, side: THREE.DoubleSide }); add(g, new THREE.ExtrudeGeometry(h, { depth: 0.05, bevelEnabled: false }), m, [0.62, 0.24, 0.44 + z], [-0.25, 0.7, -0.5], [s, s, 1]); }; fl(0.95, "#ff7a1e", 0); fl(0.62, "#ffc93a", 0.05);
+  return g;
+};
+
+export const buildHair = (style: HairStyle, color: string, anime = false, streaks?: string): THREE.Group => {
   const grp = new THREE.Group();
   if (style === "bald") return grp;
+  if (style === "blockFlameHat") { const h = buildHair("blockLong", color, anime, streaks), hat = buildFlameHat(); hat.position.set(0, 1.12, -0.04); hat.rotation.set(-0.1, 0, 0.06); h.add(hat); return h; }
   // anime heads are squared below: a dome with few faces would sag between its corners there, so give it more faces
   const cap = anime ? (r: number, h: number, _seg?: number) => capGeo(r, h, 32, 10) : capGeo;
   const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75, flatShading: true });

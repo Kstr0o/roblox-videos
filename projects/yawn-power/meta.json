@@ -1,0 +1,42 @@
+{
+ "titulo": "My Yawn Beat a Giant 🥱",
+ "descripcion": "Everyone at my school got something good. Fire, ice, lightning. I yawn, and then you yawn. I was banned from the bus, the movies and my own birthday party... until the mountain behind our town opened its eyes.\n\nA new story every day on Stud Town Stories.\n\n#shorts #story #animation",
+ "tags": [
+  "story",
+  "animation",
+  "short story",
+  "superpowers",
+  "yawn",
+  "giant",
+  "Stud Town Stories"
+ ],
+ "idioma": "en",
+ "categoria": 24,
+ "tono": "energia",
+ "formato": "largo",
+ "sintetico": true,
+ "musica": "fondo_campanas",
+ "momentos": [
+  {
+   "musica": "tension_b03",
+   "desde": "One night, the mountain",
+   "hasta": "mom was still inside"
+  },
+  {
+   "musica": "fondo_emocion_piano",
+   "desde": "It wasn't angry",
+   "hasta": "in a thousand years"
+  },
+  {
+   "musica": "tension_b03",
+   "desde": "The mountain blinked",
+   "hasta": "nobody wins that fight"
+  }
+ ],
+ "silencio": "I opened my mouth",
+ "vuelve": {
+  "desde": "Then it put my house",
+  "musica": "fondo_emocion_piano"
+ },
+ "pausa_golpe": 0.6
+}
