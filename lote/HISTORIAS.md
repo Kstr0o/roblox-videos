@@ -84,4 +84,9 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
 - volcano-sneeze: el volcán estornuda una vez al año; un niño alérgico (Achoo) lo desatasca con espejos.
 - sun-under-bed: el sol se esconde debajo de la cama porque nadie está cuando llega.
 - moon-catch: el chico que solo sabe atrapar para la luna que lanza un gigante.
+- yawn-power: el bostezo que se pega duerme a la montaña que ruge.
+- rain-on-me: la nube que solo llueve sobre un chico apaga al gigante de fuego.
+- rocks-backpack: flotas cuando entra tu persona, y a Pip su amiga le lastraba la mochila.
+- polite-gate: el chico que habla con las puertas deja entrar al gigante que llama.
+- bad-luck-long (prueba de 2:03, no va en la cola): la mala suerte de Pip era la de los demás.
 - Y todas las demás de `projects/`: lee el `script.txt` de cada una antes de elegir idea.
