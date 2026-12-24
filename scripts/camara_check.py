@@ -6,6 +6,7 @@ tapando la cara). Para cada personaje del plano, al principio y al final del mov
     mientras el cuerpo llena la imagen,
   - la mano que levanta (handUpQuick) entre la cámara y su cara,
   - el que habla (talk) de perfil o de espaldas (más de 75 grados), que solo enseña el pelo.
+Un plano con "detail": true enseña una parte del cuerpo a propósito (los zapatos que estallan): ahí no se pide la cabeza.
 uso: python camara_check.py projects/<p> [más carpetas]   (sale con error si algún plano falla)"""
 import json, math, os, sys
 
@@ -48,7 +49,7 @@ def revisa(story):
                     if not con_cara:
                         continue
                     cab, pie = proyecta((x, ALTO_CABEZA * talla, z), pos, tgt, fov), proyecta((x, 1.0 * talla, z), pos, tgt, fov)
-                    if pie and abs(pie[0]) < 1 and abs(pie[1]) < 1.3 and (cab is None or cab[1] > 1.0 or abs(cab[0]) > 1.05) \
+                    if not s.get("detail") and pie and abs(pie[0]) < 1 and abs(pie[1]) < 1.3 and (cab is None or cab[1] > 1.0 or abs(cab[0]) > 1.05) \
                             and pie[2] < 9 * talla:
                         fallos.append(f"{nombre} sale sin cabeza (solo el cuerpo llena la imagen)")
                     yaw = math.radians(a.get("yaw") or 0)

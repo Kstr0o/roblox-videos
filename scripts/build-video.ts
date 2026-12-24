@@ -72,7 +72,7 @@ const shots = story.shots.map((s: any, i: number) => {
   const start = starts[i], frames = (i + 1 < starts.length ? starts[i + 1] : total) - start;
   if (frames < 3) throw new Error(`shot ${s.id}: only ${frames} frames long`);
   const local = (w: number) => frameOf(w) - start;
-  const { cue, cueSound, sound, lead, ...rest } = s;
+  const { cue, cueSound, sound, lead, detail, ...rest } = s;   // detail: only for camara_check.py
   if (sound) { if (!SOUNDS.includes(sound)) throw new Error(`shot ${s.id}: unknown sound "${sound}". Known: ${SOUNDS.join(", ")}`); sounds.push({ t: start / FPS, type: sound }); }
   // recorded sounds: "sfx": [{ type, word | at (local frames), dur: seconds | "shot" (a looped background layer), gain: dB, lead: seconds }]
   // lead = start that many seconds BEFORE the named frame (a riser as long as its lead ends exactly on the cut)

@@ -40,7 +40,7 @@ Count the script's words from 0, ignoring punctuation. `words.json` (from `align
 ```
 | Field | Meaning |
 |---|---|
-| `cue` | index of the shot's first word. Or `cueSound: k` to start on the k-th entry of `soundWords`. Optional `lead: frames` starts the shot that many frames before its word: use it when the voice pauses, so the silence falls on the new image and not on the old one |
+| `cue` | index of the shot's first word. Or `cueSound: k` to start on the k-th entry of `soundWords`. Optional `lead: frames` starts the shot that many frames before its word: use it when the voice pauses, so the silence falls on the new image and not on the old one. `detail: true` says the shot shows a part of the body on purpose (shoes, a hand), so `camara_check.py` does not ask for the head |
 | `sound` | `"hit"` or `"whoosh"`: a sound effect on the shot's first frame |
 | `sfx` | recorded sounds: a list of `{ "type", "word" or "at" (local frame), "dur": seconds or "shot" (makes it a looped background layer), "gain": dB, "lead": seconds }`. `lead` starts the sound that long before the named frame (risers). `type` is a file in `sfx/` (see the catalogue, section 7) |
 | `set`, `setParams` | a set id and optional overrides of its defaults (see the catalogue) |
