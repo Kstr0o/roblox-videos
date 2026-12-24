@@ -1,0 +1,38 @@
+{
+ "titulo": "You Float When Your Person Walks In 🎈",
+ "descripcion": "At my school, you float when your person walks in. I never did, not one inch in six years. Then I left my heavy backpack at home for one dance, the doors opened, and I went through the skylight.\n\nA new story every day on Stud Town Stories.\n\n#shorts #story #animation",
+ "tags": [
+  "story",
+  "animation",
+  "short story",
+  "school",
+  "best friends",
+  "floating",
+  "school dance",
+  "Stud Town Stories"
+ ],
+ "idioma": "en",
+ "categoria": 24,
+ "tono": "energia",
+ "formato": "largo",
+ "sintetico": true,
+ "musica": "fondo_campanas",
+ "momentos": [
+  {
+   "musica": "tension_b03",
+   "desde": "Then the doors opened",
+   "hasta": "was one hundred"
+  },
+  {
+   "musica": "fondo_emocion_piano",
+   "desde": "She untied her",
+   "hasta": "wasn't scared at all"
+  }
+ ],
+ "silencio": "why",
+ "vuelve": {
+  "desde": "June still moved",
+  "musica": "fondo_campanas"
+ },
+ "pausa_golpe": 0.6
+}

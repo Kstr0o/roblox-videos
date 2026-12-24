@@ -1,5 +1,7 @@
 // Set library: a set builds static scenery into a scene from a params object (defaults merged with per-shot overrides).
 import { buildRiverTown, buildRainRoom } from "./river";
+import * as FL from "./float";
+import { buildGateTown } from "./gateTown";
 import { buildLuckCity, buildLuckStadium, buildBowlingHall } from "./luckcity";
 import type * as THREE from "three";
 import plazaDefaults from "../../../params/plaza_defaults.json";
@@ -111,3 +113,9 @@ for (const [n, b] of [["luckCity", buildLuckCity], ["luckStadium", buildLuckStad
 
 // the summer town by the river (24/12, story "rain-on-me")
 for (const [n, b] of [["riverTown", buildRiverTown], ["rainRoom", buildRainRoom]] as const) sets.add(n, (scene, p) => { b(scene, p); });
+
+// the school where people float (24/12, story "rocks-backpack")
+for (const [n, b] of [["danceHall", FL.buildDanceHall], ["floatHall", FL.buildFloatHall], ["dentist", FL.buildDentist], ["floatClass", FL.buildFloatClass], ["skyTown", FL.buildSkyTown], ["moveStreet", FL.buildMoveStreet]] as const) sets.add(n, (scene, p) => { b(scene, p); });
+
+// the walled town with the talking gate (24/12, story "polite-gate")
+sets.add("gateTown", (scene, p) => { buildGateTown(scene, p); });
