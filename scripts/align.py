@@ -4,9 +4,23 @@ Output: [{"w": <word as written in the script>, "t": start seconds, "end": secon
 Whisper's words are matched to the script's words; script words it missed get interpolated times and are reported."""
 import sys, json, re, subprocess, difflib
 import numpy as np, imageio_ffmpeg
+wav, script_path, out = sys.argv[1:4]
+# 24/12: an approved narration (voz_lista.ogg) can bring its own checked word times. Whisper "small" loses its place in a crowd chant.
+# Only used when the words are the script's and the voice in the wav ends where those times say.
+import os
+ready = os.path.join(os.path.dirname(os.path.abspath(script_path)), "voz_lista_tiempos.json")
+if os.path.exists(ready):
+    d = json.load(open(ready, encoding="utf-8"))
+    said = [w for w in open(script_path, encoding="utf-8").read().split() if re.sub(r"[^a-z0-9']", "", w.lower().replace("’", "'"))]
+    if [w["w"] for w in d["words"]] != said: sys.exit("align: voz_lista_tiempos.json is not the current script: delete it or redo it")
+    pcm = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", wav, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    v = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0; v = v[:len(v) // 320 * 320].reshape(-1, 320)
+    end = float((np.nonzero(20 * np.log10(np.sqrt((v ** 2).mean(axis=1) + 1e-12)) > -40)[0][-1] + 1) * 0.02)
+    if abs(end - d["speech_end"]) > 0.15: sys.exit(f"align: the voice ends at {end:.2f} s and voz_lista_tiempos.json says {d['speech_end']:.2f} s")
+    json.dump(d, open(out, "w", encoding="utf-8"), indent=1)
+    print(f"{len(said)} script words with their checked times (voz_lista_tiempos.json); speech ends at {end:.2f} s"); sys.exit(0)
 from faster_whisper import WhisperModel
 
-wav, script_path, out = sys.argv[1:4]
 raw = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", wav, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
 audio = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
 segs, _ = WhisperModel("small", device="cpu", compute_type="int8").transcribe(audio, word_timestamps=True, vad_filter=False, language="en")
