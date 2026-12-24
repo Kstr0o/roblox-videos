@@ -27,11 +27,12 @@ Measured on the hero and power stories that win on Shorts and TikTok. Nobody len
 7. **47 to 55 s, one act, the new normal, the rival in the hero's old place**, on the framing of the first shot.
 Everything the power does is seen on the hero's body (`arms`), not only around it. Example: `projects/moon-catch`.
 
-**Check before recording (24/12, the owner liked `rocks-backpack` but its script was weaker than `moon-catch`).** Reread the script and answer yes to all four:
-1. **The hero decides.** In the big scene the hero does something nobody else dares to do, and it could go wrong. If things only happen to the hero, or a friend solves it, rewrite.
-2. **Somebody laughs at the hero early, in words that come back.** The same line returns at the end with the roles swapped ("Say hi to the doorknob" / "Say hi to the giant", `polite-gate`).
-3. **Something is lost before it is won**, and it is shown.
-4. **The twist cannot be guessed from the cast.** If only one other character has a name, everybody knows who it was.
+**Check before recording (24/12).** The owner loved `rocks-backpack` and found the script of `rain-on-me` weaker, with the same style, voice and length. Only two videos, so this is our reading, not a measurement. Before recording, answer yes to all four:
+1. **A question opens in the first two lines and stays open until about 70 %.** "And I don't know who's doing it." The cloud story only stated its rule.
+2. **The answer was in plain sight.** An everyday detail or a joke turns out to be the clue ("Maybe you're just heavy").
+3. **Nobody says the solution before we see it.** In the cloud story "Right. On me." gives the ending away one line early.
+4. **The answer is about two people**: what one did for the other, and why. A trick that only beats the monster is weaker.
+A line that comes back with the roles swapped helps too ("Say hi to the doorknob" / "Say hi to the giant", `polite-gate`).
 
 ## Shape of a world story as measured in the samples (370 to 435 words, about 2 minutes)
 | Part | Starts at | Job |
