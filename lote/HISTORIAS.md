@@ -88,5 +88,5 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
 - rain-on-me: la nube que solo llueve sobre un chico apaga al gigante de fuego.
 - rocks-backpack: flotas cuando entra tu persona, y a Pip su amiga le lastraba la mochila.
 - polite-gate: el chico que habla con las puertas deja entrar al gigante que llama.
-- bad-luck-long (prueba de 2:03, no va en la cola): la mala suerte de Pip era la de los demás.
+- bad-luck-long (prueba larga de 2:03 con tres voces; excepción a la duración, OK del dueño 24/12): la mala suerte de Pip era la de los demás.
 - Y todas las demás de `projects/`: lee el `script.txt` de cada una antes de elegir idea.

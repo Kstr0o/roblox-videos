@@ -23,9 +23,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from narrador import pausa_real  # noqa: E402  (la pausa se mide en el audio: los tiempos de whisper no dejan hueco)
 raw = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", os.path.join(proj, "audio", "narration.wav"), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
 voz = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
-for a, b in zip(W, W[1:]):
+# un coro de público superpone voces y tapa a propósito el hueco entre sus repeticiones: `"coro": "One step back"` en meta.json (24/12).
+# Solo perdona el hueco entre dos repeticiones seguidas de esa frase; que se entienda cada palabra se mira igual abajo.
+meta_p = os.path.join(proj, "meta.json")
+coro = [norm(x) for x in (json.load(open(meta_p, encoding="utf-8")).get("coro") or "").split()] if os.path.exists(meta_p) else []
+toks = [norm(w["w"]) for w in W]
+en_coro = lambda k: bool(coro) and k + 1 >= len(coro) and toks[k + 1 - len(coro):k + 1] == coro == toks[k + 1:k + 1 + len(coro)]
+for k, (a, b) in enumerate(zip(W, W[1:])):
     hueco = pausa_real(voz, 16000, a["end"], b["t"])
-    if fin(a["w"]) and hueco < 0.06 and not b["w"][:1].islower() and not re.match(r"(Mr|Mrs|Ms|Dr|St)\.$", a["w"]):
+    if fin(a["w"]) and hueco < 0.06 and not en_coro(k) and not b["w"][:1].islower() and not re.match(r"(Mr|Mrs|Ms|Dr|St)\.$", a["w"]):
         problemas.append(f'frases pegadas: "{a["w"]} {b["w"]}" ({hueco:.2f} s)')
     elif not fin(a["w"]) and not coma(a["w"]) and hueco > 0.35:
         problemas.append(f'corte en mitad de frase: "{a["w"]} ... {b["w"]}" ({hueco:.2f} s)')
