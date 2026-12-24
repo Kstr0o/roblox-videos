@@ -51,6 +51,9 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
   - La **explicación del detalle llega entre el 70 y el 85 %**, y el rasgo raro del protagonista es la solución.
   - **Final en bucle**: la última línea, corta, lleva de vuelta a la primera frase, y el último plano acaba en el encuadre del primero.
   - Nada de pedir comentarios, suscripción ni parte 2.
+  - **Antes de grabar (24/12):** una pregunta se abre en las dos primeras frases y no se contesta hasta el 70 %; la respuesta estaba a la vista
+    en un detalle o un chiste; nadie dice la solución antes de que se vea; y la respuesta va de lo que una persona hizo por otra
+    (los cuatro puntos, en `skill/references/script-rules.md`, "Check before recording").
 - Géneros que funcionan (ir rotando): un monstruo del pueblo, algo prohibido en el pueblo, un número que aparece en la
   frente cuando pasa algo, superpoderes raros. **Historias 100 % inventadas**: nunca copiar ni rehacer vídeos que ya
   existan (YouTube penaliza el contenido reutilizado). Antes de escribir, busca en la web la premisa: si ya hay vídeos
