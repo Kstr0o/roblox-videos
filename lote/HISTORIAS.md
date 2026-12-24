@@ -3,21 +3,28 @@
 Esta sesión deja listas las historias de la semana para que `lote.yml` (miércoles 05:00 UTC) las renderice y las suba solas,
 a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
 
+> **Desde el 24/12 manda este estilo (pedido del dueño: "hagamos muchísimos así para los siguientes").** Todas las historias:
+> **45 a 55 segundos, 200 a 240 palabras, unos 40-44 planos**, héroe con **poder propio**, giro que sale de un detalle a la vista
+> y **final en bucle**. Los modelos son `projects/moon-catch` (primero) y `projects/sun-under-bed`. Antes de escribir, lee
+> `LOTE.md` (puntos 1 y 2) y `skill/references/script-rules.md` (House length y Hero with powers). Si algo de más abajo choca
+> con esto, vale esto.
+
 ## Qué hacer
 1. `git pull`. Lee `cola.json`: cuenta los vídeos en estado `"listo"`. Escribe historias nuevas hasta tener **7 listas**
    (si ya hay 7, no escribas nada y termina).
-2. Por cada historia, una carpeta `projects/<slug-en-ingles>/` copiando la estructura de `projects/volcano-sneeze/`
-   (la plantilla; el dueño le dio un 7/10 a la primera versión y la segunda lleva lo que pedían sus vídeos de 10/10):
+2. Por cada historia, una carpeta `projects/<slug-en-ingles>/` copiando la estructura de `projects/moon-catch/`
+   (la plantilla desde el 24/12; la idea, el decorado, el reparto y los efectos son nuevos en cada historia):
+   - `plan.md`: las cinco preguntas del filtro de `LOTE.md`, contestadas antes de escribir el guion.
    - `script.txt`: el guion (reglas abajo). Pasa `python scripts/script_check.py projects/<slug>/script.txt` sin ningún CHECK.
    - `cast.json`: personajes con las opciones de `skill/references/catalogue.md`. El protagonista lleva un color que nadie más lleva.
-   - `make_story.py`: copia el de volcano-sneeze (los ayudantes de arriba se quedan igual) y reescribe solo la parte
-     "this story": escenas, carteles y una línea `S(...)` por plano. 75-90 planos (1,4-2,2 s), uno por frase como mínimo,
-     cortes en las palabras clave. Cada plano empieza con `C("frase del guion")` (busca la frase después del plano anterior,
-     así no hay que contar palabras) y los gestos/caras usan `c + n`. Sonidos con `M(c, {...})`. Usa los decorados, caras,
-     gestos y efectos del catálogo; varía los sitios (al menos 6).
-   - `meta.json`: `titulo`, `descripcion`, `tags`, `formato: "cuento-largo"`, `tono: "energia"`, sin `velocidad` (la voz del 23/12 va a su ritmo),
+   - `make_story.py`: parte del de moon-catch (importa los ayudantes de `scripts/historia_kit.py`) y escribe escenas,
+     carteles y una línea `S(...)` por plano. Unos 40-44 planos (1,2 s de media), uno por frase como mínimo,
+     cortes en las palabras clave. Efectos por capas, luz y encuadres: catálogo, secciones 10, 11 y 12.
+     Cada plano empieza con la frase del guion (`S("id", "frase", ...)` o `c = W("frase")`: la busca sola, no hay que contar
+     palabras). Un número suelto en `clips` es una palabra; para un fotograma del plano, `at_frame(n)`. Varía los sitios (al menos 4).
+   - `meta.json`: `titulo`, `descripcion`, `tags`, `formato: "largo"`, `tono: "energia"`, sin `velocidad` (la voz del 23/12 va a su ritmo),
      `idioma: "en"`, `sintetico: true`.
-   - Comprueba el generador con palabras falsas: crea un `words.json` de prueba (0.32 s por palabra), ejecuta
+   - Comprueba el generador con palabras falsas: crea un `words.json` de prueba (0.23 s por palabra), ejecuta
      `python projects/<slug>/make_story.py`, y borra después `words.json` y `story.json` (los hace Actions con la voz real).
 3. Commit y push a main.
 4. Hoja de revisión de cada historia: lanza `prueba.yml` con `proyecto=<slug>`, `hoja=1`, `escala=1` (todas a la vez).
@@ -25,6 +32,7 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
    caras cortadas por arriba, personajes fuera del plano, planos vacíos o quemados en blanco, efectos invisibles.
    **Prueba sin sonido (21/12):** mira la hoja sin leer el guion. Cada frase con un verbo tiene que verse pasar en su
    plano (alguien sube, algo se rompe, aparece la señal) y cada número que dice la voz sale escrito en un cartel.
+   Pasa también `python3 scripts/camara_check.py projects/<slug>`: el lote no pinta el vídeo si falla.
    Si cambias mucho, lanza otra hoja. No hace falta el vídeo entero.
 5. Añade cada historia a `cola.json` → `videos` como `{"proyecto": "<slug>", "estado": "listo"}` en el orden de publicación.
    Commit y push. No lances `lote.yml`, no toques secretos ni workflows, no subas nada a YouTube.
@@ -35,13 +43,13 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
 - Inglés. **Como mucho 1 de cada 3 historias empieza con "In this town, <regla rara>"** (21/12: abrir siempre igual
   hace que el canal parezca una copia). Las demás abren con un mundo o un narrador nuevo: un objeto que habla, un sitio
   raro o un aviso ("Never move to a town where..."). Nunca "In Stud Town" al principio. Mira `LOTE.md`, apartado del 21/12.
-- Unas 480-500 palabras (algo menos de 2:00 de vídeo con la voz del 23/12, que va a unas 4,3 palabras/s). `script_check.py` avisará de que pasa de 435: es normal. Estructura de `skill/references/title-script-style.md`, con estos cambios del 21/12:
+- **200 a 240 palabras (45 a 55 s con la voz del 23/12).** `script_check.py --family short` tiene que salir sin nada que mirar en
+  palabras. Pasos y tiempos en `skill/references/script-rules.md` (Hero with powers), con estos puntos del 21/12:
   - La **segunda frase enseña la regla funcionando** (algo que se ve), no "You see," ni "nobody knows why".
-  - Antes del 0:30 el protagonista puede perder algo con nombre.
-  - Un narrador con apodo y una frase de un mayor que vuelve al final.
-  - Un **detalle raro dicho de pasada en el primer 25 %**, un **despiste hacia el 34-43 %** (el giro: lo que haría cualquiera falla) y todos fallan.
+  - Antes de 0:15 el protagonista puede perder algo con nombre.
+  - Un **detalle raro dicho de pasada en el primer 25 %**, y **un solo intento fallido con su cifra** (los fuertes fallan delante de todos).
   - La **explicación del detalle llega entre el 70 y el 85 %**, y el rasgo raro del protagonista es la solución.
-  - Final "Now, ..." con una última línea corta que **responde a la primera frase y repite una palabra o imagen suya**.
+  - **Final en bucle**: la última línea, corta, lleva de vuelta a la primera frase, y el último plano acaba en el encuadre del primero.
   - Nada de pedir comentarios, suscripción ni parte 2.
 - Géneros que funcionan (ir rotando): un monstruo del pueblo, algo prohibido en el pueblo, un número que aparece en la
   frente cuando pasa algo, superpoderes raros. **Historias 100 % inventadas**: nunca copiar ni rehacer vídeos que ya
@@ -71,3 +79,6 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
 
 ## Historias ya hechas (no repetir la idea)
 - volcano-sneeze: el volcán estornuda una vez al año; un niño alérgico (Achoo) lo desatasca con espejos.
+- sun-under-bed: el sol se esconde debajo de la cama porque nadie está cuando llega.
+- moon-catch: el chico que solo sabe atrapar para la luna que lanza un gigante.
+- Y todas las demás de `projects/`: lee el `script.txt` de cada una antes de elegir idea.

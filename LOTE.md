@@ -72,8 +72,7 @@ lo de este canal:
        antes de la mitad.
      - **Final con eco**: la última frase responde a la pregunta de la primera y repite una palabra o una imagen suya
        (los gags del principio vuelven). Nada de pedir: ni comentar, ni suscribirse, ni parte 2.
-     - Duración: 2:00-2:25 (las 4 de 8-18 M duran 2:03-2:24), un plano cada ~1,6 s (unos 85 planos), sin pausas de más
-       de 0,8 s. `scripts/script_check.py` comprueba la segunda frase, el eco del final y que no se pida nada.
+     - Duración: ~~2:00-2:25~~, cambiado el 23/12 a 45-55 s para todas (punto 1). Sin pausas de más de 0,8 s. `scripts/script_check.py` comprueba la segunda frase, el eco del final y que no se pida nada.
      - **Cada ~15 s algo nuevo** (un número, una pregunta, una frase dicha o un giro: "se complica, empeora, cambia de
        golpe"). `script_check.py` lista los tramos de 15 s sin nada nuevo.
      - **Nada de frases de plantilla**: "And there's only one rule", "But here's the weird part", "always says one thing",
