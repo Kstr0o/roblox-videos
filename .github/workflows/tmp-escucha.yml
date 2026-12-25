@@ -1,0 +1,52 @@
+name: Temporal escucha
+on:
+  push:
+    branches: [claude/project-thread-geruhg]
+    paths: [.github/workflows/tmp-escucha.yml]
+jobs:
+  escucha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: |
+          npm install --no-audit --no-fund >/dev/null
+          python -m venv .venv && .venv/bin/pip install -q -r requirements.txt
+          curl -sL https://raw.githubusercontent.com/Kstr0o/roblox-videos/main/scripts/escucha_final.py -o scripts/escucha_vieja.py
+      - run: |
+          P=projects/sun-under-bed; N=sun-under-bed
+          mkdir -p $P/audio public/audio
+          FF=$(.venv/bin/python -c "import imageio_ffmpeg as i;print(i.get_ffmpeg_exe())")
+          $FF -v error -y -i $P/voz_lista.ogg -ac 1 -ar 44100 $P/audio/narration.wav
+          .venv/bin/python scripts/align.py $P/audio/narration.wav $P/script.txt $P/words.json
+          cp $P/words.json /tmp/w0.json
+          for d in 0 -0.06 -0.03 0.03 0.06; do
+            echo "######## tiempos movidos $d s"
+            .venv/bin/python - $d <<'PY'
+          import json,sys
+          d=float(sys.argv[1]); w=json.load(open('/tmp/w0.json'))
+          for i,x in enumerate(w['words']):
+              if i: x['t']=max(0,x['t']+d); x['end']+=d
+          json.dump(w,open('projects/sun-under-bed/words.json','w'))
+          PY
+            python3 $P/make_story.py >/dev/null && npx tsx scripts/build-video.ts $P | tail -1 | cut -c1-120
+            .venv/bin/python scripts/mix_audio.py $P/audio/narration.wav $P/words.json public/audio/$N.wav --sounds $P/sounds.json --sfx-dir sfx --meta $P/meta.json | tail -1 | cut -c1-80
+            echo "--- vieja"; .venv/bin/python scripts/escucha_vieja.py $P public/audio/$N.wav || true
+            echo "--- nueva"; .venv/bin/python scripts/escucha_final.py $P public/audio/$N.wav || true
+          done
+          echo "######## tapada a propósito: público 26 dB más alto en 'People clap when I leave'"
+          .venv/bin/python - <<'PY'
+          import json,wave,numpy as np
+          W=json.load(open('/tmp/w0.json'))['words']; json.dump(json.load(open('/tmp/w0.json')),open('projects/sun-under-bed/words.json','w'))
+          k=[i for i,w in enumerate(W) if 'People' in w['w']][0]
+          print('frase en', W[k]['t'], W[k+4]['end'])
+          f=wave.open('public/audio/sun-under-bed.wav'); sr=f.getframerate(); x=np.frombuffer(f.readframes(f.getnframes()),np.int16).astype(np.float32)/32768
+          a,b=int(W[k]['t']*sr),int(W[k+4]['end']*sr)
+          r=np.random.default_rng(3).standard_normal(b-a).astype(np.float32); x=x.copy(); x[a:b]=np.clip(x[a:b]*0.3+r*0.3,-1,1)
+          o=wave.open('/tmp/tapada.wav','wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes((x*32767).astype(np.int16).tobytes()); o.close()
+          PY
+          .venv/bin/python scripts/escucha_final.py $P /tmp/tapada.wav || true

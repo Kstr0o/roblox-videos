@@ -49,13 +49,20 @@ if os.path.exists(esc):
 from faster_whisper import WhisperModel
 raw = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", mezcla, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
 audio = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
-segs, _ = WhisperModel("small.en", device="cpu", compute_type="int8").transcribe(audio, language="en", beam_size=5)
-oido = [norm(w) for s in segs for w in s.text.split() if norm(w)]
+modelo = WhisperModel("small.en", device="cpu", compute_type="int8")
+def oir(x):
+    segs, _ = modelo.transcribe(x, language="en", beam_size=5)
+    return [norm(w) for s in segs for w in s.text.split() if norm(w)]
+def sin_oir(dicho, oido):
+    return [(i0, i1) for tag, i0, i1, j0, j1 in difflib.SequenceMatcher(None, dicho, oido, autojunk=False).get_opcodes() if tag == "delete" or (tag == "replace" and i1 - i0 > j1 - j0)]
 guion = [norm(w["w"]) for w in W]
 perdidas = []
-for tag, i0, i1, j0, j1 in difflib.SequenceMatcher(None, guion, oido, autojunk=False).get_opcodes():
-    if tag == "delete" or (tag == "replace" and i1 - i0 > j1 - j0):
-        perdidas += [W[i]["w"] for i in range(i0, i1)]
+for i0, i1 in sin_oir(guion, oir(audio)):
+    # whisper escucha a ventanas de 30 s y a veces se salta la frase del borde (25/12, historia del sol, segundo 28): antes de
+    # darla por tapada se escucha otra vez ese trozo solo, con 8 palabras a cada lado. Si está tapada de verdad, sigue sin oírse
+    a, b = max(0, i0 - 8), min(len(W), i1 + 8)
+    otra = sin_oir(guion[a:b], oir(audio[int(W[a]["t"] * 16000):int((W[b - 1]["end"] + 0.2) * 16000)]))
+    perdidas += [W[k]["w"] for k in range(i0, i1) if any(a + x <= k < a + y for x, y in otra)]
 # las cifras se oyen como dígitos ("eleven" -> "11"): no cuentan como perdidas
 perdidas = [p for p in perdidas if not re.match(r"(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|\w+ty|hundred|thousand|million)\W*$", p.lower())]
 if len(perdidas) > max(2, 0.02 * len(W)):
