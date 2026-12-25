@@ -15,7 +15,7 @@ jobs:
         with: { python-version: "3.11" }
       - run: |
           npm install --no-audit --no-fund >/dev/null
-          python -m venv .venv && .venv/bin/pip install -q -r requirements.txt
+          python -m venv .venv && .venv/bin/pip install -q -r requirements.txt soundfile
           curl -sL https://raw.githubusercontent.com/Kstr0o/roblox-videos/main/scripts/escucha_final.py -o scripts/escucha_vieja.py
       - run: |
           P=projects/sun-under-bed; N=sun-under-bed
@@ -34,9 +34,12 @@ jobs:
           json.dump(w,open('projects/sun-under-bed/words.json','w'))
           PY
             python3 $P/make_story.py >/dev/null && npx tsx scripts/build-video.ts $P | tail -1 | cut -c1-120
-            .venv/bin/python scripts/mix_audio.py $P/audio/narration.wav $P/words.json public/audio/$N.wav --sounds $P/sounds.json --sfx-dir sfx --meta $P/meta.json | tail -1 | cut -c1-80
-            echo "--- vieja"; .venv/bin/python scripts/escucha_vieja.py $P public/audio/$N.wav || true
-            echo "--- nueva"; .venv/bin/python scripts/escucha_final.py $P public/audio/$N.wav || true
+            for M in "" "--meta $P/meta.json"; do
+              echo "== mezcla con: $M"
+              .venv/bin/python scripts/mix_audio.py $P/audio/narration.wav $P/words.json public/audio/$N.wav --sounds $P/sounds.json --sfx-dir sfx $M >/dev/null
+              echo "--- vieja"; .venv/bin/python scripts/escucha_vieja.py $P public/audio/$N.wav || true
+              echo "--- nueva"; .venv/bin/python scripts/escucha_final.py $P public/audio/$N.wav || true
+            done
           done
           echo "######## tapada a propósito: público 26 dB más alto en 'People clap when I leave'"
           .venv/bin/python - <<'PY'
