@@ -79,6 +79,10 @@ lo de este canal:
        "Now everyone calls me" y "Nobody called me ... again" son las de las muestras de la skill y las usan todos los
        canales del formato. Como mucho una por guion; `script_check.py` avisa si hay dos o más.
      - Títulos que no empiecen todos igual y prueba sin sonido en la hoja (ver `lote/HISTORIAS.md`).
+     - **Títulos con plantilla (25/12, pedido del dueño; desde el lote del 29/12, sin tocar lo programado):** "I Survived [time] In [place]",
+       "I Got Hunted By [someone powerful]", "[Time] Stranded [in the middle of nowhere]", "The [thing] Only Some People Can [see]",
+       "Something Weird Happens When You [do X]" o "This [thing] Shouldn't Exist (But It Does)". Como mucho 2 iguales por lote, y lo que
+       promete el título pasa de verdad en la historia.
      - Si un Short no funciona, se mira en Studio en qué segundo se va la gente: al principio = cambiar la segunda frase;
        a mitad = se contó el secreto demasiado pronto; justo antes de acabar = el final no responde a la primera frase.
    - **Los 4 cambios de todos los canales (22/12, pedido del dueño)**. Mandan sobre lo anterior si chocan:
