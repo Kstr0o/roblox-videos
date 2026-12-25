@@ -5,7 +5,7 @@ Al acabar la sesión del martes (paso 6), `.github/workflows/lote.yml` renderiza
 lo de este canal:
 
 1. **Cuántos:** 7 por semana (1 al día). Si la nota de calidad se mantiene, luego pasa a 14 (2 al día: `"por_dia": 2` en `cola.json`).
-   - **Duración: 45 a 55 segundos (23/12, pedido del dueño), TODAS las historias.** Guion de 200 a 240 palabras, unos 40 planos.
+   - **Duración: 45 a 55 segundos (23/12, pedido del dueño), TODAS las historias** (menos las largas de la prueba del 25/12, justo debajo)**.** Guion de 200 a 240 palabras, unos 40 planos.
      YouTube empuja los Shorts con más % medio visto, y cuanto más largo es el vídeo más lejos queda ese %. En los otros canales
      del dueño (API, 23/12): 60 % visto de mediana con 35-45 s, 57 % con 45-60 s, 48 % o menos por encima de 80 s (solo 5 vídeos).
      Sustituye a la prueba de "4 de 2 min y 3 cortas". Cómo se acorta sin quedarse en un resumen (ejemplo: `sun-under-bed`, de
@@ -16,6 +16,18 @@ lo de este canal:
      - **Final en bucle:** la última frase enlaza con la primera ("somebody new is hiding under my bed" → "The sun is hiding under
        my bed") y el último plano acaba en el encuadre del primero, con `endHold=9` en `finish(...)`: quien se queda lo ve otra
        vez y eso suma % visto. La historia se cierra igual: es un eco, no un corte a medias.
+   - **Una sola idea y prueba de duración (25/12, OK del dueño; desde el lote del 29/12, sin tocar lo programado).** Sale de comparar
+     515 canales virales, cada vídeo con los de su propio canal: los que despegan repiten una idea con variaciones, y en este nicho
+     los Shorts de 100 s o más rinden ×1,6 frente a los de menos de un minuto.
+     - **La idea de todas:** algo que TODOS pueden ver enseña el secreto del protagonista (unos zapatos que recuerdan de quién huiste,
+       una puerta que se te asigna a los 10 años, una farola que se enciende cuando mientes). Encaja con el héroe de abajo: la señal es su
+       poder "malo" y el secreto, lo que vale de verdad. El filtro de la historia sigue mandando: nada de un número en la frente sin más.
+     - **Mitad y mitad:** las 7 ya escritas y en `"listo"` (45-55 s) son la mitad corta y no se tocan. El 29/12 se escriben **3 largas**
+       de unos 100 s (440-450 palabras, unos 80 planos, `script_check.py --family world`) aunque ya haya 7 listas, y se ponen en
+       `cola.json` alternadas con las cortas; en el lote siguiente, 4 largas más. En `meta.json` de las largas, `"prueba": "larga"`.
+       Lo demás, igual en las dos. Con las 14 publicadas se comparan las vistas y se queda la duración que gane.
+     - En las largas, lo que se añade son intentos que fallan y empeoran la situación, nunca explicación.
+     - Nada de temporada (Navidad, nieve, Halloween): el muñeco de nieve se quedó en 14 vistas.
    - **Si hay héroe, el poder es SUYO (23/12, pedido del dueño):** nada de que otro le salve o le preste el poder. Mundo con
      poderes, el del héroe parece el peor, rival con nombre y cifra, detalle raro a la vista, prueba en público en la que
      fallan los fuertes, y el poder "malo" resulta ser otra cosa. Los 7 pasos, en `skill/references/script-rules.md`

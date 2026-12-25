@@ -8,6 +8,10 @@ a la vez que los lotes de los demás canales. El canal es **Stud Town Stories**.
 > y **final en bucle**. Los modelos son `projects/moon-catch` (primero) y `projects/sun-under-bed`. Antes de escribir, lee
 > `LOTE.md` (puntos 1 y 2) y `skill/references/script-rules.md` (House length y Hero with powers). Si algo de más abajo choca
 > con esto, vale esto.
+>
+> **Cambio del 25/12 (OK del dueño), desde el lote del 29/12:** las historias nuevas llevan todas la misma idea (algo que todos ven enseña tu
+> secreto). Prueba de duración: ese martes se escriben **3 de unos 100 s** aunque ya haya 7 listas, y van alternadas con las cortas.
+> Está en `LOTE.md`, punto 1, "Una sola idea y prueba de duración".
 
 ## Qué hacer
 1. `git pull`. Lee `cola.json`: cuenta los vídeos en estado `"listo"`. Escribe historias nuevas hasta tener **7 listas**
