@@ -2,7 +2,7 @@
 // measured on the reference: eye centres (0.33, 0.44) / (0.67, 0.44), eye radius 0.115, mouth centre (0.5, 0.85),
 // line width 0.022. A face is a combination of eyes + brows + mouth; expressions are named combinations.
 export type Eyes = "open" | "closedWavy" | "arcs" | "hollow" | "halfLid" | "chevron" | "dots" | "lines" | "hearts" | "stars" | "spiral" | "teary" | "sparkly" | "x"
-  | "shut" | "squeeze" | "zombie" | "sockets" | "almond" | "visor" | "slit" | "red";
+  | "panic" | "fierce" | "shut" | "squeeze" | "zombie" | "sockets" | "almond" | "visor" | "slit" | "red";
 export type Brows = "none" | "angry" | "worried" | "oneArch";
 export type Mouth = "smallD" | "bigD" | "frown" | "dash" | "smirk" | "grit" | "teethGrid" | "zigzag" | "smileU" | "wideU" | "o" | "scream" | "wavy" | "tongue" | "cry"
   | "yawn" | "yawnHalf" | "drool" | "pressed" | "fangs" | "stitched" | "jaw" | "grille" | "snarl" | "ghostO";
@@ -12,7 +12,7 @@ export type FaceSpec = { eyes: Eyes; brows?: Brows; mouth: Mouth; look?: [number
 /** iris: anime eyes (14/12) in that colour: tall eyes with a coloured iris, two highlights and a thick lash line; lashes: longer outer lashes; mustache: a drawn moustache in that colour */
 export type FaceOpts = { mouth?: Mouth; blink?: boolean; look?: [number, number]; iris?: string; lashes?: boolean; mustache?: string };
 const LOCKED_MOUTHS: Mouth[] = ["yawn", "yawnHalf", "drool", "pressed", "scream", "grit", "teethGrid", "zigzag", "stitched", "jaw", "grille", "snarl"]; // too specific to be replaced by a talking mouth
-const BLINKABLE: Eyes[] = ["open", "halfLid", "hollow", "dots", "sparkly", "zombie", "almond", "slit", "red"];
+const BLINKABLE: Eyes[] = ["open", "fierce", "halfLid", "hollow", "dots", "sparkly", "zombie", "almond", "slit", "red"];
 export const faceKey = (name: string, o?: FaceOpts) => name + (o?.mouth ?? "") + (o?.blink ? "b" : "") + (o?.look ? o.look.join(",") : "") + (o?.iris ? "i" + o.iris + (o.lashes ? "L" : "") : "") + (o?.mustache ? "m" + o.mustache : "");
 
 export const EXPRESSIONS: Record<string, FaceSpec> = {
@@ -27,9 +27,11 @@ export const EXPRESSIONS: Record<string, FaceSpec> = {
   blank: { eyes: "open", mouth: "dash" }, // E09
   worried: { eyes: "open", brows: "worried", mouth: "frown", look: [0.03, 0] }, // E10
   disgust: { eyes: "chevron", mouth: "o", cheeks: true }, // E11
-  scream: { eyes: "open", mouth: "scream" }, // E12
+  scream: { eyes: "panic", mouth: "scream" }, // E12: fear, huge whites and a tiny pupil (25/12)
+  roar: { eyes: "fierce", brows: "angry", mouth: "scream" }, // the same mouth to attack or push with everything (25/12)
+  whoop: { eyes: "sparkly", mouth: "scream" }, // ... and to cheer (25/12)
   nervous: { eyes: "open", brows: "worried", mouth: "zigzag" }, // E13
-  grittedAngry: { eyes: "open", brows: "angry", mouth: "teethGrid" }, // E14
+  grittedAngry: { eyes: "fierce", brows: "angry", mouth: "teethGrid" }, // E14
   happyArcs: { eyes: "arcs", mouth: "smileU" }, // E15
   dotSmile: { eyes: "dots", mouth: "wideU" }, // E16
   eyesClosedTalk: { eyes: "lines", mouth: "smallD" },
@@ -75,13 +77,16 @@ export const EXPRESSIONS: Record<string, FaceSpec> = {
 const INK = "#0b0b0b";
 /** anime eye (14/12): tall white, big coloured iris with a darker top, pupil, two highlights, thick upper lash */
 const animeEye = (g: CanvasRenderingContext2D, S: number, cx: number, cy: number, side: number, kind: Eyes, iris: string, look: [number, number], lashes: boolean) => {
-  const P = (u: number) => u * S, rx = 0.118, ry = kind === "sparkly" ? 0.165 : 0.15, half = kind === "halfLid", shock = kind === "hollow";
+  const panic = kind === "panic", P = (u: number) => u * S, rx = panic ? 0.15 : 0.118, ry = kind === "sparkly" ? 0.165 : panic ? 0.16 : 0.15, half = kind === "halfLid", shock = kind === "hollow";
   g.save();
   g.beginPath(); g.ellipse(P(cx), P(cy), P(rx), P(ry), 0, 0, Math.PI * 2);
   if (half) { g.clip(); g.beginPath(); g.rect(P(cx - 0.2), P(cy - 0.035), P(0.4), P(0.3)); }
+  // fierce (25/12): the lid cuts the eye on a slant, low by the nose
+  const inner: [number, number] = [cx - side * (rx + 0.015), cy - 0.02], outer: [number, number] = [cx + side * (rx + 0.03), cy - 0.125], fierce = kind === "fierce";
+  if (fierce) { g.clip(); g.beginPath(); g.moveTo(P(inner[0]), P(inner[1])); g.lineTo(P(outer[0]), P(outer[1])); g.lineTo(P(outer[0]), P(cy + 0.3)); g.lineTo(P(inner[0]), P(cy + 0.3)); g.closePath(); }
   g.clip();
   g.fillStyle = "#ffffff"; g.fillRect(P(cx - 0.2), P(cy - 0.2), P(0.4), P(0.4));
-  const ir = shock ? 0.055 : kind === "sparkly" ? 0.105 : 0.092, ix = cx + look[0] * 0.8, iy = cy + 0.02 + look[1] * 0.8;
+  const ir = panic ? 0.036 : fierce ? 0.072 : shock ? 0.055 : kind === "sparkly" ? 0.105 : 0.092, ix = cx + look[0] * 0.8, iy = cy + 0.02 + look[1] * 0.8;
   const grd = g.createLinearGradient(0, P(iy - ir * 1.3), 0, P(iy + ir * 1.3));
   grd.addColorStop(0, "#1a1420"); grd.addColorStop(0.45, iris); grd.addColorStop(1, "#ffffff");
   g.fillStyle = iris; g.beginPath(); g.ellipse(P(ix), P(iy), P(ir), P(ir * 1.28), 0, 0, Math.PI * 2); g.fill();
@@ -91,18 +96,20 @@ const animeEye = (g: CanvasRenderingContext2D, S: number, cx: number, cy: number
   g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(P(ix - ir * 0.42), P(iy - ir * 0.62), P(ir * 0.36), P(ir * 0.42), 0, 0, Math.PI * 2); g.fill();
   g.beginPath(); g.arc(P(ix + ir * 0.45), P(iy + ir * 0.62), P(ir * (kind === "sparkly" ? 0.3 : 0.17)), 0, Math.PI * 2); g.fill();
   const sh = g.createLinearGradient(0, P(cy - ry), 0, P(cy - ry * 0.35)); sh.addColorStop(0, "rgba(40,30,60,0.35)"); sh.addColorStop(1, "rgba(40,30,60,0)");
-  g.fillStyle = sh; g.fillRect(P(cx - 0.2), P(cy - ry), P(0.4), P(ry));   // lid shadow on the white
+  if (!panic) { g.fillStyle = sh; g.fillRect(P(cx - 0.2), P(cy - ry), P(0.4), P(ry)); }   // lid shadow on the white
   g.restore();
+  if (panic) { g.strokeStyle = INK; g.lineWidth = 0.026 * S; g.beginPath(); g.ellipse(P(cx), P(cy), P(rx), P(ry), 0, 0, Math.PI * 2); g.stroke(); return; } // no lid: the eye is round and open all the way
   g.strokeStyle = INK; g.lineCap = "round"; g.lineWidth = 0.034 * S;
   const top = half ? cy - 0.035 : cy - ry;
   g.beginPath();
-  if (half) { g.moveTo(P(cx - rx - 0.012), P(top)); g.lineTo(P(cx + rx + 0.012), P(top)); }
+  if (fierce) { g.lineWidth = 0.042 * S; g.moveTo(P(inner[0]), P(inner[1])); g.lineTo(P(outer[0]), P(outer[1])); }
+  else if (half) { g.moveTo(P(cx - rx - 0.012), P(top)); g.lineTo(P(cx + rx + 0.012), P(top)); }
   else { g.moveTo(P(cx - rx - 0.012), P(cy - ry * 0.42)); g.quadraticCurveTo(P(cx), P(top - ry * 0.42), P(cx + rx + 0.012), P(cy - ry * 0.42)); }
   g.stroke();
   if (lashes) { g.lineWidth = 0.022 * S; g.beginPath(); g.moveTo(P(cx + side * (rx + 0.005)), P(cy - ry * 0.4)); g.lineTo(P(cx + side * (rx + 0.05)), P(cy - ry * 0.72)); g.stroke(); }
   g.lineWidth = 0.014 * S; g.beginPath(); g.ellipse(P(cx), P(cy), P(rx), P(ry), 0, Math.PI * 0.2, Math.PI * 0.8); g.stroke();
 };
-const ANIME_EYES: Eyes[] = ["open", "halfLid", "hollow", "sparkly"];
+const ANIME_EYES: Eyes[] = ["open", "halfLid", "hollow", "sparkly", "panic", "fierce"];
 
 
 /** draw a face on a square canvas of side S (transparent background) */
@@ -125,10 +132,14 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
     const side = i === 0 ? -1 : 1; // -1 = viewer's left eye
     if (opts.iris && ANIME_EYES.includes(spec.eyes)) { animeEye(g, S, cx, ey + 0.025, side, spec.eyes, opts.iris, [lx, ly], !!opts.lashes); g.lineWidth = lw; g.strokeStyle = INK; g.fillStyle = INK; }
     else switch (spec.eyes) {
-      case "open":
+      case "open": case "fierce":
         g.fillStyle = "#fff"; g.beginPath(); g.arc(P(cx), P(ey), P(er), 0, Math.PI * 2); g.fill(); g.stroke();
         g.fillStyle = INK; g.beginPath(); g.arc(P(cx + lx), P(ey + ly), P(0.046), 0, Math.PI * 2); g.fill();
         g.fillStyle = "#fff"; g.beginPath(); g.arc(P(cx + lx - 0.016), P(ey + ly - 0.018), P(0.015), 0, Math.PI * 2); g.fill(); g.fillStyle = INK; // highlight
+        break;
+      case "panic":
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(P(cx), P(ey), P(0.155), 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = INK; g.beginPath(); g.arc(P(cx + lx), P(ey + ly), P(0.026), 0, Math.PI * 2); g.fill();
         break;
       case "hollow":
         g.fillStyle = INK; g.beginPath(); g.arc(P(cx), P(ey), P(0.16), 0, Math.PI * 2); g.fill();

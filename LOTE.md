@@ -131,6 +131,10 @@ lo de este canal:
      - **Personajes de cuerpo entero y gestos vivos (23/12):** las poses nuevas cogen impulso, golpean y asientan (catálogo,
        sección 11). En `clips`, un número suelto es una PALABRA del guion: para un fotograma del plano, `at_frame(n)`. Antes
        de pintar entero, mirar una tira de cada plano (uno de cada 7 a 9 fotogramas): la foto del medio no enseña si se congela.
+     - **Gritos con los ojos (25/12, pedido del dueño):** `scream` es solo miedo o dolor (ojos blancos enormes); para atacar o
+       hacer fuerza, `roar`; para celebrar, `whoop`.
+     - **Más de un fondo (25/12, pedido del dueño):** en los 20 primeros segundos, 3 fondos distintos como mínimo. Si todo pasa en un sitio, la
+       cámara gira hacia otro lado (`polite-gate`: puerta y casas de enfrente).
      - **Decorados con superficies de verdad** (`surface()`), no colores planos, y un personaje no humano propio cuando la
        historia lo pida (`littleSun`, `longNight`, `shades` son el ejemplo; diseños nuevos en cada historia).
      - **El aire nunca está vacío** en exteriores de noche, cuevas y clímax: `chispas()` (o `polvo()` en interiores con luz).
