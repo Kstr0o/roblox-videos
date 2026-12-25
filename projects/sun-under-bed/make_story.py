@@ -116,7 +116,7 @@ S("21_wall", c, [], cam((1.4, 1.0, 0.6), (2.6, 0.5, -5), (1.2, 1.05, 1.6), (2.5,
 # ================================================================== the throw
 c = W("So I threw him")
 T = 14
-S("23_throw", c, [A("pip", 0, 2, 12, "grittedAngry", clips=[("throwUp", at_frame(0)), ("lookUpAwe", at_frame(40))], faces=[(c + 2, "scream"), (W("at the sky"), "bigHappy")])], {"fov": 50, **ks((0, (3.0, 1.6, 11.5), (0, 3.2, 1)), (12, (2.8, 1.4, 11), (0, 3.4, 1)), (26, (2.6, 1.4, 12.0), (0, 6.6, 0), "easeOutQuad"), ({"u": 1}, (2.5, 1.4, 12.2), (0, 7.0, 0))), "shake": [shake(13, 25, 0.9)]},
+S("23_throw", c, [A("pip", 0, 2, 12, "grittedAngry", clips=[("throwUp", at_frame(0)), ("lookUpAwe", at_frame(40))], faces=[(c + 2, "roar"), (W("at the sky"), "bigHappy")])], {"fov": 50, **ks((0, (3.0, 1.6, 11.5), (0, 3.2, 1)), (12, (2.8, 1.4, 11), (0, 3.4, 1)), (26, (2.6, 1.4, 12.0), (0, 6.6, 0), "easeOutQuad"), ({"u": 1}, (2.5, 1.4, 12.2), (0, 7.0, 0))), "shake": [shake(13, 25, 0.9)]},
   vfx=[sol([(0, (0.1, 3.0, 3.9), 0.76), (9, (0.2, 1.7, 4.4), 0.72), (11, (0.2, 1.7, 4.4), 0.72), (13, (0, 7.2, 2.2), 0.8, {"ease": "easeInQuad"}), (46, (-1.2, 52, -6), 0.8, {"ease": "easeOutQuad"})], ["squeeze", ((12,), "shock")], squash=[13], light=18),
        onda(0, 2, "#ffb050", at=13, size=0.9, **roca), estela([(0, 7, 2.2), (-0.4, 22, -1), (-1.2, 50, -6)], "#ff9a3a", 13, 26), nieve()], sfx=[{"type": "whoosh_air", "at": 11}, {"type": "hit", "at": 13}], **ROOF)
 c = W("He went up")
@@ -146,7 +146,7 @@ S("38_candle", c, [A("pip", -2.0, 0.4, 180, "grittedAngry", clips=[("shield", W(
 
 # ================================================================== why
 c = W("Why won't you")
-S("39_why", c, [A("pip", 0, 0, 24, "grittedAngry", faces=[(c + 1, "scream"), (c + 2, "grittedAngry"), (W("go home"), "scream"), (W("I yelled"), "worried")], clips=[("yell", at_frame(0)), ("yell", W("go home"))])], close(0, 0, 0.8, plano="tres_cuartos", dist=9), vfx=[contraluz("#6a8cff", 1.6), vaho((0.4, 3.65, 1.0), every=22), nieve()], punch=[W("go home")], **ROOFX)
+S("39_why", c, [A("pip", 0, 0, 24, "grittedAngry", faces=[(c + 1, "roar"), (c + 2, "grittedAngry"), (W("go home"), "roar"), (W("I yelled"), "worried")], clips=[("yell", at_frame(0)), ("yell", W("go home"))])], close(0, 0, 0.8, plano="tres_cuartos", dist=9), vfx=[contraluz("#6a8cff", 1.6), vaho((0.4, 3.65, 1.0), every=22), nieve()], punch=[W("go home")], **ROOFX)
 SUNSET = dict(set="beach", lookName="GOLDEN_HOUR")
 gold = [{"palette": "fire", "count": 46, "area": [-17, -34, 17, -18], "facing": 180, "cheer": 0.0, "seed": 4, "mood": "calm", "shirts": ["#e8604a", "#f2c230", "#4ab0b8", "#f2ead8", "#8a5ab0"]}]
 c = W("People clap when")
@@ -185,7 +185,7 @@ S("56_clap", c, [A("poppy", 2.4, 1, 0, "grittedAngry", scale=KID, clips=[("oneCl
 c = W("It was Poppy")
 S("57_poppy", c, [A("poppy", 0, 1, 0, "grittedAngry", scale=KID, clips=[("freezing", -20), ("oneClap", W("tiny mittens"))])], cam((3.0, 6.5, 17), (0, 2.6, -2), (2.0, 4.4, 11.5), (0, 2.6, 0), 44), vfx=[vaho((0, 2.45, 1.8), size=0.8), nieve(count=400, fall=0.6, wind=[0.2, 0.1])], crowds=gente(26, [0, 1, 2, 3, 6], facing=0, mood="stunned"), sfx=[{"type": "clap_mitten", "word": W("tiny mittens"), "gain": -1}], punch=[W("tiny mittens")], **ROOFX)
 c = W("Then four hundred")
-S("60_all", c, [A("tom", -3.4, -1.8, 14, "scream", clips=[("ovation", -9)]), A("anna", -1.4, 1.2, 4, "laugh", clips=[("ovation", -4)]), A("baker", 1.5, 1.0, -6, "scream", clips=[("ovation", -12)]), A("nana", 3.6, -1.6, -14, "bigHappy", scale=OLD, clips=[("ovation", -2)])],
+S("60_all", c, [A("tom", -3.4, -1.8, 14, "whoop", clips=[("ovation", -9)]), A("anna", -1.4, 1.2, 4, "laugh", clips=[("ovation", -4)]), A("baker", 1.5, 1.0, -6, "whoop", clips=[("ovation", -12)]), A("nana", 3.6, -1.6, -14, "bigHappy", scale=OLD, clips=[("ovation", -2)])],
   cam((-0.8, 2.0, 13.4), (0, 3.9, 0), (0.8, 2.6, 15), (0, 4.0, 0), 50, [shake(0, 60, 0.3)]), vfx=[nieve(up=0, rise=5), chispas("#ffd080", (0, 6, 1), (18, 10, 8), 70)], crowds=gente(26, ALL, cheer=1.0, mood="panic"), sfx=[{"type": "crowd_cheer", "at": 0, "dur": "shot", "gain": 10}], **ROOFX)
 c = W("scored the winning goal")
 S("61_goal", c, [], cam((5, 5.5, -5), (0, -2, -34), (-4, 8, -3), (0, -3, -34), 54), vfx=[nieve(up=0, rise=5, box=[90, 40, 80], centre=[0, 12, -15]), chispas("#ffd080", (0, 6, -10), (50, 16, 40), 160)], crowds=gente(28, ALL, cheer=1.0, mood="cheer"), sfx=[{"type": "crowd_cheer", "at": 0, "dur": "shot", "gain": 12}], **ROOFX)

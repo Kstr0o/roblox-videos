@@ -49,9 +49,11 @@ No actor should keep one expression for more than about a second: add a second `
 | `smug` | half-closed eyes, one raised brow, smirk | "here's the weird part", self-aware jokes |
 | `angryTalk` | slanted brows, open mouth | stating a rule |
 | `angryFrown` | slanted brows, frown | disapproval |
-| `grittedAngry` | slanted brows, bared teeth | rage |
+| `grittedAngry` | slanted lids and brows, bared teeth | rage, effort |
 | `hollowShock` | solid black eyes with a white dot, tight mouth | dread, the bad news |
-| `scream` | huge open mouth with teeth | panic |
+| `scream` | huge round whites, tiny pupils, huge open mouth with teeth | fear and pain only |
+| `roar` | slanted lids, the same huge mouth | attacking, throwing, pushing with everything |
+| `whoop` | big shiny eyes, the same huge mouth | cheering, a goal |
 | `worried` | brows up in the middle, small frown, eyes aside | unease |
 | `nervous` | worried brows, zig-zag mouth | the cliffhanger |
 | `disgust` | eyes as outward chevrons, tiny mouth | "gross" |
