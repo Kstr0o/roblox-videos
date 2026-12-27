@@ -118,15 +118,19 @@
   },
   {
    "proyecto": "moon-catch",
-   "estado": "listo",
+   "estado": "subido",
    "nota": "OK de Mj 24/12, vídeo visto; 27/12 adelantado (OK de Mj): ocupa el día de im-fine, que tenía la voz antigua",
-   "rehacer": "2026-12-28T16:01:00Z"
+   "rehacer": "2026-12-28T16:01:00Z",
+   "id": "WKcZ_W5Q8HU",
+   "publicar": "2026-12-28T16:01:00Z"
   },
   {
    "proyecto": "rocks-backpack",
-   "estado": "listo",
+   "estado": "subido",
    "nota": "OK de Mj 24/12, vídeo visto; 27/12 adelantado (OK de Mj): ocupa el día de losing-carnival, que tenía la voz antigua",
-   "rehacer": "2026-12-29T16:01:00Z"
+   "rehacer": "2026-12-29T16:01:00Z",
+   "id": "jc-IjUmb2z0",
+   "publicar": "2026-12-29T16:01:00Z"
   },
   {
    "proyecto": "polite-gate",
