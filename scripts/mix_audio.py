@@ -28,7 +28,14 @@ import os, re
 a.meta = a.meta or os.path.join(os.path.dirname(os.path.abspath(a.words)), "meta.json")   # the story's own, so tests sound like the real thing
 meta = json.load(open(a.meta, encoding="utf-8")) if a.meta and os.path.exists(a.meta) else {}
 MUS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "musica")
-mus = lambda name: name if os.path.exists(name) else os.path.join(MUS, name if "." in name else name + ".mp3")
+SONGS = os.path.join(os.environ.get("MUSICA_DIR") or "material", "musica")   # 28/12: the owner's songs (m01..m21), in a private repo
+def mus(name):
+    if os.path.exists(name): return name
+    if re.fullmatch(r"m\d\d", name):
+        song = os.path.join(SONGS, name + ".opus")
+        if os.path.exists(song): return song
+        print(f"mix_audio: sin la cancion {name} (falta MUSICA_DIR o el secreto ESTUDIO_TOKEN): uso fondo_pad_oscuro"); name = "fondo_pad_oscuro"
+    return os.path.join(MUS, name if "." in name else name + ".mp3")
 if meta.get("musica") and not a.music: a.music = mus(meta["musica"])
 
 def load(path):

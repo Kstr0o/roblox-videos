@@ -60,6 +60,13 @@ jobs:
             motor
             voz
             assets/voz
+      - uses: actions/checkout@v4   # 28/12: canciones del dueño (repo privado); sin el secreto se usan las de musica/
+        continue-on-error: true
+        with:
+          repository: Kstr0o/estudio-animacion
+          token: ${{ secrets.ESTUDIO_TOKEN }}
+          path: estudio
+          sparse-checkout: material
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - uses: actions/setup-python@v5
@@ -78,6 +85,7 @@ jobs:
           if [ -f $P/make_story.py ]; then python3 $P/make_story.py; fi
           .venv/bin/python scripts/voice_check.py $P/audio/narration.wav $P/words.json || true
       - name: Montaje y sonido
+        env: { MUSICA_DIR: "${{ github.workspace }}/estudio/material" }
         run: |
           npx tsx scripts/pelo_check.ts $P   # 16/12: si a alguien se le ve la cabeza a través del pelo o el gorro, no se pinta
           python3 scripts/camara_check.py $P   # 17/12: cámara dentro de alguien, sin cabeza, mano que tapa la cara o el que habla de espaldas: no se pinta
