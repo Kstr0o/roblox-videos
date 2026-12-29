@@ -50,6 +50,8 @@ export const actorSpec = z.object({
   armsColors: z.array(z.string()).min(1).optional(),
   /** size of the character over the shot: 1 = normal, linear between local frames (22/12: somebody who grows) */
   scale: z.array(z.object({ f: z.number(), v: z.number().positive() }).strict()).min(1).optional(),
+  /** height of the feet above the ground over the shot, with the body's pitch and roll in degrees (29/12: on a chair, on somebody's back, on a walking house) */
+  lift: z.array(z.object({ f: z.number(), y: z.number(), pitch: z.number().optional(), roll: z.number().optional() }).strict()).min(1).optional(),
 }).strict();
 
 export const shotSpec = z.object({
@@ -59,7 +61,7 @@ export const shotSpec = z.object({
   setParams: z.record(z.unknown()).optional(),
   look: z.string(),
   actors: z.array(actorSpec),
-  camera: z.object({ fov: z.number().min(10).max(100).optional(), keys: z.array(camKey).min(1), shake: z.array(shake).optional(), roll: z.number().optional() }).strict(),
+  camera: z.object({ fov: z.number().min(10).max(100).optional(), keys: z.array(camKey).min(1), shake: z.array(shake).optional(), roll: z.number().optional(), /** roll at the last key (29/12) */ rollTo: z.number().optional() }).strict(),
   /** where the sun's shadow box sits and how wide it is (studs). Default: around the first actor, 14 studs */
   shadow: z.object({ focus: v3, extent: z.number().positive() }).strict().optional(),
   /** effects: { type: "embers" | "flame" | "fireballs" | "rain" | "steam" | "water", ...parameters } */

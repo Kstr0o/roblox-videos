@@ -9,7 +9,7 @@ export type V3 = [number, number, number];
 export type CamKey = { f: number; pos: V3; target: V3; ease?: string };
 /** alt = sign flips every frame (15 Hz, as measured); random = redrawn every frame from a hash */
 export type Shake = { f0: number; f1: number; ampDeg: [number, number]; mode?: "alt" | "random"; decay?: number; bursts?: number };
-export type CameraSpec = { fov?: number; keys: CamKey[]; shake?: Shake[]; roll?: number };
+export type CameraSpec = { fov?: number; keys: CamKey[]; shake?: Shake[]; roll?: number; rollTo?: number };
 
 const d2r = Math.PI / 180;
 const va = new THREE.Vector3(), vb = new THREE.Vector3(), tgt = new THREE.Vector3();
@@ -51,7 +51,7 @@ export const evalCamera = (cam: THREE.PerspectiveCamera, spec: CameraSpec, f: nu
     pitch += p[1] + (q[1] - p[1]) * frac;
   }
   if (yaw || pitch) { cam.rotateY(yaw * d2r); cam.rotateX(pitch * d2r); }
-  if (spec.roll) cam.rotateZ(spec.roll * d2r);
+  if (spec.roll || spec.rollTo) { const r0 = spec.roll ?? 0, r1 = spec.rollTo ?? r0; cam.rotateZ((r0 + (r1 - r0) * ease("smooth", Math.min(1, Math.max(0, f / Math.max(1, k[k.length - 1].f))))) * d2r); }
   cam.updateMatrixWorld();
 };
 

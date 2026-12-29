@@ -19,6 +19,9 @@ import { addWeather } from "./weather";
 import { addLuck } from "./luck";
 import { addFloat } from "./float";
 import { addGate } from "./gate";
+import { addFootprints } from "./footprints";
+import { addLean } from "./lean";
+import { addChair } from "./chair";
 
 export type Vfx = { object: THREE.Object3D; update: (f: number, camera: THREE.PerspectiveCamera) => void };
 export type VfxBuilder = (params: Record<string, any>, seed: number) => Vfx;
@@ -284,7 +287,7 @@ vfx.add("rain", (p, seed) => {
         const l = len * (0.5 + h(3)), lean = (hash01(i, seed) - 0.5) * 0.12 * l, ww = w * (0.6 + hash01(i + 5, seed) * 0.9);
         const rx = right.x * ww, rz = right.z * ww;
         pos.set([x - rx, y, z - rz, x + rx, y, z + rz, x + lean - rx, y - l, z - rz, x + lean + rx, y - l, z + rz], i * 12);
-        const a = 0.35 + 0.65 * hash01(i + 9, seed);
+        const a = p.near && Math.hypot(x - cam.position.x, z - cam.position.z) < p.near ? 0 : 0.35 + 0.65 * hash01(i + 9, seed); // near: no streaks closer than this to the camera
         alpha.set([a * 0.2, a * 0.2, a, a], i * 4); // fades toward its tail (the top)
       }
       geo.attributes.position.needsUpdate = true;
@@ -485,3 +488,6 @@ addNight(vfx);
 addMoon(vfx);
 addMountain(vfx);
 addNap(vfx); addWeather(vfx); addLuck(vfx); addFloat(vfx); addGate(vfx);
+addFootprints(vfx);
+addLean(vfx);
+addChair(vfx);

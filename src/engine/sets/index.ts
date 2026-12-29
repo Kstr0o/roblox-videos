@@ -2,6 +2,9 @@
 import { buildRiverTown, buildRainRoom } from "./river";
 import * as FL from "./float";
 import { buildGateTown } from "./gateTown";
+import { buildBasementHall, buildChairGym, buildChairHall, buildChairYard } from "./chairSchool";
+import { buildLeanRock, buildLeanRoom, buildLeanStreet } from "./leanTown";
+import { buildFootBridge, buildFootStreet, buildJailCell } from "./footTown";
 import { buildLuckCity, buildLuckStadium, buildBowlingHall } from "./luckcity";
 import type * as THREE from "three";
 import plazaDefaults from "../../../params/plaza_defaults.json";
@@ -119,3 +122,13 @@ for (const [n, b] of [["danceHall", FL.buildDanceHall], ["floatHall", FL.buildFl
 
 // the walled town with the talking gate (24/12, story "polite-gate")
 sets.add("gateTown", (scene, p) => { buildGateTown(scene, p); });
+
+// the river town where footprints come a day early (29/12, story "early-footprints")
+for (const [n, b] of [["footStreet", buildFootStreet], ["footBridge", buildFootBridge], ["jailCell", buildJailCell]] as const) sets.add(n, (scene, p) => { b(scene, p); });
+
+// the seaside street where houses lean toward whoever they miss (29/12, story "leaning-house")
+for (const [n, b] of [["leanStreet", buildLeanStreet], ["leanRoom", buildLeanRoom], ["leanRock", buildLeanRock]] as const) sets.add(n, (scene, p) => { b(scene, p); });
+sets.add("empty", () => {}); // nothing but sky: for scenes made only of effects (the open sea)
+
+// the school where your chair grows when somebody is scared of you (29/12, story "tall-chair")
+for (const [n, b] of [["chairYard", buildChairYard], ["chairHall", buildChairHall], ["basementHall", buildBasementHall], ["chairGym", buildChairGym]] as const) sets.add(n, (scene, p) => { b(scene, p); });

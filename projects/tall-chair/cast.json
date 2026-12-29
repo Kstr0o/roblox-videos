@@ -1,0 +1,231 @@
+{
+ "pip": {
+  "style": "anime",
+  "eyeColor": "#d9962a",
+  "skin": "#d9a27a",
+  "hair": {
+   "style": "blockSpiky",
+   "color": "#c8241c",
+   "streaks": "#ff8c1a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#f2c230"
+   },
+   "sleeves": {
+    "color": "#f2c230",
+    "cuff": "#2b3a67"
+   },
+   "legs": {
+    "color": "#2b3a67",
+    "shoes": "#141826",
+    "sole": "#4a5270"
+   }
+  }
+ },
+ "pipb": {
+  "style": "anime",
+  "eyeColor": "#d9962a",
+  "skin": "#d9a27a",
+  "hair": {
+   "style": "blockSpiky",
+   "color": "#c8241c",
+   "streaks": "#ff8c1a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#fbf4f6"
+   },
+   "sleeves": {
+    "color": "#fbf4f6",
+    "cuff": "#f8a8bc"
+   },
+   "legs": {
+    "color": "#fbf4f6",
+    "shoes": "#f8a8bc",
+    "sole": "#f4b8c8"
+   }
+  }
+ },
+ "dot": {
+  "skin": "#8a5a40",
+  "hair": {
+   "style": "afro",
+   "color": "#2a1c1a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "hoodie",
+    "color": "#3aa8a0",
+    "trim": "#ffffff"
+   },
+   "sleeves": {
+    "color": "#3aa8a0",
+    "length": 1
+   },
+   "legs": {
+    "color": "#5a4a8a",
+    "shoes": "#f4f4f8",
+    "sole": "#b8b8c8"
+   }
+  },
+  "style": "anime",
+  "eyeColor": "#6a3a1a",
+  "lashes": true
+ },
+ "knox": {
+  "skin": "#f0cfae",
+  "hair": {
+   "style": "flatTop",
+   "color": "#2a2630"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "varsity",
+    "color": "#6a3a8a",
+    "strip": "#f4ece0"
+   },
+   "sleeves": {
+    "color": "#f4ece0",
+    "length": 1
+   },
+   "legs": {
+    "color": "#2c2c38",
+    "shoes": "#e8e4dc",
+    "sole": "#a89a90"
+   }
+  },
+  "style": "anime",
+  "eyeColor": "#4a7ab0"
+ },
+ "lunch": {
+  "skin": "#e2b08a",
+  "hair": {
+   "style": "bun",
+   "color": "#8a8a92"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#e8a8b8"
+   },
+   "sleeves": {
+    "color": "#e8a8b8",
+    "length": 1
+   },
+   "legs": {
+    "color": "#5a4a6a",
+    "shoes": "#f4f4f0",
+    "sole": "#b8b4ac"
+   }
+  },
+  "style": "anime",
+  "eyeColor": "#5a8a5a",
+  "lashes": true
+ },
+ "janitor": {
+  "skin": "#a8704a",
+  "hair": {
+   "style": "cap",
+   "color": "#4a6a5a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#5a7a8a"
+   },
+   "sleeves": {
+    "color": "#5a7a8a",
+    "length": 1
+   },
+   "legs": {
+    "color": "#4a5a68",
+    "shoes": "#3a2a20",
+    "sole": "#6a5040"
+   }
+  },
+  "style": "anime",
+  "eyeColor": "#6a4a2a",
+  "mustache": "#8a8a90"
+ },
+ "kida": {
+  "skin": "#f0d2b4",
+  "hair": {
+   "style": "pigtails",
+   "color": "#c89a4a"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "stripes",
+    "color": "#d85a7a",
+    "color2": "#f8f0e8",
+    "bands": 5
+   },
+   "sleeves": {
+    "color": "#d85a7a",
+    "length": 1
+   },
+   "legs": {
+    "color": "#4a6aa0",
+    "shoes": "#f4f4f0",
+    "sole": "#c8b8b0"
+   }
+  },
+  "style": "anime",
+  "eyeColor": "#5a8ac0",
+  "lashes": true
+ },
+ "kidb": {
+  "skin": "#8a5a40",
+  "hair": {
+   "style": "blockSpiky",
+   "color": "#1f1a1c",
+   "streaks": "#3a2a2c"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plaid",
+    "color": "#4a8a5a",
+    "color2": "#e8e0c0"
+   },
+   "sleeves": {
+    "color": "#4a8a5a",
+    "length": 1
+   },
+   "legs": {
+    "color": "#4a4a5a",
+    "shoes": "#3a2a20",
+    "sole": "#6a5040"
+   }
+  },
+  "style": "anime",
+  "eyeColor": "#7a4a2a"
+ },
+ "kidc": {
+  "skin": "#c89468",
+  "hair": {
+   "style": "bob",
+   "color": "#5a3428"
+  },
+  "outfit": {
+   "torso": {
+    "kind": "plain",
+    "color": "#5a8ad0"
+   },
+   "sleeves": {
+    "color": "#5a8ad0",
+    "length": 1
+   },
+   "legs": {
+    "color": "#3a3a5a",
+    "shoes": "#e8e4dc",
+    "sole": "#a8a098"
+   }
+  },
+  "style": "anime",
+  "eyeColor": "#4a7a4a",
+  "lashes": true
+ }
+}

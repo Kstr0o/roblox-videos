@@ -1,0 +1,34 @@
+{
+ "titulo": "Something Weird Happens When You're Scared of Me 🪑",
+ "descripcion": "At my school, your chair grows when somebody is scared of you. I'm at forty feet, and I say sorry to lamp posts. So who is it?\n\nA new story every day on Stud Town Stories.\n\n#shorts #story #animation",
+ "tags": [
+  "story",
+  "animation",
+  "short story",
+  "fantasy",
+  "school",
+  "monster",
+  "basement",
+  "best friend",
+  "Stud Town Stories"
+ ],
+ "idioma": "en",
+ "categoria": 24,
+ "tono": "energia",
+ "formato": "largo",
+ "prueba": "larga",
+ "musica": "m05",
+ "momentos": [
+  {
+   "musica": "tension_b03",
+   "desde": "On Friday, all nine",
+   "hasta": "exactly the same height"
+  }
+ ],
+ "silencio": "And my chair went up",
+ "vuelve": {
+  "desde": "I leaned in",
+  "musica": "fondo_emocion_piano"
+ },
+ "pausa_golpe": 0.9
+}

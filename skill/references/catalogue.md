@@ -406,5 +406,23 @@ Options are written above each piece in its file. All of it is in layers and pur
 - **Something that talks and is not a person** (`cloudPal`, `gatePal`, `floatProp` pigeon): give the words as `talkWords: [first, one after the last]`; the build turns them into frames. `talk` alone is for frames.
 - **A giant** needs something of known size in the same shot (a person, a gate) and a camera near the ground that tilts up. Keep it out of the picture until its moment: a bank of `skyPuffs` over the wall hides one 44 tall.
 - **`glassBurst` on a ceiling or a skylight:** `hole: false`, or the dark broken pane is seen from the other side.
-- **`look_` replaces whole blocks:** when it changes `post`, write all of `toneMapping`, `exposure`, `bloom`, `ao` and `grade`, or the render stops. `RAIN_OVERCAST` alone is grey and foggy; `polite-gate` shows a storm that keeps its colour (`TORMENTA`).
+- **`look_` replaces whole blocks:** when it changes `post`, write all of `toneMapping`, `exposure`, `bloom`, `ao` and `grade`, or the render stops. `RAIN_OVERCAST` alone is grey and foggy; `polite-gate` shows a storm that keeps its colour (`TORMENTA`).  A `sky` without `gradientHeight`, `hazeHeight` and the `cloud…` fields comes out as two flat bands with a hard edge (29/12).
 - **Sounds of our own:** `extra/quack` and `extra/creak` (made by code, no licence needed).
+
+## 15. Three worlds from 29/12: footprints a day early, houses that lean, chairs that grow
+
+Same rule as section 14: options above each piece in its file, pure functions of (frame, seed), take the pieces and not the whole world.
+
+| Files (`src/engine/...`) | Sets | Effects |
+|---|---|---|
+| `sets/footTown.ts`, `vfx/footprints.ts` (story `early-footprints`) | `footStreet`, `footBridge`, `jailCell` | `footTrail` (glowing prints that appear, light up or are pressed in), `snailPal`, `oldBridge` (planks fall in order), `frogBoots`, `pickleJar`, `lunchBox`, `cellDoor` |
+| `sets/leanTown.ts`, `vfx/lean.ts` (`leaning-house`) | `leanStreet`, `leanRoom`, `leanRock`, `empty` (sky only) | `leanHouse` (leans, gets up, walks, bends its knees, forty ropes), `fishBowl` (the water stays level), `boatHut`, `bigSea`, `longBeard`, `bathTub`, `redBoat`, `resbala`, `flatCar`, `shears`, `sledge`, `coils`, `houseFoot` |
+| `sets/chairSchool.ts`, `vfx/chair.ts` (`tall-chair`) | `chairYard`, `chairHall` (a ruler of 50 feet on the wall), `basementHall`, `chairGym` | `tallChair` (with or without a face), `basementBeast` (fur, 27 tall, holds a building), `cafeBox`, `forkRack`, `lockDoor`, `cookies`, `bunnyEars`, `bentLamp`, `pairEyes` |
+
+`vfx/pals.ts` has the shared pieces for something that talks and is not a person: eyes with lids and a look, blinking, a mouth that follows its words.
+
+- **`lift` on an actor:** `lift: [{ f, y, pitch, roll }]` raises somebody off the ground and tips them (riding on a back, a chair, a boat, a walking house). Keys are frames of the shot. Compute them from the keys of whatever carries them: helpers `en_casa` (`leaning-house`) and `en_silla` (`tall-chair`) in their `make_story.py`.
+- **Riding on somebody's back:** `a_cuestas` in `early-footprints`. No `sit` (the shoes come out of the chest of who carries) and, seen from the front, no `hug` (the arms cover the face): `rest` or `cheerLoop`, 2.5 up and 0.95 behind.
+- **`camera.rollTo`:** the roll goes from `roll` to `rollTo` during the shot. A room built straight and filmed with a roll is a leaning house; give the same number to whatever stays level (`level` in `fishBowl`, `lean` in `leanRoom`).
+- **`rain` has `near`:** no streaks closer to the camera than that.
+- **`follow` moves an effect by what the actor has moved**, so the effect's own `pos` has to include where the actor starts. `lookDown` is the clip for looking at one's feet (`lookUnder` crouches).

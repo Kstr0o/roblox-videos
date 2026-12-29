@@ -110,6 +110,10 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
         const q = a.scale, i = q.findIndex((k) => k.f > local);
         av.root.scale.setScalar(i === 0 ? q[0].v : i < 0 ? q[q.length - 1].v : THREE.MathUtils.mapLinear(local, q[i - 1].f, q[i].f, q[i - 1].v, q[i].v));
       }
+      if (a.lift) {
+        const q = a.lift, i = q.findIndex((k) => k.f > local), p0 = i === 0 ? q[0] : i < 0 ? q[q.length - 1] : q[i - 1], p1 = i < 0 ? p0 : q[i], u = p1.f > p0.f ? ease("smooth", Math.min(1, Math.max(0, (local - p0.f) / (p1.f - p0.f)))) : 0, mix = (m: number, n: number) => m + (n - m) * u;
+        const y = mix(p0.y, p1.y); av.root.position.y = y; av.root.rotation.set(THREE.MathUtils.degToRad(mix(p0.pitch ?? 0, p1.pitch ?? 0)), heading, THREE.MathUtils.degToRad(mix(p0.roll ?? 0, p1.roll ?? 0)), "YXZ"); blob.visible = y < 0.4;
+      }
       const pose: Pose = {};
       for (const c of [...(a.clips ?? [])].sort((p, q) => p.at - q.at)) if (local >= c.at) {
         // a walker's steps follow the ground: the loop advances with the distance covered, not with time

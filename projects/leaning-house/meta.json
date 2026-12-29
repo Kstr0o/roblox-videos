@@ -1,0 +1,39 @@
+{
+ "titulo": "This House Shouldn't Walk (But It Does) 🏠",
+ "descripcion": "In my town, a house leans toward whoever it misses. Ours leans so far that we eat soup in seat belts. My dad's boat went north. So why does our house lean south?\n\nA new story every day on Stud Town Stories.\n\n#shorts #story #animation",
+ "tags": [
+  "story",
+  "animation",
+  "short story",
+  "fantasy",
+  "house",
+  "dad",
+  "goldfish",
+  "sea",
+  "Stud Town Stories"
+ ],
+ "idioma": "en",
+ "categoria": 24,
+ "tono": "energia",
+ "formato": "largo",
+ "prueba": "larga",
+ "musica": "m04",
+ "momentos": [
+  {
+   "musica": "fondo_emocion_piano",
+   "desde": "My dad went out",
+   "hasta": "leans south"
+  },
+  {
+   "musica": "tension_b03",
+   "desde": "Then on Friday night",
+   "hasta": "It was pointing"
+  }
+ ],
+ "silencio": "And my house stood up",
+ "vuelve": {
+  "desde": "It had legs",
+  "musica": "m18"
+ },
+ "pausa_golpe": 0.9
+}

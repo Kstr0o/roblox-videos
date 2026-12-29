@@ -72,7 +72,7 @@ export class Avatar {
     hand.userData.kind = "skin";
     const legM = mat({ map: legSide(outfit, skin) }), legTop = mat({ color: outfit.legs.color }), sole = mat({ color: outfit.legs.shoes ?? "#0c0a0e" });
     legM.userData.kind = legTop.userData.kind = "denim";
-    const socks = outfit.legs.socks, shoe = mat({ color: socks?.[0] ?? outfit.legs.shoes ?? "#1c1a22", roughness: socks ? 0.95 : 0.55 }), rubber = mat({ color: socks?.[1] ?? "#e8e4dc", roughness: socks ? 0.95 : 0.6 }); // a real shoe over the painted one (23/12)
+    const socks = outfit.legs.socks, shoe = mat({ color: socks?.[0] ?? outfit.legs.shoes ?? "#1c1a22", roughness: socks ? 0.95 : 0.55 }), rubber = mat({ color: socks?.[1] ?? outfit.legs.sole ?? "#e8e4dc", roughness: socks ? 0.95 : 0.6 }); // a real shoe over the painted one (23/12)
     shoe.userData.kind = rubber.userData.kind = socks ? "denim" : "skin";
     for (const s of ["L", "R"] as const) {
       const sx = s === "L" ? 1 : -1;

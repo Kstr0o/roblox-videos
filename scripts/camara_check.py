@@ -42,13 +42,14 @@ def revisa(story):
             for u in (0, 1):
                 pos, tgt = mira(cam, u)
                 talla = a["scale"][-1 if u else 0]["v"] if a.get("scale") else 1  # 22/12: personajes que cambian de tamaño
+                alto = a["lift"][-1 if u else 0]["y"] if a.get("lift") else 0  # 29/12: personajes subidos a algo
                 for x, z in puntos:
                     nombre = f'{s["id"]}: {a["character"]}'
-                    if math.hypot(pos[0] - x, pos[2] - z) < 1.6 * talla and pos[1] < 6.2 * talla:
+                    if math.hypot(pos[0] - x, pos[2] - z) < 1.6 * talla and alto - 1 < pos[1] < alto + 6.2 * talla:
                         fallos.append(f"{nombre} con la cámara dentro o pegada al cuerpo"); continue
                     if not con_cara:
                         continue
-                    cab, pie = proyecta((x, ALTO_CABEZA * talla, z), pos, tgt, fov), proyecta((x, 1.0 * talla, z), pos, tgt, fov)
+                    cab, pie = proyecta((x, alto + ALTO_CABEZA * talla, z), pos, tgt, fov), proyecta((x, alto + 1.0 * talla, z), pos, tgt, fov)
                     if not s.get("detail") and pie and abs(pie[0]) < 1 and abs(pie[1]) < 1.3 and (cab is None or cab[1] > 1.0 or abs(cab[0]) > 1.05) \
                             and pie[2] < 9 * talla:
                         fallos.append(f"{nombre} sale sin cabeza (solo el cuerpo llena la imagen)")
@@ -57,7 +58,7 @@ def revisa(story):
                     derecha = (-math.cos(yaw), math.sin(yaw))  # la mano derecha (mirando a +Z queda hacia -X)
                     mano = {"handUpQuick": derecha, "handUpQuickL": (-derecha[0], -derecha[1])}
                     if any(c["clip"] in mano and (mano[c["clip"]][0] * acam[0] + mano[c["clip"]][1] * acam[1]) / n > 0.3 for c in a.get("clips", [])) \
-                            and n < 11 and abs(pos[1] - ALTO_CABEZA * talla) < 1.5:
+                            and n < 11 and abs(pos[1] - alto - ALTO_CABEZA * talla) < 1.5:
                         fallos.append(f"{nombre} se tapa la cara con la mano que levanta (cámara por el lado de esa mano)")
                     hacia = (math.sin(yaw), math.cos(yaw))
                     ang = math.degrees(math.acos(max(-1, min(1, (hacia[0] * acam[0] + hacia[1] * acam[1]) / n))))
