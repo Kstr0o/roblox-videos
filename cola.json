@@ -141,11 +141,11 @@
   },
   {
    "proyecto": "early-footprints",
-   "estado": "listo",
+   "estado": "subido",
    "nota": "lote 29/12, prueba larga (~100 s); 30/12 rehecho el arranque (OK del dueño por tarjeta), la vieja se retira al comprobar la nueva",
-   "id": "jD5w4mcI0_U",
+   "id": "Mz22W2u-UXM",
    "id_viejo": "jD5w4mcI0_U",
-   "publicar": "2026-12-31T16:00:00Z",
+   "publicar": "2026-12-31T16:01:00Z",
    "rehacer": "2026-12-31T16:01:00Z"
   },
   {
