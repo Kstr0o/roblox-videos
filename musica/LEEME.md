@@ -24,8 +24,8 @@ No están aquí porque este repo es público y son de otros autores: viven en un
 
 | ánimo | canciones |
 |---|---|
-| misterio, tensión | m08, m16, m20 |
-| triste | m08, m09, m11, m12 |
+| misterio, tensión | m16, m20 |
+| triste | m09, m11, m12 |
 | cálido, familia | m10, m12, m13, m14 |
 | calma | m03, m10, m14, m15 |
 | asombro, magia | m09, m16, m17, m18 |
