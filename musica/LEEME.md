@@ -24,15 +24,15 @@ No están aquí porque este repo es público y son de otros autores: viven en un
 
 | ánimo | canciones |
 |---|---|
-| misterio, tensión | m16 |
-| triste | m09, m11, m12 |
-| cálido, familia | m10, m12, m13, m14 |
-| calma | m03, m10, m14, m15 |
-| asombro, magia | m09, m16, m17, m18 |
-| épico, final grande | m16, m18, m19 |
+| cálido, familia | m13 |
+| calma | m03, m15 |
+| épico, final grande | m19 |
 | humor, curioso | m01, m04, m05 |
 | animado | m02, m03, m06, m07 |
 | siniestro (canción antigua CON VOZ: solo como `momento` sin apenas locución) | m21 |
+
+Retiradas porque YouTube las reclama (30/12, NO usarlas): m08, m09, m10, m11, m12, m14, m16, m17, m18 y m20. Para misterio, tensión,
+tristeza y asombro, usar las de arriba.
 
 Si YouTube reclama un vídeo, su `meta.json` dice qué canción llevaba: dejar de usarla.
 
