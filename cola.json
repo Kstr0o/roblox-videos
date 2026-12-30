@@ -171,7 +171,7 @@
   },
   {
    "proyecto": "leaning-house",
-   "estado": "listo",
+   "estado": "guardado",
    "nota": "lote 29/12, prueba larga (~100 s); 30/12 rehecho el arranque (OK del dueño por tarjeta), la vieja no se subió",
    "rehacer": "2027-01-04T16:00:00Z"
   },

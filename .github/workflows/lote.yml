@@ -21,7 +21,7 @@ on:
 permissions:
   contents: write
 
-concurrency: lote-semanal
+concurrency: lote-rehacer  # solo en esta rama: no espera al lote de main
 
 jobs:
   plan:
