@@ -1,0 +1,34 @@
+name: TMP remate 30-12
+on:
+  push:
+    branches: [claude/project-thread-9shcgg]
+    paths: ['remate.txt']
+permissions: { contents: write, actions: read }
+jobs:
+  remate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - if: ${{ !contains(github.event.head_commit.message, 'QUITAR') }}
+        uses: actions/download-artifact@v4
+        with: { name: video_early-footprints, path: v/e, run-id: 52681493590, github-token: "${{ github.token }}" }
+      - if: ${{ !contains(github.event.head_commit.message, 'QUITAR') }}
+        uses: actions/download-artifact@v4
+        with: { name: video_leaning-house, path: v/l, run-id: 52674936247, github-token: "${{ github.token }}" }
+      - if: ${{ !contains(github.event.head_commit.message, 'QUITAR') }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; mkdir -p remate
+          for p in e l; do f=$(find v/$p -name '*.mp4' | head -1); ffprobe -v error -show_entries stream=codec_type,width,height:format=duration -of csv=p=0 $f > remate/$p.txt
+            ffmpeg -v error -y -i $f -vf "select='lt(n,72)*not(mod(n,9))',scale=240:-1,tile=8x1" -vsync 0 -frames:v 1 remate/$p.jpg
+            ffmpeg -v error -y -i $f -vf "select='not(mod(n,60))',scale=150:-1,tile=13x4" -vsync 0 -frames:v 1 remate/${p}_todo.jpg
+            cat $(find v/$p -name 'resultado_*.json') >> remate/$p.txt; done
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add remate && git commit -qm "remate: hojas" && git push
+      - if: ${{ contains(github.event.head_commit.message, 'QUITAR') }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_TOKEN_4NQ1N: ${{ secrets.YT_TOKEN_4NQ1N }}
+        run: pip install -q google-api-python-client google-auth && python scripts/quitar_viejo.py cola.json early-footprints
