@@ -134,43 +134,58 @@
   },
   {
    "proyecto": "polite-gate",
-   "estado": "listo",
-   "nota": "OK de Mj 24/12, vídeo visto"
+   "estado": "subido",
+   "nota": "OK de Mj 24/12, vídeo visto",
+   "id": "5vVAfBqrw4g",
+   "publicar": "2026-12-30T16:00:00Z"
   },
   {
    "proyecto": "early-footprints",
    "estado": "listo",
-   "nota": "lote 29/12, prueba larga (~100 s)"
+   "nota": "lote 29/12, prueba larga (~100 s); 30/12 rehecho el arranque (OK del dueño por tarjeta), la vieja se retira al comprobar la nueva",
+   "id": "jD5w4mcI0_U",
+   "id_viejo": "jD5w4mcI0_U",
+   "publicar": "2026-12-31T16:00:00Z",
+   "rehacer": "2026-12-31T16:01:00Z"
   },
   {
    "proyecto": "yawn-power",
-   "estado": "listo",
-   "nota": "OK de Mj 24/12, vídeo visto"
+   "estado": "subido",
+   "nota": "OK de Mj 24/12, vídeo visto",
+   "id": "UGnUexsRW9Y",
+   "publicar": "2027-01-01T16:00:00Z"
   },
   {
    "proyecto": "bad-luck-long",
-   "estado": "listo",
-   "nota": "prueba larga (2:03), OK de Mj 24/12, vídeo visto"
+   "estado": "subido",
+   "nota": "prueba larga (2:03), OK de Mj 24/12, vídeo visto",
+   "id": "iiTXr03F_Fo",
+   "publicar": "2027-01-02T16:00:00Z"
   },
   {
    "proyecto": "rain-on-me",
-   "estado": "listo",
-   "nota": "OK de Mj 24/12, vídeo visto"
+   "estado": "subido",
+   "nota": "OK de Mj 24/12, vídeo visto",
+   "id": "RvWSQngLCw8",
+   "publicar": "2027-01-03T16:00:00Z"
   },
   {
    "proyecto": "leaning-house",
    "estado": "listo",
-   "nota": "lote 29/12, prueba larga (~100 s)"
+   "nota": "lote 29/12, prueba larga (~100 s); 30/12 rehecho el arranque (OK del dueño por tarjeta), la vieja no se subió",
+   "rehacer": "2027-01-04T16:00:00Z"
   },
   {
    "proyecto": "sun-under-bed",
-   "estado": "listo",
-   "nota": "OK de Mj 24/12, vídeo visto"
+   "estado": "subido",
+   "nota": "OK de Mj 24/12, vídeo visto",
+   "id": "uvsVXWzJlAk",
+   "publicar": "2027-01-05T16:00:00Z"
   },
   {
    "proyecto": "tall-chair",
-   "estado": "listo",
-   "nota": "lote 29/12, prueba larga (~100 s)"
+   "estado": "guardado",
+   "nota": "lote 29/12, prueba larga (~100 s); para el lote del 5/1: volver a ponerla en \"listo\""
   }
  ]
 }
