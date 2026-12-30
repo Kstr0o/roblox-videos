@@ -19,19 +19,18 @@ tensión con latido (c04, c06), y todas las que sonaban a base de canción. Para
 ## Canciones del dueño (28/12, pedido: "usa todas las músicas de fondo"; manda sobre "solo músicas propias")
 
 No están aquí porque este repo es público y son de otros autores: viven en un repo privado que el lote lee solo. En
-`meta.json` se piden por su número igual que las demás (`"musica": "m13"`). Elegir por la historia, **una por vídeo** (más un
+`meta.json` se piden por su número igual que las demás (`"musica": "m04"`). Elegir por la historia, **una por vídeo** (más un
 `momento` si hay giro) y sin repetir entre historias seguidas; las de arriba siguen valiendo si encajan mejor.
 
 | ánimo | canciones |
 |---|---|
-| cálido, familia | m13 |
 | calma | m03, m15 |
 | épico, final grande | m19 |
 | humor, curioso | m01, m04, m05 |
 | animado | m02, m03, m06, m07 |
 | siniestro (canción antigua CON VOZ: solo como `momento` sin apenas locución) | m21 |
 
-Retiradas porque YouTube las reclama (30/12, NO usarlas): m08, m09, m10, m11, m12, m14, m16, m17, m18 y m20. Para misterio, tensión,
+Retiradas porque YouTube las reclama (30/12, NO usarlas): m08, m09, m10, m11, m12, m13, m14, m16, m17, m18 y m20. Para misterio, tensión, familia,
 tristeza y asombro, usar las de arriba.
 
 Si YouTube reclama un vídeo, su `meta.json` dice qué canción llevaba: dejar de usarla.
