@@ -1,4 +1,0 @@
-video,1080,1920
-audio
-101.933000
-{"proyecto": "early-footprints", "id": "Mz22W2u-UXM", "publicar": "2026-12-31T16:01:00Z"}
