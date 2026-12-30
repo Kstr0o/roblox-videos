@@ -10,3 +10,5 @@
 
 El poder feo que ve todo el pueblo: "te vas y le dejas". La pista está a la vista desde el principio (las huellas de vuelta tienen el borde hundido).
 Descartadas: el sombrero que enseña los secretos (se parecía a la nube de rain-on-me) y la promesa que raja el suelo (no se veía en pantalla).
+
+**Arranque rehecho el 30/12** (OK del dueño por tarjeta, norma del primer segundo de los Shorts de Minecraft): la primera frase baja a 7 palabras ("Tomorrow, I leave my little brother here.") y el plano 0 es Milo gritando y alargando la mano mientras nos alejamos de él y el puente revienta a su espalda. "I was never leaving without him" contesta a esa frase.

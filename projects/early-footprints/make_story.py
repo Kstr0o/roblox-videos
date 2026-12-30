@@ -72,13 +72,16 @@ def a_cuestas(pip_path, yaw, face="dotSmile", h=2.05, back=0.95, faces=None, bob
     return a
 camino = lambda *p: [{"f": f, "pos": [x, z]} for f, x, z in p]
 
-# ================================================================== the hook: two trails of light meet in the middle of a bridge
-c = W("Tomorrow, I meet")
-S("00_meet", c, [A("pip", 0.2, -3.6, 0, "hollowShock", faces=[(W("bridge"), "worried")], look=(0, 0.04), clips=[("lookDown", at_frame(24))])],
-  {"fov": 50, "keys": [{"f": 0, "pos": [0.4, 30, 6], "target": [0.2, 0, -1.5]}, {"f": 34, "pos": [2.6, 5.6, 8.6], "target": [0.1, 3.0, -3.2], "ease": "easeInOutSine"}, {"u": 1, "pos": [1.9, 5.0, 7.2], "target": [0.1, 3.0, -3.2]}]},
-  vfx=[rio(), puente(), TODAS(), brillo("#ffd8a0", (0, 5, -4), (20, 10, 20), 50)], sfx=[snd("whoosh_air", 0, -3), snd("riser", 0, -9)], shadow=SH(0, -2, 34), **alba(noTown=True))
-c = W("And I walk away")
-S("01_alone", c, [A("pip", 1.5, -4, 180, "worried", clips=[("walk", -4), ("sadSlump", -9)], path=[{"f": 0, "pos": [1.5, -4]}, {"u": 1, "pos": [1.5, -11]}])], cam((0.5, 2.2, 4.4), (1.2, 2.2, -9), (0.7, 2.6, 2.4), (1.4, 2.4, -14), 50), vfx=[rio(), puente(), huellas(milo_tr(), ida(), vuelta(lit=[2, 34]))], sfx=[snd("bell", 4, -8), snd("whoosh_air", 2, -8)], shadow=SH(0, -10, 40), **alba(noTown=True))
+# ================================================================== the hook (30/12): we back away from Milo while the bridge falls behind him, then the prints that already left
+c = W("Tomorrow, I leave")
+TORMENTA = {**DORSO, "post": {**GRIS["post"], "exposure": 1.22}, "lights": {**DORSO["lights"], "hemi": {"sky": "#b4c0ec", "ground": "#6c6678", "intensity": 1.35}}}
+S("00_leave", c, [milo(-1.1, 1.4, 180, "scream", clips=[("reachForward", -6)])],
+  {"fov": 54, "roll": 10, "rollTo": -4, "keys": [{"u": 0, "pos": [-0.5, 4.1, -3.0], "target": [-1.0, 2.0, 2.4]}, {"u": 1, "pos": [1.2, 5.3, -7.0], "target": [-0.1, 1.2, 1.0]}], "shake": [*shake(0, 14, 1.0, 0.88), *shake(15, 40, 0.9, 0.93)]},
+  vfx=[rio((0, -1.0), **BRAVO), puente(gone=[[24, 9.5]], falls=[{"f": -8, "from": 9.5, "to": 3.0, "dur": 24}]), huellas(vuelta(show=[-6, 26])), {**botas(MK, 0), "keys": [{"f": 0, "pos": [0, 0, 0], "yaw": 180}]}, {**mochila(0.8, 0), "keys": [{"f": 0, "pos": [0, -0.3, 0], "scale": 0.8, "yaw": 180}]},
+       {"type": "smash", "kind": "wood", "colors": ["#8a6040", "#7a5236", "#9a6e4a", "#c89a68"], "pos": [0.6, 0.2, 5.4], "at": -4, "n": 26, "size": 0.9, "power": 1.1, "dust": False}, {"type": "smash", "kind": "wood", "colors": ["#8a6040", "#7a5236", "#9a6e4a", "#c89a68"], "pos": [-1.0, 0.2, 3.6], "at": 9, "n": 30, "size": 0.9, "power": 1.2, "dust": False}, salpica((2.4, -0.6, 7), -2, 5), salpica((-3.2, -0.6, 5.5), 8, 5), salpica((2.4, -0.6, 4.6), 17, 5), agua(1500, (30, 22, 40), (0, 10, 4))],
+  sfx=[snd("hit", 0, 1), snd("extra/rumble", 0, 0), snd("hit", 9, 2), snd("extra/splash", 10, -2), snd("whoosh_air", 0, -3)], shadow=SH(0, 0, 34), set="footBridge", lookName="RAIN_OVERCAST", look_=TORMENTA, setParams={"lamps": 1, "wet": True})
+c = W("My footprints already")
+S("01_already", c, [A("pip", -0.5, -4.6, 180, "hollowShock", look=(0, 0.04), clips=[("lookDown", at_frame(16))])], cam((0.9, 4.9, -11.8), (0.25, 2.3, -4.6), (1.2, 4.3, -13.0), (0.3, 2.3, -4.8), 50), vfx=[rio(), puente(), huellas(milo_tr(), ida(), vuelta(show=[-3, 26]))], sfx=[snd("bell_pop", 2, -5), snd("bell_pop", 9, -5), snd("bell_pop", 16, -5), snd("whoosh_air", 0, -6)], shadow=SH(0, -6, 34), **albaT())
 # ================================================================== how the town works
 c = W("Everybody can see it")
 S("02_see", c, [A("nora", -2.6, 27.4, 188, "hollowShock", clips=[("pointUp", at_frame(4))]), A("gus", 2.7, 27.8, 172, "hollowShock", clips=[("cower", at_frame(9))])], cam((0.5, 2.0, 17.5), (0, 4.0, 28), (0.9, 2.8, 15.2), (0, 4.2, 28), 50), vfx=[rio(), puente(), huellas(milo_tr())], crowds=[gente(46, [-11, 29.6, 11, 40], 180, "panic", 5)], sfx=[snd("extra/crowd_panic", 0, -12)], shadow=SH(0, 27, 34), **albaT())
@@ -223,8 +226,8 @@ hud("Like I weighed", "Going out", "2x weight", HUD_MAGIC)
 # ================================================================== the turn: nobody walks away alone
 SOL = [brillo("#ffd890", (0, 6, 0), (20, 12, 22), 90)]
 c = W("I was never")
-S("62_never", c, [A("pip", -0.7, -2.0, 6, "blank", faces=[(W("alone", 0, c), "bigHappy")])], cam((-0.3, 4.2, 6.0), (-0.7, 4.0, -2.0), (-0.45, 4.1, 3.6), (-0.7, 4.1, -2.0), 36, ease="easeInOutSine"), vfx=[rio((0, -0.8), **BRAVO), puente(**ROTO), huellas(vuelta(1)), *SOL], sfx=[snd("bell", 6, -6)], shadow=SH(0, -2, 20), **rayo())
-c = W("I can't open a jar", nth=0, after=W("never walking away"))
+S("62_never", c, [A("pip", -0.7, -2.0, 6, "blank", faces=[(W("him", 0, c), "bigHappy")])], cam((-0.3, 4.2, 6.0), (-0.7, 4.0, -2.0), (-0.45, 4.1, 3.6), (-0.7, 4.1, -2.0), 36, ease="easeInOutSine"), vfx=[rio((0, -0.8), **BRAVO), puente(**ROTO), huellas(vuelta(1)), *SOL], sfx=[snd("bell", 6, -6)], shadow=SH(0, -2, 20), **rayo())
+c = W("I can't open a jar", nth=0, after=W("never leaving without"))
 S("63_grab", c, [A("pip", -1.1, -0.75, 0, "grittedAngry", clips=[("hug", -5)]), milo(-1.1, 1.2, 180, "hollowShock", clips=[("armsUp", at_frame(3))])], cam((-4.2, 5.0, 8.4), (-1.1, 3.4, 0), (-3.6, 4.8, 7.2), (-1.1, 3.5, 0), 40), vfx=[rio((0, -0.8), **BRAVO), puente(**ROTO, sides=[1]), {"type": "frogBoots", "scale": MK, "keys": kk([(0, (-1.1, -0.35, 1.2), {"yaw": 180})])}, *SOL], sfx=[snd("whoosh_short", 0, -3), snd("extra/creak", 8, -2)], shadow=SH(0, 0, 20), **rayo())
 c = W("But I pulled"); k = fr(W("pulled"), c)
 S("64_pull", c, [A("pip", -1.1, -0.75, 0, "roar", clips=[("heave", at_frame(max(1, k - 2)))], path=[{"f": 0, "pos": [-1.1, -0.75]}, {"f": k + 3, "pos": [-1.1, -0.75]}, {"f": k + 12, "pos": [-1.1, -2.2]}]), A("milo", -1.1, 1.0, 180, "scream", scale=[{"f": 0, "v": MK}], path=[{"f": 0, "pos": [-1.1, 1.0]}, {"f": k + 3, "pos": [-1.1, 0.8]}, {"f": k + 12, "pos": [-1.1, -0.5]}], lift=[{"f": 0, "y": 0.1}, {"f": k + 3, "y": 0.35}, {"f": k + 12, "y": 2.5}], clips=[("reachForward", -9)])],
@@ -272,4 +275,4 @@ c = W("And there's only one")
 S("73_loop", c, [A("pip", 0.2, -3.6, 0, "bigHappy", clips=[("carry", -9)]), a_cuestas([(0, 0.2, -3.6)], 0, "asleepSmile", bob=False, h=3.3, arms="rest")],
   {"fov": 50, "keys": [{"f": 0, "pos": [2.0, 5.2, 7.4], "target": [0.1, 3.0, -3.2]}, {"u": 0.35, "pos": [2.4, 5.6, 8.4], "target": [0.1, 3.0, -3.2]}, {"u": 1, "pos": [0.4, 30, 6], "target": [0.2, 0, -1.5], "ease": "easeInOutSine"}]}, vfx=[UNA(lit=[10, 60]), hombro_t(0, 1, key={"lid": 0.6, "smile": 1}), brillo("#ffd8a0", (0, 5, 4), (16, 9, 20), 60)], sfx=[snd("bell", 0, -6), snd("whoosh_air", 14, -6)], shadow=SH(0, 0, 40), **ALBA2)
 
-finish("narration", names=["Milo", "Turbo", "Milo's"], keys=["walk away alone", "one day early", "never been wrong", "they stopped", "Yet", "weakest", "forty", "no door", "four hundred", "deeper", "twice as much", "never walking away alone", "Thirty-one", "never touched the ground", "one set"], endHold=9)
+finish("narration", names=["Milo", "Turbo", "Milo's"], keys=["footprints already did", "one day early", "never been wrong", "they stopped", "Yet", "weakest", "forty", "no door", "four hundred", "deeper", "twice as much", "never leaving without him", "Thirty-one", "never touched the ground", "one set"], endHold=9)

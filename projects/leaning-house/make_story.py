@@ -75,10 +75,16 @@ SEGUROS = lambda *xs: props(*[i for x in xs for i in cinto(x)])
 
 # ================================================================== the hook: a house on forty ropes
 FINAL0 = ([0, 4.6, 30.5], [0.6, 7.2, 0])
-c = W("My house is tied"); k = fr(W("forty"), c)
-S("00_tied", c, [A("pip", -2.2, 14.5, 6, "nervous", clips=[("carry", -9)], look=(0.02, 0))], cam(FINAL0[0], FINAL0[1], (0.2, 4.2, 27.4), (0.4, 7.0, 0), 56, shake=shake(2, 50, 0.22, 0.99)), vfx=[QUIETA(36, 1, ropes=CUERDAS(31 + 9), lamps=1), capitan((0, (-2.05, 3.0, 16.2), {"yaw": 6, "scale": 0.78, "lid": 0.15, "look": [0.3, 0.4, 0]})), luces()], sfx=[snd("extra/creak", 0, 3), snd("extra/rumble", 0, -3), snd("extra/creak", 24, 0)], shadow=SH(0, 2, 44), **noche(noBack=True))
+c = W("My house is trying")
+TIRA = [(0, -0.7, 16.2, 0), (4, -0.2, 14.9, 1.0), (11, -0.8, 15.5, 0), (20, -0.8, 15.6, 0), (26, -0.1, 14.0, 1.2), (34, -0.7, 14.6, 0)]   # Pip on the end of a rope: f, x, z, y
+TIRON = casa((-5, (-2.4, 0, -6), {"lean": 24, "shake": 1}), (3, (2.2, 2.4, -6), {"lean": 43, "shake": 1.2}), (9, (1.2, 0, -6), {"lean": 38, "shake": 2.2}), (17, (-2.4, 0, -6), {"lean": 25, "shake": 1}), (24, (2.6, 2.8, -6), {"lean": 45, "shake": 1.2}), (30, (1.6, 0, -6), {"lean": 38, "shake": 2.2}), (46, (0, 0, -6), {"lean": 32, "shake": 1}), ropes=CUERDAS(40, hold={"h": [0.6, 5.2, 5.4], "keys": [{"f": f, "pos": [x + 1.15, y + 3.1, z + 1.45]} for f, x, z, y in TIRA]}))
+S("00_leave", c, [A("pip", -0.7, 16.2, 14, "scream", clips=[("carry", -9)], path=[{"f": f, "pos": [x, z]} for f, x, z, y in TIRA], lift=[{"f": f, "y": y, "pitch": -8 if y else 12} for f, x, z, y in TIRA])],
+  {**cam((0.2, 1.9, 25.4), (2.4, 6.4, 0), (0.6, 1.9, 24.4), (2.8, 6.6, 0), 56, shake=[*shake(8, 17, 1.4, 0.85), *shake(29, 42, 1.6, 0.85)]), "roll": -7, "rollTo": 5},
+  vfx=[TIRON, polvo_(6, (5, 0.3, 0), 5, 26), polvo_(28, (5, 0.3, 0), 6, 28), motas()], sfx=[snd("whoosh_quick", 0, 1), snd("extra/creak", 0, 3), snd("hit", 8, 3), snd("extra/creak", 18, 2), snd("hit", 29, 4)], shadow=SH(0, 4, 44), **calle(noBack=True))
+c = W("It's tied down")
+S("01_tied", c, [], cam((-12, 4.4, 29), (-3.2, 6.8, -4), (-11, 3.8, 26), (-2.8, 7.0, -4), 56, shake=shake(2, 50, 0.5, 0.98)), vfx=[casa((0, (0, 0, -6), {"lean": 32, "shake": 1.6}), (10, (2.2, 0.9, -6), {"lean": 40, "shake": 1.6}), (20, (0.4, 0, -6), {"lean": 33, "shake": 1.6}), (32, (2.6, 1.1, -6), {"lean": 41, "shake": 1.6}), (44, (0.4, 0, -6), {"lean": 35, "shake": 1.4}), ropes=CUERDAS(40)), polvo_(18, (3, 0.3, 0), 4, 18), motas((-10, 6, 6))], sfx=[snd("extra/creak", 0, 3), snd("extra/creak", 14, 2), snd("hit", 19, 0), snd("extra/rumble", 0, -2)], shadow=SH(-8, 0, 50), **calle(noBack=True))
 c = W("Last night"); k = fr(W("broke"), c)
-S("01_broke", c, [], cam((-19, 2.2, 13), (-6, 7.5, -4), (-17.6, 2.6, 11.4), (-5, 8, -4), 52, shake=shake(k, k + 40, 0.7, 0.95)), vfx=[QUIETA(36, 1.4, ropes=CUERDAS(40, snap=[{"f": 3, "n": 3, "every": 5}, {"f": k, "n": 6, "every": 3}]), lamps=1), polvo_(k, (-14, 0.3, -2), 3, 14)], sfx=[snd("whoosh_quick", 3, 0), snd("whoosh_quick", 8, 0), snd("hit", k, 0), snd("whoosh_quick", k + 4, 1), snd("extra/creak", k, 2)], shadow=SH(-8, 0, 44), **noche(noBack=True))
+S("01b_broke", c, [], cam((-19, 2.2, 13), (-6, 7.5, -4), (-17.6, 2.6, 11.4), (-5, 8, -4), 52, shake=shake(k, k + 40, 0.7, 0.95)), vfx=[QUIETA(36, 1.4, ropes=CUERDAS(40, snap=[{"f": 3, "n": 3, "every": 5}, {"f": k, "n": 6, "every": 3}]), lamps=1), polvo_(k, (-14, 0.3, -2), 3, 14)], sfx=[snd("whoosh_quick", 3, 0), snd("whoosh_quick", 8, 0), snd("hit", k, 0), snd("whoosh_quick", k + 4, 1), snd("extra/creak", k, 2)], shadow=SH(-8, 0, 44), **noche(noBack=True))
 hud("broke nine", "Ropes", "40 > 31", HUD_DANGER)
 # ================================================================== how the town works
 c = W("In my town")

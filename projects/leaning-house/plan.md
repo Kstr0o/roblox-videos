@@ -10,3 +10,5 @@
 
 El poder feo que ve toda la calle: "la casa de los que no lo superan". La pista (sur, no norte) se dice y se ve con carteles antes de la mitad.
 Descartada: la estatua que se gira cuando mientes (final con moraleja).
+
+**Arranque rehecho el 30/12** (OK del dueño por tarjeta, norma del primer segundo de los Shorts de Minecraft): la primera frase baja a 6 palabras ("My house is trying to leave.") y el plano 0, ya de día, es la casa dando tirones y Pip arrastrado por la cuerda. El final ("So Dad bought forty ropes") vuelve a esa frase.
